@@ -28,12 +28,24 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
             let doc_alias = op
                 .doc_alias()
                 .map(|alias| quote! { #[doc(alias = #alias)] });
-            if op.method == "abs" && vec_ty.scalar == ScalarType::Unsigned {
+            if matches!(op.method, "abs" | "saturating_abs")
+                && vec_ty.scalar == ScalarType::Unsigned
+            {
                 methods.extend(quote! {
                     #[doc = #doc]
                     #[inline(always)]
                     #method_sig {
                         a
+                    }
+                });
+            } else if op.method == "saturating_neg" && vec_ty.scalar == ScalarType::Unsigned {
+                let splat_op = generic_op_name("splat", vec_ty);
+                methods.extend(quote! {
+                    #[doc = #doc]
+                    #[inline(always)]
+                    #method_sig {
+                        let _ = a;
+                        self.#splat_op(0)
                     }
                 });
             } else if op.method == "simd_ne" {

@@ -2777,6 +2777,56 @@ impl X86 {
             }
         }
 
+        if matches!(method, "saturating_neg" | "saturating_abs") {
+            assert_eq!(vec_ty.scalar, ScalarType::Int);
+
+            // x86 doesn't have saturating neg/abs, so we emulate using
+            //   saturating_neg(x) = wrapping_neg(max(x, MIN+1))
+            //   saturating_abs(x) = wrapping_abs(max(x, MIN+1))
+
+            let wrapping_op = generic_op_name(&method["saturating_".len()..], vec_ty);
+            let splat_op = generic_op_name("splat", vec_ty);
+            let min_value = {
+                let scalar = vec_ty.scalar_rust();
+                quote! { #scalar::MIN }
+            };
+
+            // Unfortunately, the max-family of instructions have requirements:
+            // - SSE2:         i16 available
+            // - SSE4.1, AVX2: i8, i16, i32 available
+            // - AVX512:       i8, i16, i32, i64 available
+            let has_native_max = match self {
+                Self::Sse2 => vec_ty.scalar_bits == 16,
+                Self::Sse4_2 | Self::Avx2 => matches!(vec_ty.scalar_bits, 8 | 16 | 32),
+                Self::Avx512 => matches!(vec_ty.scalar_bits, 8 | 16 | 32 | 64),
+            };
+            if has_native_max {
+                let max_op = generic_op_name("max", vec_ty);
+                return quote! {
+                    #method_sig {
+                        self.#wrapping_op(self.#max_op(a, self.#splat_op(const { #min_value + 1 })))
+                    }
+                };
+            }
+
+            // When native max isn't available, we use the following alternative formulations:
+            //   saturating_neg(x) = { let t = wrapping_neg(x); t ^ eq(t, MIN) }
+            //   saturating_abs(x) = { let t = wrapping_abs(x); t ^ eq(t, MIN) }
+            // This works because t == MIN iff the operation wraps. So we use xor to bitwise negate t, which maps MIN to MAX.
+            // This is one (or more) instructions slower, so it's only the fallback.
+            let eq_op = generic_op_name("simd_eq", vec_ty);
+            let mask_to_int_op = generic_op_name("to_vector", &vec_ty.mask_ty());
+            let xor_op = generic_op_name("xor", vec_ty);
+
+            return quote! {
+                #method_sig {
+                    let t = self.#wrapping_op(a);
+                    let mask = self.#eq_op(t, self.#splat_op(#min_value));
+                    self.#xor_op(t, self.#mask_to_int_op(mask))
+                }
+            };
+        }
+
         if method == "reverse" {
             if vec_ty.scalar == ScalarType::Mask {
                 if *self == Self::Avx512 {

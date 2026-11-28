@@ -557,6 +557,10 @@ pub trait Simd:
     fn sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self>;
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    fn saturating_abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self>;
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -722,6 +726,17 @@ pub trait Simd:
     fn sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        let _ = a;
+        self.splat_u8x16(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        a
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -963,6 +978,10 @@ pub trait Simd:
     fn sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self>;
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    fn saturating_abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self>;
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -1157,6 +1176,17 @@ pub trait Simd:
     fn sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        let _ = a;
+        self.splat_u16x8(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        a
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -1406,6 +1436,10 @@ pub trait Simd:
     fn sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self>;
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    fn saturating_abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self>;
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -1602,6 +1636,17 @@ pub trait Simd:
     fn sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        let _ = a;
+        self.splat_u32x4(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        a
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -2068,6 +2113,10 @@ pub trait Simd:
     fn sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self>;
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    fn saturating_abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self>;
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -2254,6 +2303,17 @@ pub trait Simd:
     fn sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self>;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self>;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        let _ = a;
+        self.splat_u64x2(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        a
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self>;
     #[doc = "Compute the bitwise AND of two vectors."]
@@ -3032,6 +3092,18 @@ pub trait Simd:
             self.saturating_sub_i8x16(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        let (a0, a1) = self.split_i8x32(a);
+        self.combine_i8x16(self.saturating_neg_i8x16(a0), self.saturating_neg_i8x16(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        let (a0, a1) = self.split_i8x32(a);
+        self.combine_i8x16(self.saturating_abs_i8x16(a0), self.saturating_abs_i8x16(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
@@ -3435,6 +3507,17 @@ pub trait Simd:
             self.saturating_sub_u8x16(a0, b0),
             self.saturating_sub_u8x16(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
+        let _ = a;
+        self.splat_u8x32(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -3991,6 +4074,18 @@ pub trait Simd:
             self.saturating_sub_i16x8(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        let (a0, a1) = self.split_i16x16(a);
+        self.combine_i16x8(self.saturating_neg_i16x8(a0), self.saturating_neg_i16x8(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        let (a0, a1) = self.split_i16x16(a);
+        self.combine_i16x8(self.saturating_abs_i16x8(a0), self.saturating_abs_i16x8(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
@@ -4440,6 +4535,17 @@ pub trait Simd:
             self.saturating_sub_u16x8(a0, b0),
             self.saturating_sub_u16x8(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
+        let _ = a;
+        self.splat_u16x16(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -5026,6 +5132,18 @@ pub trait Simd:
             self.saturating_sub_i32x4(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        let (a0, a1) = self.split_i32x8(a);
+        self.combine_i32x4(self.saturating_neg_i32x4(a0), self.saturating_neg_i32x4(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        let (a0, a1) = self.split_i32x8(a);
+        self.combine_i32x4(self.saturating_abs_i32x4(a0), self.saturating_abs_i32x4(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
@@ -5477,6 +5595,17 @@ pub trait Simd:
             self.saturating_sub_u32x4(a0, b0),
             self.saturating_sub_u32x4(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
+        let _ = a;
+        self.splat_u32x8(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -6568,6 +6697,18 @@ pub trait Simd:
             self.saturating_sub_i64x2(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        let (a0, a1) = self.split_i64x4(a);
+        self.combine_i64x2(self.saturating_neg_i64x2(a0), self.saturating_neg_i64x2(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        let (a0, a1) = self.split_i64x4(a);
+        self.combine_i64x2(self.saturating_abs_i64x2(a0), self.saturating_abs_i64x2(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
@@ -6968,6 +7109,17 @@ pub trait Simd:
             self.saturating_sub_u64x2(a0, b0),
             self.saturating_sub_u64x2(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
+        let _ = a;
+        self.splat_u64x4(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -7990,6 +8142,18 @@ pub trait Simd:
             self.saturating_sub_i8x32(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        let (a0, a1) = self.split_i8x64(a);
+        self.combine_i8x32(self.saturating_neg_i8x32(a0), self.saturating_neg_i8x32(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        let (a0, a1) = self.split_i8x64(a);
+        self.combine_i8x32(self.saturating_abs_i8x32(a0), self.saturating_abs_i8x32(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
@@ -8391,6 +8555,17 @@ pub trait Simd:
             self.saturating_sub_u8x32(a0, b0),
             self.saturating_sub_u8x32(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
+        let _ = a;
+        self.splat_u8x64(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -8943,6 +9118,24 @@ pub trait Simd:
             self.saturating_sub_i16x16(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
+        let (a0, a1) = self.split_i16x32(a);
+        self.combine_i16x16(
+            self.saturating_neg_i16x16(a0),
+            self.saturating_neg_i16x16(a1),
+        )
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
+        let (a0, a1) = self.split_i16x32(a);
+        self.combine_i16x16(
+            self.saturating_abs_i16x16(a0),
+            self.saturating_abs_i16x16(a1),
+        )
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
@@ -9396,6 +9589,17 @@ pub trait Simd:
             self.saturating_sub_u16x16(a0, b0),
             self.saturating_sub_u16x16(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
+        let _ = a;
+        self.splat_u16x32(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -9991,6 +10195,18 @@ pub trait Simd:
             self.saturating_sub_i32x8(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
+        let (a0, a1) = self.split_i32x16(a);
+        self.combine_i32x8(self.saturating_neg_i32x8(a0), self.saturating_neg_i32x8(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
+        let (a0, a1) = self.split_i32x16(a);
+        self.combine_i32x8(self.saturating_abs_i32x8(a0), self.saturating_abs_i32x8(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
@@ -10444,6 +10660,17 @@ pub trait Simd:
             self.saturating_sub_u32x8(a0, b0),
             self.saturating_sub_u32x8(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
+        let _ = a;
+        self.splat_u32x16(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -11529,6 +11756,18 @@ pub trait Simd:
             self.saturating_sub_i64x4(a1, b1),
         )
     }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
+        let (a0, a1) = self.split_i64x8(a);
+        self.combine_i64x4(self.saturating_neg_i64x4(a0), self.saturating_neg_i64x4(a1))
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
+        let (a0, a1) = self.split_i64x8(a);
+        self.combine_i64x4(self.saturating_abs_i64x4(a0), self.saturating_abs_i64x4(a1))
+    }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
     fn mul_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
@@ -11927,6 +12166,17 @@ pub trait Simd:
             self.saturating_sub_u64x4(a0, b0),
             self.saturating_sub_u64x4(a1, b1),
         )
+    }
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_neg_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
+        let _ = a;
+        self.splat_u64x8(0)
+    }
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    #[inline(always)]
+    fn saturating_abs_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
+        a
     }
     #[doc = "Multiply two vectors element-wise, wrapping on overflow."]
     #[inline(always)]
@@ -13281,6 +13531,10 @@ pub trait SimdInt<S: Simd>:
     fn saturating_add(self, rhs: impl SimdInto<Self, S>) -> Self;
     #[doc = "Subtract two vectors element-wise, saturating on overflow.\n\n\"Saturating\" means that if the result is not representable, the closest representable value (either `Element::MAX` or `Element::MIN`) is returned.\n\nOn x86 it is implemented in hardware only for 8-bit and 16-bit elements. For 32-bit and 64-bit vectors this operation is slower than wrapping subtraction on x86."]
     fn saturating_sub(self, rhs: impl SimdInto<Self, S>) -> Self;
+    #[doc = "Negate each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`."]
+    fn saturating_neg(self) -> Self;
+    #[doc = "Compute the absolute value of each element of the vector, saturating on overflow.\n\nFor unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`."]
+    fn saturating_abs(self) -> Self;
 }
 #[doc = r" Functionality implemented by SIMD masks."]
 #[doc = r""]

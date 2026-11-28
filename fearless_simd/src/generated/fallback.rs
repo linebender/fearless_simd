@@ -908,6 +908,50 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        [
+            i8::saturating_neg(a[0usize]),
+            i8::saturating_neg(a[1usize]),
+            i8::saturating_neg(a[2usize]),
+            i8::saturating_neg(a[3usize]),
+            i8::saturating_neg(a[4usize]),
+            i8::saturating_neg(a[5usize]),
+            i8::saturating_neg(a[6usize]),
+            i8::saturating_neg(a[7usize]),
+            i8::saturating_neg(a[8usize]),
+            i8::saturating_neg(a[9usize]),
+            i8::saturating_neg(a[10usize]),
+            i8::saturating_neg(a[11usize]),
+            i8::saturating_neg(a[12usize]),
+            i8::saturating_neg(a[13usize]),
+            i8::saturating_neg(a[14usize]),
+            i8::saturating_neg(a[15usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        [
+            i8::saturating_abs(a[0usize]),
+            i8::saturating_abs(a[1usize]),
+            i8::saturating_abs(a[2usize]),
+            i8::saturating_abs(a[3usize]),
+            i8::saturating_abs(a[4usize]),
+            i8::saturating_abs(a[5usize]),
+            i8::saturating_abs(a[6usize]),
+            i8::saturating_abs(a[7usize]),
+            i8::saturating_abs(a[8usize]),
+            i8::saturating_abs(a[9usize]),
+            i8::saturating_abs(a[10usize]),
+            i8::saturating_abs(a[11usize]),
+            i8::saturating_abs(a[12usize]),
+            i8::saturating_abs(a[13usize]),
+            i8::saturating_abs(a[14usize]),
+            i8::saturating_abs(a[15usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
         [
             i8::wrapping_mul(a[0usize], b[0usize]),
@@ -3468,6 +3512,34 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        [
+            i16::saturating_neg(a[0usize]),
+            i16::saturating_neg(a[1usize]),
+            i16::saturating_neg(a[2usize]),
+            i16::saturating_neg(a[3usize]),
+            i16::saturating_neg(a[4usize]),
+            i16::saturating_neg(a[5usize]),
+            i16::saturating_neg(a[6usize]),
+            i16::saturating_neg(a[7usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        [
+            i16::saturating_abs(a[0usize]),
+            i16::saturating_abs(a[1usize]),
+            i16::saturating_abs(a[2usize]),
+            i16::saturating_abs(a[3usize]),
+            i16::saturating_abs(a[4usize]),
+            i16::saturating_abs(a[5usize]),
+            i16::saturating_abs(a[6usize]),
+            i16::saturating_abs(a[7usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
         [
             i16::wrapping_mul(a[0usize], b[0usize]),
@@ -5230,6 +5302,26 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        [
+            i32::saturating_neg(a[0usize]),
+            i32::saturating_neg(a[1usize]),
+            i32::saturating_neg(a[2usize]),
+            i32::saturating_neg(a[3usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        [
+            i32::saturating_abs(a[0usize]),
+            i32::saturating_abs(a[1usize]),
+            i32::saturating_abs(a[2usize]),
+            i32::saturating_abs(a[3usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
         [
             i32::wrapping_mul(a[0usize], b[0usize]),
@@ -6846,6 +6938,22 @@ impl Simd for Fallback {
         [
             i64::saturating_sub(a[0usize], b[0usize]),
             i64::saturating_sub(a[1usize], b[1usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        [
+            i64::saturating_neg(a[0usize]),
+            i64::saturating_neg(a[1usize]),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        [
+            i64::saturating_abs(a[0usize]),
+            i64::saturating_abs(a[1usize]),
         ]
         .simd_into(self)
     }

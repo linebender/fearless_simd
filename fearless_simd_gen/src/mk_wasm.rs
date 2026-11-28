@@ -554,6 +554,28 @@ impl Level for WasmSimd128 {
                     };
                 }
 
+                if matches!(method, "saturating_neg" | "saturating_abs") {
+                    assert_eq!(vec_ty.scalar, ScalarType::Int);
+
+                    // WASM doesn't have saturating neg/abs, so we emulate using
+                    //   saturating_neg(x) = wrapping_neg(max(x, MIN+1))
+                    //   saturating_abs(x) = wrapping_abs(max(x, MIN+1))
+
+                    let wrapping_op = generic_op_name(&method["saturating_".len()..], vec_ty);
+                    let max_op = generic_op_name("max", vec_ty);
+                    let splat_op = generic_op_name("splat", vec_ty);
+                    let min_value = {
+                        let scalar = vec_ty.scalar_rust();
+                        quote! { #scalar::MIN }
+                    };
+
+                    return quote! {
+                        #method_sig {
+                            self.#wrapping_op(self.#max_op(a, self.#splat_op(const { #min_value + 1 })))
+                        }
+                    };
+                }
+
                 if method == "round" {
                     return generic_round(method_sig, vec_ty);
                 }

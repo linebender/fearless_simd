@@ -1021,6 +1021,14 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        self.neg_i8x16(self.max_i8x16(a, self.splat_i8x16(const { i8::MIN + 1 })))
+    }
+    #[inline(always)]
+    fn saturating_abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        self.abs_i8x16(self.max_i8x16(a, self.splat_i8x16(const { i8::MIN + 1 })))
+    }
+    #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -2746,6 +2754,14 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        self.neg_i16x8(self.max_i16x8(a, self.splat_i16x8(const { i16::MIN + 1 })))
+    }
+    #[inline(always)]
+    fn saturating_abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        self.abs_i16x8(self.max_i16x8(a, self.splat_i16x8(const { i16::MIN + 1 })))
+    }
+    #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -4370,6 +4386,14 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        self.neg_i32x4(self.max_i32x4(a, self.splat_i32x4(const { i32::MIN + 1 })))
+    }
+    #[inline(always)]
+    fn saturating_abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        self.abs_i32x4(self.max_i32x4(a, self.splat_i32x4(const { i32::MIN + 1 })))
     }
     #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
@@ -6640,6 +6664,18 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        let t = self.neg_i64x2(a);
+        let mask = self.simd_eq_i64x2(t, self.splat_i64x2(i64::MIN));
+        self.xor_i64x2(t, self.to_vector_mask64x2(mask))
+    }
+    #[inline(always)]
+    fn saturating_abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        let t = self.abs_i64x2(a);
+        let mask = self.simd_eq_i64x2(t, self.splat_i64x2(i64::MIN));
+        self.xor_i64x2(t, self.to_vector_mask64x2(mask))
+    }
+    #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -8775,6 +8811,14 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        self.neg_i8x32(self.max_i8x32(a, self.splat_i8x32(const { i8::MIN + 1 })))
+    }
+    #[inline(always)]
+    fn saturating_abs_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        self.abs_i8x32(self.max_i8x32(a, self.splat_i8x32(const { i8::MIN + 1 })))
+    }
+    #[inline(always)]
     fn mul_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -10588,6 +10632,14 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        self.neg_i16x16(self.max_i16x16(a, self.splat_i16x16(const { i16::MIN + 1 })))
+    }
+    #[inline(always)]
+    fn saturating_abs_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        self.abs_i16x16(self.max_i16x16(a, self.splat_i16x16(const { i16::MIN + 1 })))
+    }
+    #[inline(always)]
     fn mul_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -12207,6 +12259,14 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        self.neg_i32x8(self.max_i32x8(a, self.splat_i32x8(const { i32::MIN + 1 })))
+    }
+    #[inline(always)]
+    fn saturating_abs_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        self.abs_i32x8(self.max_i32x8(a, self.splat_i32x8(const { i32::MIN + 1 })))
     }
     #[inline(always)]
     fn mul_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
@@ -14474,6 +14534,18 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        let t = self.neg_i64x4(a);
+        let mask = self.simd_eq_i64x4(t, self.splat_i64x4(i64::MIN));
+        self.xor_i64x4(t, self.to_vector_mask64x4(mask))
+    }
+    #[inline(always)]
+    fn saturating_abs_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        let t = self.abs_i64x4(a);
+        let mask = self.simd_eq_i64x4(t, self.splat_i64x4(i64::MIN));
+        self.xor_i64x4(t, self.to_vector_mask64x4(mask))
     }
     #[inline(always)]
     fn mul_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {

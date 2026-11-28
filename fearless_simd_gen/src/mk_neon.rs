@@ -341,6 +341,21 @@ impl Level for Neon {
                     });
                 }
 
+                if method == "saturating_neg" {
+                    assert_eq!(vec_ty.scalar, ScalarType::Int);
+                    let sat_neg = format_ident!("vqnegq_s{}", vec_ty.scalar_bits);
+                    return self.kernel_method(op, vec_ty, |token| {
+                        quote! { #sat_neg(a.into()).simd_into(#token) }
+                    });
+                }
+                if method == "saturating_abs" {
+                    assert_eq!(vec_ty.scalar, ScalarType::Int);
+                    let sat_abs = format_ident!("vqabsq_s{}", vec_ty.scalar_bits);
+                    return self.kernel_method(op, vec_ty, |token| {
+                        quote! { #sat_abs(a.into()).simd_into(#token) }
+                    });
+                }
+
                 if matches!(method, "to_degrees" | "to_radians") {
                     return generic_to_degrees_radians(method_sig, method, vec_ty);
                 }
