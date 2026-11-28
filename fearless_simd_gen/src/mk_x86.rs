@@ -2777,6 +2777,93 @@ impl X86 {
             }
         }
 
+        if method == "saturating_neg" {
+            match vec_ty.scalar {
+                ScalarType::Unsigned => {
+                    // For unsigned integers, saturating_neg always produces zero
+                    return self.kernel_method(op, vec_ty, |token| {
+                        let zero = intrinsic_ident("setzero", coarse_type(vec_ty), vec_ty.n_bits());
+                        quote! {
+                            let _ = a;
+                            #zero().simd_into(#token)
+                        }
+                    });
+                }
+                ScalarType::Int => {
+                    // x86 doesn't have saturating neg, so we emulate using saturating_neg(x) = -max(x, MIN+1).
+                    // Unfortunately, the max-family of instructions have requirements:
+                    // - SSE2:         i16 available
+                    // - SSE4.1, AVX2: i8, i16, i32 available
+                    // - AVX512:       i8, i16, i32, i64 available
+
+                    let can_use_max = match self {
+                        Self::Sse2 => vec_ty.scalar_bits == 16,
+                        Self::Sse4_2 | Self::Avx2 => matches!(vec_ty.scalar_bits, 8 | 16 | 32),
+                        Self::Avx512 => matches!(vec_ty.scalar_bits, 8 | 16 | 32 | 64),
+                    };
+
+                    if can_use_max {
+                        let min_plus_one = match vec_ty.scalar_bits {
+                            8 => quote! { i8::MIN + 1 },
+                            16 => quote! { i16::MIN + 1 },
+                            32 => quote! { i32::MIN + 1 },
+                            64 => quote! { i64::MIN + 1 },
+                            _ => unreachable!(),
+                        };
+                        let set1 = set1_intrinsic(vec_ty);
+                        let max_intrinsic = simple_intrinsic("max", vec_ty);
+                        let sub = simple_intrinsic("sub", vec_ty);
+                        let zero = intrinsic_ident("setzero", coarse_type(vec_ty), vec_ty.n_bits());
+
+                        return self.kernel_method(op, vec_ty, |token| {
+                            quote! {
+                                let a = a.into();
+                                let bounded = #max_intrinsic(a, #set1(#min_plus_one));
+                                #sub(#zero(), bounded).simd_into(#token)
+                            }
+                        });
+                    }
+
+                    // When max isn't avaialble, we use the following alternative formulation:
+                    // Input: signed integer i:
+                    //   let a = -i (wrapping negation)
+                    //   return a ^ cmpeq(a, iN::MIN)
+                    // This works because:
+                    // - If i == iN::MIN, then a == iN::MIN (wrapping) and cmpeq produces -1,
+                    //   so a ^ -1 = !a = !iN::MIN = iN::MAX
+                    // - Otherwise, cmpeq produces 0, so a ^ 0 = a
+
+                    // For SSE2 i64, cmpeq_epi64 isn't available, so fall back
+                    if *self == Self::Sse2 && vec_ty.scalar_bits == 64 {
+                        return fallback_method(op, vec_ty);
+                    }
+
+                    let min_val = match vec_ty.scalar_bits {
+                        8 => quote! { i8::MIN },
+                        16 => quote! { i16::MIN },
+                        32 => quote! { i32::MIN },
+                        64 => quote! { i64::MIN },
+                        _ => unreachable!(),
+                    };
+                    let set1 = set1_intrinsic(vec_ty);
+                    let cmpeq = simple_intrinsic("cmpeq", vec_ty);
+                    let sub = simple_intrinsic("sub", vec_ty);
+                    let xor = intrinsic_ident("xor", coarse_type(vec_ty), vec_ty.n_bits());
+                    let zero = intrinsic_ident("setzero", coarse_type(vec_ty), vec_ty.n_bits());
+
+                    return self.kernel_method(op, vec_ty, |token| {
+                        quote! {
+                            let a = a.into();
+                            let neg_a = #sub(#zero(), a);
+                            let is_min = #cmpeq(neg_a, #set1(#min_val));
+                            #xor(neg_a, is_min).simd_into(#token)
+                        }
+                    });
+                }
+                _ => unreachable!(),
+            }
+        }
+
         if method == "reverse" {
             if vec_ty.scalar == ScalarType::Mask {
                 if *self == Self::Avx512 {

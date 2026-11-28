@@ -554,6 +554,37 @@ impl Level for WasmSimd128 {
                     };
                 }
 
+                if method == "saturating_neg" {
+                    match vec_ty.scalar {
+                        ScalarType::Unsigned => {
+                            return quote! {
+                                #method_sig {
+                                    let _ = a;
+                                    u32x4_splat(0).simd_into(self)
+                                }
+                            };
+                        }
+                        ScalarType::Int => {
+                            // Emulate saturating neg with -max(x, iN::MIN + 1)
+                            let bound = match vec_ty.scalar_bits {
+                                8 => quote! { i8::MIN + 1 },
+                                16 => quote! { i16::MIN + 1 },
+                                32 => quote! { i32::MIN + 1 },
+                                64 => quote! { i64::MIN + 1 },
+                                _ => unreachable!(),
+                            };
+                            let max_op = generic_op_name("max", vec_ty);
+                            let neg_op = generic_op_name("neg", vec_ty);
+                            return quote! {
+                                #method_sig {
+                                    self.#neg_op(self.#max_op(a, self.splat(#bound)))
+                                }
+                            };
+                        }
+                        _ => unreachable!(),
+                    }
+                }
+
                 if method == "round" {
                     return generic_round(method_sig, vec_ty);
                 }

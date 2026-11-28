@@ -669,6 +669,10 @@ impl Simd for WasmSimd128 {
         i8x16_sub_sat(a.into(), b.into()).simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        self.neg_i8x16(self.max_i8x16(a, self.splat(i8::MIN + 1)))
+    }
+    #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
         let low = i16x8_extmul_low_i8x16(a.into(), b.into());
         let high = i16x8_extmul_high_i8x16(a.into(), b.into());
@@ -1235,6 +1239,11 @@ impl Simd for WasmSimd128 {
     #[inline(always)]
     fn saturating_sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
         u8x16_sub_sat(a.into(), b.into()).simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        let _ = a;
+        u32x4_splat(0).simd_into(self)
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -1854,6 +1863,10 @@ impl Simd for WasmSimd128 {
         i16x8_sub_sat(a.into(), b.into()).simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        self.neg_i16x8(self.max_i16x8(a, self.splat(i16::MIN + 1)))
+    }
+    #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
         i16x8_mul(a.into(), b.into()).simd_into(self)
     }
@@ -2232,6 +2245,11 @@ impl Simd for WasmSimd128 {
     #[inline(always)]
     fn saturating_sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
         u16x8_sub_sat(a.into(), b.into()).simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        let _ = a;
+        u32x4_splat(0).simd_into(self)
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -2785,6 +2803,10 @@ impl Simd for WasmSimd128 {
         v128_bitselect(saturation, wrapped, overflow_mask).simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        self.neg_i32x4(self.max_i32x4(a, self.splat(i32::MIN + 1)))
+    }
+    #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
         i32x4_mul(a.into(), b.into()).simd_into(self)
     }
@@ -3158,6 +3180,11 @@ impl Simd for WasmSimd128 {
         let a: v128 = a.into();
         let b: v128 = b.into();
         u32x4_sub(u32x4_max(a, b), b).simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        let _ = a;
+        u32x4_splat(0).simd_into(self)
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -4112,6 +4139,10 @@ impl Simd for WasmSimd128 {
         v128_bitselect(saturation, wrapped, overflow_mask).simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        self.neg_i64x2(self.max_i64x2(a, self.splat(i64::MIN + 1)))
+    }
+    #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
         i64x2_mul(a.into(), b.into()).simd_into(self)
     }
@@ -4459,6 +4490,11 @@ impl Simd for WasmSimd128 {
         let sign_bit = i64x2_splat(i64::MIN);
         let saturation_mask = i64x2_gt(v128_xor(b, sign_bit), v128_xor(a, sign_bit));
         v128_andnot(wrapped, saturation_mask).simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        let _ = a;
+        u32x4_splat(0).simd_into(self)
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {

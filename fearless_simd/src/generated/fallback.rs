@@ -908,6 +908,28 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        [
+            a[0usize].saturating_neg(),
+            a[1usize].saturating_neg(),
+            a[2usize].saturating_neg(),
+            a[3usize].saturating_neg(),
+            a[4usize].saturating_neg(),
+            a[5usize].saturating_neg(),
+            a[6usize].saturating_neg(),
+            a[7usize].saturating_neg(),
+            a[8usize].saturating_neg(),
+            a[9usize].saturating_neg(),
+            a[10usize].saturating_neg(),
+            a[11usize].saturating_neg(),
+            a[12usize].saturating_neg(),
+            a[13usize].saturating_neg(),
+            a[14usize].saturating_neg(),
+            a[15usize].saturating_neg(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
         [
             i8::wrapping_mul(a[0usize], b[0usize]),
@@ -2069,6 +2091,11 @@ impl Simd for Fallback {
             u8::saturating_sub(a[15usize], b[15usize]),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        let _ = a;
+        [0; 16usize].simd_into(self)
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -3468,6 +3495,20 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        [
+            a[0usize].saturating_neg(),
+            a[1usize].saturating_neg(),
+            a[2usize].saturating_neg(),
+            a[3usize].saturating_neg(),
+            a[4usize].saturating_neg(),
+            a[5usize].saturating_neg(),
+            a[6usize].saturating_neg(),
+            a[7usize].saturating_neg(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
         [
             i16::wrapping_mul(a[0usize], b[0usize]),
@@ -4210,6 +4251,11 @@ impl Simd for Fallback {
             u16::saturating_sub(a[7usize], b[7usize]),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        let _ = a;
+        [0; 8usize].simd_into(self)
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -5230,6 +5276,16 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        [
+            a[0usize].saturating_neg(),
+            a[1usize].saturating_neg(),
+            a[2usize].saturating_neg(),
+            a[3usize].saturating_neg(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
         [
             i32::wrapping_mul(a[0usize], b[0usize]),
@@ -5740,6 +5796,11 @@ impl Simd for Fallback {
             u32::saturating_sub(a[3usize], b[3usize]),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        let _ = a;
+        [0; 4usize].simd_into(self)
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -6850,6 +6911,10 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        [a[0usize].saturating_neg(), a[1usize].saturating_neg()].simd_into(self)
+    }
+    #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
         [
             i64::wrapping_mul(a[0usize], b[0usize]),
@@ -7215,6 +7280,11 @@ impl Simd for Fallback {
             u64::saturating_sub(a[1usize], b[1usize]),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn saturating_neg_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        let _ = a;
+        [0; 2usize].simd_into(self)
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {

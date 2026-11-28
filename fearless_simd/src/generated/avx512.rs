@@ -1336,6 +1336,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8x16<Avx512> {
+                let a = a.into();
+                let bounded = _mm_max_epi8(a, _mm_set1_epi8(i8::MIN + 1));
+                _mm_sub_epi8(_mm_setzero_si128(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -2138,6 +2150,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8x16<Avx512> {
+                let _ = a;
+                _mm_setzero_si128().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -3017,6 +3040,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16x8<Avx512> {
+                let a = a.into();
+                let bounded = _mm_max_epi16(a, _mm_set1_epi16(i16::MIN + 1));
+                _mm_sub_epi16(_mm_setzero_si128(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -3706,6 +3741,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16x8<Avx512> {
+                let _ = a;
+                _mm_setzero_si128().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -4594,6 +4640,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32x4<Avx512> {
+                let a = a.into();
+                let bounded = _mm_max_epi32(a, _mm_set1_epi32(i32::MIN + 1));
+                _mm_sub_epi32(_mm_setzero_si128(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -5243,6 +5301,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u32x4<Avx512>) -> u32x4<Avx512> {
+                let _ = a;
+                _mm_setzero_si128().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -6856,6 +6925,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64x2<Avx512> {
+                let a = a.into();
+                let bounded = _mm_max_epi64(a, _mm_set1_epi64x(i64::MIN + 1));
+                _mm_sub_epi64(_mm_setzero_si128(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -7433,6 +7514,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u64x2<Avx512>) -> u64x2<Avx512> {
+                let _ = a;
+                _mm_setzero_si128().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
@@ -8973,6 +9065,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i8x32<Avx512>) -> i8x32<Avx512> {
+                let a = a.into();
+                let bounded = _mm256_max_epi8(a, _mm256_set1_epi8(i8::MIN + 1));
+                _mm256_sub_epi8(_mm256_setzero_si256(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -9753,6 +9857,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u8x32<Avx512>) -> u8x32<Avx512> {
+                let _ = a;
+                _mm256_setzero_si256().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
@@ -10633,6 +10748,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i16x16<Avx512>) -> i16x16<Avx512> {
+                let a = a.into();
+                let bounded = _mm256_max_epi16(a, _mm256_set1_epi16(i16::MIN + 1));
+                _mm256_sub_epi16(_mm256_setzero_si256(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -11315,6 +11442,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u16x16<Avx512>) -> u16x16<Avx512> {
+                let _ = a;
+                _mm256_setzero_si256().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
@@ -12209,6 +12347,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i32x8<Avx512>) -> i32x8<Avx512> {
+                let a = a.into();
+                let bounded = _mm256_max_epi32(a, _mm256_set1_epi32(i32::MIN + 1));
+                _mm256_sub_epi32(_mm256_setzero_si256(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -12844,6 +12994,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u32x8<Avx512>) -> u32x8<Avx512> {
+                let _ = a;
+                _mm256_setzero_si256().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
@@ -14423,6 +14584,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i64x4<Avx512>) -> i64x4<Avx512> {
+                let a = a.into();
+                let bounded = _mm256_max_epi64(a, _mm256_set1_epi64x(i64::MIN + 1));
+                _mm256_sub_epi64(_mm256_setzero_si256(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -14994,6 +15167,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u64x4<Avx512>) -> u64x4<Avx512> {
+                let _ = a;
+                _mm256_setzero_si256().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
@@ -16523,6 +16707,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i8x64<Avx512>) -> i8x64<Avx512> {
+                let a = a.into();
+                let bounded = _mm512_max_epi8(a, _mm512_set1_epi8(i8::MIN + 1));
+                _mm512_sub_epi8(_mm512_setzero_si512(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -17292,6 +17488,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u8x64<Avx512>) -> u8x64<Avx512> {
+                let _ = a;
+                _mm512_setzero_si512().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
@@ -18154,6 +18361,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i16x32<Avx512>) -> i16x32<Avx512> {
+                let a = a.into();
+                let bounded = _mm512_max_epi16(a, _mm512_set1_epi16(i16::MIN + 1));
+                _mm512_sub_epi16(_mm512_setzero_si512(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -18840,6 +19059,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u16x32<Avx512>) -> u16x32<Avx512> {
+                let _ = a;
+                _mm512_setzero_si512().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
@@ -19755,6 +19985,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i32x16<Avx512>) -> i32x16<Avx512> {
+                let a = a.into();
+                let bounded = _mm512_max_epi32(a, _mm512_set1_epi32(i32::MIN + 1));
+                _mm512_sub_epi32(_mm512_setzero_si512(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -20413,6 +20655,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u32x16<Avx512>) -> u32x16<Avx512> {
+                let _ = a;
+                _mm512_setzero_si512().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
@@ -22015,6 +22268,18 @@ impl Simd for Avx512 {
         kernel(self, a, b)
     }
     #[inline(always)]
+    fn saturating_neg_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: i64x8<Avx512>) -> i64x8<Avx512> {
+                let a = a.into();
+                let bounded = _mm512_max_epi64(a, _mm512_set1_epi64(i64::MIN + 1));
+                _mm512_sub_epi64(_mm512_setzero_si512(), bounded).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
     fn mul_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -22596,6 +22861,17 @@ impl Simd for Avx512 {
             }
         );
         kernel(self, a, b)
+    }
+    #[inline(always)]
+    fn saturating_neg_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, a: u64x8<Avx512>) -> u64x8<Avx512> {
+                let _ = a;
+                _mm512_setzero_si512().simd_into(token)
+            }
+        );
+        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
