@@ -561,14 +561,17 @@ impl Level for WasmSimd128 {
                     //   saturating_neg(x) = wrapping_neg(max(x, MIN+1))
                     //   saturating_abs(x) = wrapping_abs(max(x, MIN+1))
 
-                    let scalar = vec_ty.scalar_rust();
-                    let min_p1 = wasm::expr("splat", vec_ty, &[quote! { #scalar::MIN + 1 }]);
-                    let max = wasm::expr("max", vec_ty, &[quote! { a.into() }, min_p1]);
-                    let expr = wasm::expr(&method["saturating_".len()..], vec_ty, &[max]);
+                    let wrapping_op = generic_op_name(&method["saturating_".len()..], vec_ty);
+                    let max_op = generic_op_name("max", vec_ty);
+                    let splat_op = generic_op_name("splat", vec_ty);
+                    let min_value = {
+                        let scalar = vec_ty.scalar_rust();
+                        quote! { #scalar::MIN }
+                    };
 
                     return quote! {
                         #method_sig {
-                            #expr.simd_into(self)
+                            self.#wrapping_op(self.#max_op(a, self.#splat_op(const { #min_value + 1 })))
                         }
                     };
                 }
