@@ -2809,7 +2809,7 @@ impl X86 {
                 };
             }
 
-            // When native max isn't avaialble, we use the following alternative formulations:
+            // When native max isn't available, we use the following alternative formulations:
             //   saturating_neg(x) = { let t = wrapping_neg(x); t ^ eq(t, MIN) }
             //   saturating_abs(x) = { let t = wrapping_abs(x); t ^ eq(t, MIN) }
             // This works because t == MIN iff the operation wraps. So we use xor to bitwise negate t, which maps MIN to MAX.
