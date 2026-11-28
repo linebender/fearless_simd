@@ -902,7 +902,17 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
-                vqnegvq_s8(a.into()).simd_into(token)
+                vqnegq_s8(a.into()).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
+    fn saturating_abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
+                vqabsq_s8(a.into()).simd_into(token)
             }
         );
         kernel(self, a)
@@ -1559,17 +1569,6 @@ impl Simd for Neon {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn saturating_neg_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Neon, a: u8x16<Neon>) -> u8x16<Neon> {
-                let _ = a;
-                vdupq_n_u8(0).simd_into(token)
-            }
-        );
-        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -2376,7 +2375,17 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
-                vqnegvq_s16(a.into()).simd_into(token)
+                vqnegq_s16(a.into()).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
+    fn saturating_abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
+                vqabsq_s16(a.into()).simd_into(token)
             }
         );
         kernel(self, a)
@@ -2967,17 +2976,6 @@ impl Simd for Neon {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn saturating_neg_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Neon, a: u16x8<Neon>) -> u16x8<Neon> {
-                let _ = a;
-                vdupq_n_u16(0).simd_into(token)
-            }
-        );
-        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -3821,7 +3819,17 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
-                vqnegvq_s32(a.into()).simd_into(token)
+                vqnegq_s32(a.into()).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
+    fn saturating_abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
+                vqabsq_s32(a.into()).simd_into(token)
             }
         );
         kernel(self, a)
@@ -4421,17 +4429,6 @@ impl Simd for Neon {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn saturating_neg_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Neon, a: u32x4<Neon>) -> u32x4<Neon> {
-                let _ = a;
-                vdupq_n_u32(0).simd_into(token)
-            }
-        );
-        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -5905,7 +5902,17 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
-                vqnegvq_s64(a.into()).simd_into(token)
+                vqnegq_s64(a.into()).simd_into(token)
+            }
+        );
+        kernel(self, a)
+    }
+    #[inline(always)]
+    fn saturating_abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
+                vqabsq_s64(a.into()).simd_into(token)
             }
         );
         kernel(self, a)
@@ -6424,17 +6431,6 @@ impl Simd for Neon {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn saturating_neg_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Neon, a: u64x2<Neon>) -> u64x2<Neon> {
-                let _ = a;
-                vdupq_n_u64(0).simd_into(token)
-            }
-        );
-        kernel(self, a)
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {

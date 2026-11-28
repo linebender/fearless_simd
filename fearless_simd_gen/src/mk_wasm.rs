@@ -554,35 +554,23 @@ impl Level for WasmSimd128 {
                     };
                 }
 
-                if method == "saturating_neg" {
-                    match vec_ty.scalar {
-                        ScalarType::Unsigned => {
-                            return quote! {
-                                #method_sig {
-                                    let _ = a;
-                                    u32x4_splat(0).simd_into(self)
-                                }
-                            };
+                if matches!(method, "saturating_neg" | "saturating_abs") {
+                    assert_eq!(vec_ty.scalar, ScalarType::Int);
+
+                    // WASM doesn't have saturating neg/abs, so we emulate using
+                    //   saturating_neg(x) = wrapping_neg(max(x, MIN+1))
+                    //   saturating_abs(x) = wrapping_abs(max(x, MIN+1))
+
+                    let scalar = vec_ty.scalar_rust();
+                    let min_p1 = wasm::expr("splat", vec_ty, &[quote! { #scalar::MIN + 1 }]);
+                    let max = wasm::expr("max", vec_ty, &[quote! { a.into() }, min_p1]);
+                    let expr = wasm::expr(&method["saturating_".len()..], vec_ty, &[max]);
+
+                    return quote! {
+                        #method_sig {
+                            #expr.simd_into(self)
                         }
-                        ScalarType::Int => {
-                            // Emulate saturating neg with -max(x, iN::MIN + 1)
-                            let bound = match vec_ty.scalar_bits {
-                                8 => quote! { i8::MIN + 1 },
-                                16 => quote! { i16::MIN + 1 },
-                                32 => quote! { i32::MIN + 1 },
-                                64 => quote! { i64::MIN + 1 },
-                                _ => unreachable!(),
-                            };
-                            let max_op = generic_op_name("max", vec_ty);
-                            let neg_op = generic_op_name("neg", vec_ty);
-                            return quote! {
-                                #method_sig {
-                                    self.#neg_op(self.#max_op(a, self.splat(#bound)))
-                                }
-                            };
-                        }
-                        _ => unreachable!(),
-                    }
+                    };
                 }
 
                 if method == "round" {

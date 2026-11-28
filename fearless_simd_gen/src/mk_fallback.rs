@@ -163,36 +163,6 @@ impl Level for Fallback {
                     };
                 }
 
-                if method == "saturating_neg" {
-                    match vec_ty.scalar {
-                        ScalarType::Unsigned => {
-                            let n = vec_ty.len;
-                            return quote! {
-                                #method_sig {
-                                    let _ = a;
-                                    [0; #n].simd_into(self)
-                                }
-                            };
-                        }
-                        ScalarType::Int => {
-                            let items = make_list(
-                                (0..vec_ty.len)
-                                    .map(|idx| {
-                                        let value = lane(quote! { a }, vec_ty, idx);
-                                        quote! { #value.saturating_neg() }
-                                    })
-                                    .collect::<Vec<_>>(),
-                            );
-                            return quote! {
-                                #method_sig {
-                                    #items.simd_into(self)
-                                }
-                            };
-                        }
-                        _ => unreachable!(),
-                    }
-                }
-
                 let items = make_list(
                     (0..vec_ty.len)
                         .map(|idx| {

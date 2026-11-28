@@ -1379,6 +1379,13 @@ assert_eq!(*i.reverse_bits(), [0xE6_A2_C4_80, 0xF7_B3_D5_91, 0xD0_50_90_10, 0xF0
         For unsigned integers, this will always return zero. For signed integers, this returns the same as `-self`, except when negating the minimum value. For example, `saturating_neg(-128i8)` returns `127i8`.",
     ),
     Op::new(
+        "saturating_abs",
+        OpKind::VecTraitMethod,
+        OpSig::Unary,
+        "Compute the absolute value of each element of the vector, saturating on overflow.\n\n\
+        For unsigned integers, this will always return the same value. For signed integers, this returns the same as `self.abs()`, except when applied to the minimum value. For example, `saturating_abs(-128i8)` returns `127i8`.",
+    ),
+    Op::new(
         "mul",
         OpKind::Overloaded(CoreOpTrait::Mul),
         OpSig::Binary,

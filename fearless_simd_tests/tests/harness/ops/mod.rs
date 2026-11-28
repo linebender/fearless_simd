@@ -80,6 +80,7 @@ mod rotate_elements_left;
 mod rotate_elements_right;
 mod round;
 mod round_ties_even;
+mod saturating_abs;
 mod saturating_add;
 mod saturating_neg;
 mod saturating_sub;

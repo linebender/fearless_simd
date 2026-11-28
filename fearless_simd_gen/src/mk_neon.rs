@@ -342,24 +342,18 @@ impl Level for Neon {
                 }
 
                 if method == "saturating_neg" {
-                    match vec_ty.scalar {
-                        ScalarType::Unsigned => {
-                            return self.kernel_method(op, vec_ty, |token| {
-                                let zero = format_ident!("vdupq_n_u{}", vec_ty.scalar_bits);
-                                quote! {
-                                    let _ = a;
-                                    #zero(0).simd_into(#token)
-                                }
-                            });
-                        }
-                        ScalarType::Int => {
-                            let sat_neg = format_ident!("vqneg{}q_s{}", "v", vec_ty.scalar_bits);
-                            return self.kernel_method(op, vec_ty, |token| {
-                                quote! { #sat_neg(a.into()).simd_into(#token) }
-                            });
-                        }
-                        _ => unreachable!(),
-                    }
+                    assert_eq!(vec_ty.scalar, ScalarType::Int);
+                    let sat_neg = format_ident!("vqnegq_s{}", vec_ty.scalar_bits);
+                    return self.kernel_method(op, vec_ty, |token| {
+                        quote! { #sat_neg(a.into()).simd_into(#token) }
+                    });
+                }
+                if method == "saturating_abs" {
+                    assert_eq!(vec_ty.scalar, ScalarType::Int);
+                    let sat_abs = format_ident!("vqabsq_s{}", vec_ty.scalar_bits);
+                    return self.kernel_method(op, vec_ty, |token| {
+                        quote! { #sat_abs(a.into()).simd_into(#token) }
+                    });
                 }
 
                 if matches!(method, "to_degrees" | "to_radians") {
