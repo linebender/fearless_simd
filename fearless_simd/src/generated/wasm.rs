@@ -214,8 +214,8 @@ impl Simd for WasmSimd128 {
     #[inline(always)]
     fn copysign_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
         let sign_mask = f32x4_splat(-0.0_f32);
-        let sign_bits = v128_and(b.into(), sign_mask.into());
-        let magnitude = v128_andnot(a.into(), sign_mask.into());
+        let sign_bits = v128_and(b.into(), sign_mask);
+        let magnitude = v128_andnot(a.into(), sign_mask);
         v128_or(magnitude, sign_bits).simd_into(self)
     }
     #[inline(always)]
@@ -3674,8 +3674,8 @@ impl Simd for WasmSimd128 {
     #[inline(always)]
     fn copysign_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
         let sign_mask = f64x2_splat(-0.0_f64);
-        let sign_bits = v128_and(b.into(), sign_mask.into());
-        let magnitude = v128_andnot(a.into(), sign_mask.into());
+        let sign_bits = v128_and(b.into(), sign_mask);
+        let magnitude = v128_andnot(a.into(), sign_mask);
         v128_or(magnitude, sign_bits).simd_into(self)
     }
     #[inline(always)]
@@ -4701,7 +4701,7 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn from_bitmask_mask64x2(self, bits: u64) -> mask64x2<Self> {
-        let bitset = i64x2_splat(bits as i64);
+        let bitset = i64x2_splat(bits.cast_signed());
         let powers = u64x2(1, 2);
         let selected = v128_and(bitset, powers);
         i64x2_ne(selected, i64x2_splat(0)).simd_into(self)
