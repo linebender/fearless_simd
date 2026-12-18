@@ -620,38 +620,6 @@ impl Simd for Avx2 {
         a * const { f32::to_radians(1.0) }
     }
     #[inline(always)]
-    fn is_nan_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        a.simd_ne(a)
-    }
-    #[inline(always)]
-    fn is_infinite_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        a.abs().simd_eq(f32::INFINITY)
-    }
-    #[inline(always)]
-    fn is_finite_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        a.abs().simd_lt(f32::INFINITY)
-    }
-    #[inline(always)]
-    fn is_subnormal_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        let i: i32x4<Self> = a.bitcast();
-        (i & 0x7F80_0000_i32).simd_eq(0) & (i & 0x007F_FFFF_i32).simd_ne(0)
-    }
-    #[inline(always)]
-    fn is_normal_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        let i: i32x4<Self> = a.bitcast();
-        let exp = i & 0x7F80_0000_i32;
-        exp.simd_ne(0) & exp.simd_ne(0x7F80_0000_i32)
-    }
-    #[inline(always)]
-    fn is_sign_positive_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        let i: i32x4<Self> = a.bitcast();
-        (i & i32::MIN).simd_eq(0)
-    }
-    #[inline(always)]
-    fn is_sign_negative_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        !a.is_sign_positive()
-    }
-    #[inline(always)]
     fn select_f32x4(self, a: mask32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -882,56 +850,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_i8x16(self, values: i8x16<Self>, mask: mask8x16<Self>) -> i8x16<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_i8x16(
-        self,
-        values: i8x16<Self>,
-        mask: mask8x16<Self>,
-        merge: i8x16<Self>,
-    ) -> i8x16<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x16(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_i8x16(self, values: i8x16<Self>, mask: mask8x16<Self>) -> i8x16<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_i8x16(
-        self,
-        values: i8x16<Self>,
-        mask: mask8x16<Self>,
-        merge: i8x16<Self>,
-    ) -> i8x16<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x16(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -949,14 +867,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn count_zeros_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        self.count_ones_i8x16(self.not_i8x16(a))
-    }
-    #[inline(always)]
-    fn swap_bytes_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        a
     }
     #[inline(always)]
     fn reverse_bits_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1040,40 +950,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i8x16<Avx2>, b: i8x16<Avx2>) -> i8x16<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i8x16<Avx2>, b: i8x16<Avx2>) -> i8x16<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i8x16<Avx2>, b: i8x16<Avx2>) -> i8x16<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -1089,25 +965,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_shl(a[0usize], b[0usize] as u32),
-            i8::wrapping_shl(a[1usize], b[1usize] as u32),
-            i8::wrapping_shl(a[2usize], b[2usize] as u32),
-            i8::wrapping_shl(a[3usize], b[3usize] as u32),
-            i8::wrapping_shl(a[4usize], b[4usize] as u32),
-            i8::wrapping_shl(a[5usize], b[5usize] as u32),
-            i8::wrapping_shl(a[6usize], b[6usize] as u32),
-            i8::wrapping_shl(a[7usize], b[7usize] as u32),
-            i8::wrapping_shl(a[8usize], b[8usize] as u32),
-            i8::wrapping_shl(a[9usize], b[9usize] as u32),
-            i8::wrapping_shl(a[10usize], b[10usize] as u32),
-            i8::wrapping_shl(a[11usize], b[11usize] as u32),
-            i8::wrapping_shl(a[12usize], b[12usize] as u32),
-            i8::wrapping_shl(a[13usize], b[13usize] as u32),
-            i8::wrapping_shl(a[14usize], b[14usize] as u32),
-            i8::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
@@ -1133,25 +997,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_shr(a[0usize], b[0usize] as u32),
-            i8::wrapping_shr(a[1usize], b[1usize] as u32),
-            i8::wrapping_shr(a[2usize], b[2usize] as u32),
-            i8::wrapping_shr(a[3usize], b[3usize] as u32),
-            i8::wrapping_shr(a[4usize], b[4usize] as u32),
-            i8::wrapping_shr(a[5usize], b[5usize] as u32),
-            i8::wrapping_shr(a[6usize], b[6usize] as u32),
-            i8::wrapping_shr(a[7usize], b[7usize] as u32),
-            i8::wrapping_shr(a[8usize], b[8usize] as u32),
-            i8::wrapping_shr(a[9usize], b[9usize] as u32),
-            i8::wrapping_shr(a[10usize], b[10usize] as u32),
-            i8::wrapping_shr(a[11usize], b[11usize] as u32),
-            i8::wrapping_shr(a[12usize], b[12usize] as u32),
-            i8::wrapping_shr(a[13usize], b[13usize] as u32),
-            i8::wrapping_shr(a[14usize], b[14usize] as u32),
-            i8::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i8x16(self, a: i8x16<Self>) -> i8 {
@@ -1251,14 +1103,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i8x16(self, a: i8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
@@ -1495,12 +1339,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn widening_mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        let (a0, a1) = self.widen_i8x16(a);
-        let (b0, b1) = self.widen_i8x16(b);
-        (self.mul_i16x8(a0, b0), self.mul_i16x8(a1, b1))
-    }
-    #[inline(always)]
     fn widening_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
         crate::kernel!(
             #[inline(always)]
@@ -1528,12 +1366,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn pairwise_dot_product_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i16x8<Self> {
-        let (low, high) = self.widening_mul_i8x16(a, b);
-        let (even, odd) = self.deinterleave_i16x8(low, high);
-        self.add_i16x8(even, odd)
     }
     #[inline(always)]
     fn splat_u8x16(self, val: u8) -> u8x16<Self> {
@@ -1765,14 +1597,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        self.count_ones_u8x16(self.not_u8x16(a))
-    }
-    #[inline(always)]
-    fn swap_bytes_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        a
-    }
-    #[inline(always)]
     fn reverse_bits_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -1884,10 +1708,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn not_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -1903,25 +1723,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_shl(a[0usize], b[0usize] as u32),
-            u8::wrapping_shl(a[1usize], b[1usize] as u32),
-            u8::wrapping_shl(a[2usize], b[2usize] as u32),
-            u8::wrapping_shl(a[3usize], b[3usize] as u32),
-            u8::wrapping_shl(a[4usize], b[4usize] as u32),
-            u8::wrapping_shl(a[5usize], b[5usize] as u32),
-            u8::wrapping_shl(a[6usize], b[6usize] as u32),
-            u8::wrapping_shl(a[7usize], b[7usize] as u32),
-            u8::wrapping_shl(a[8usize], b[8usize] as u32),
-            u8::wrapping_shl(a[9usize], b[9usize] as u32),
-            u8::wrapping_shl(a[10usize], b[10usize] as u32),
-            u8::wrapping_shl(a[11usize], b[11usize] as u32),
-            u8::wrapping_shl(a[12usize], b[12usize] as u32),
-            u8::wrapping_shl(a[13usize], b[13usize] as u32),
-            u8::wrapping_shl(a[14usize], b[14usize] as u32),
-            u8::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
@@ -1941,25 +1749,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_shr(a[0usize], b[0usize] as u32),
-            u8::wrapping_shr(a[1usize], b[1usize] as u32),
-            u8::wrapping_shr(a[2usize], b[2usize] as u32),
-            u8::wrapping_shr(a[3usize], b[3usize] as u32),
-            u8::wrapping_shr(a[4usize], b[4usize] as u32),
-            u8::wrapping_shr(a[5usize], b[5usize] as u32),
-            u8::wrapping_shr(a[6usize], b[6usize] as u32),
-            u8::wrapping_shr(a[7usize], b[7usize] as u32),
-            u8::wrapping_shr(a[8usize], b[8usize] as u32),
-            u8::wrapping_shr(a[9usize], b[9usize] as u32),
-            u8::wrapping_shr(a[10usize], b[10usize] as u32),
-            u8::wrapping_shr(a[11usize], b[11usize] as u32),
-            u8::wrapping_shr(a[12usize], b[12usize] as u32),
-            u8::wrapping_shr(a[13usize], b[13usize] as u32),
-            u8::wrapping_shr(a[14usize], b[14usize] as u32),
-            u8::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u8x16(self, a: u8x16<Self>) -> u8 {
@@ -2059,14 +1855,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u8x16(self, a: u8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
@@ -2299,12 +2087,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn widening_mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        let (a0, a1) = self.widen_u8x16(a);
-        let (b0, b1) = self.widen_u8x16(b);
-        (self.mul_u16x8(a0, b0), self.mul_u16x8(a1, b1))
-    }
-    #[inline(always)]
     fn widening_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
         crate::kernel!(
             #[inline(always)]
@@ -2332,12 +2114,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn pairwise_dot_product_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u16x8<Self> {
-        let (low, high) = self.widening_mul_u8x16(a, b);
-        let (even, odd) = self.deinterleave_u16x8(low, high);
-        self.add_u16x8(even, odd)
     }
     #[inline(always)]
     fn splat_mask8x16(self, val: bool) -> mask8x16<Self> {
@@ -2381,20 +2157,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask8x16(self, vector: i8x16<Self>) -> mask8x16<Self> {
-        mask8x16 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask8x16(self, a: mask8x16<Self>) -> i8x16<Self> {
-        i8x16 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask8x16(self, a: &mut mask8x16<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 16usize,
@@ -2404,82 +2166,6 @@ impl Simd for Avx2 {
         let mut lanes: [i8; 16usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask8x16<const OFFSET: usize>(
-        self,
-        a: mask8x16<Self>,
-    ) -> mask8x16<Self> {
-        let int = i8x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask8x16<const OFFSET: usize>(
-        self,
-        a: mask8x16<Self>,
-    ) -> mask8x16<Self> {
-        let int = i8x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask8x16<Avx2>, b: mask8x16<Avx2>) -> mask8x16<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask8x16<Avx2>, b: mask8x16<Avx2>) -> mask8x16<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask8x16<Avx2>, b: mask8x16<Avx2>) -> mask8x16<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
-        self.xor_mask8x16(a, self.splat_mask8x16(true))
-    }
-    #[inline(always)]
-    fn reverse_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
-        let lanes = i8x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i8x16(lanes);
-        mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask8x16(
@@ -2674,10 +2360,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        self.count_ones_i16x8(self.not_i16x8(a))
-    }
-    #[inline(always)]
     fn swap_bytes_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         let indexes =
             <u8x16<Self>>::simd_from(self, [1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14]);
@@ -2756,40 +2438,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x8<Avx2>, b: i16x8<Avx2>) -> i16x8<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x8<Avx2>, b: i16x8<Avx2>) -> i16x8<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x8<Avx2>, b: i16x8<Avx2>) -> i16x8<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -2801,17 +2449,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_shl(a[0usize], b[0usize] as u32),
-            i16::wrapping_shl(a[1usize], b[1usize] as u32),
-            i16::wrapping_shl(a[2usize], b[2usize] as u32),
-            i16::wrapping_shl(a[3usize], b[3usize] as u32),
-            i16::wrapping_shl(a[4usize], b[4usize] as u32),
-            i16::wrapping_shl(a[5usize], b[5usize] as u32),
-            i16::wrapping_shl(a[6usize], b[6usize] as u32),
-            i16::wrapping_shl(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
@@ -2825,17 +2469,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_shr(a[0usize], b[0usize] as u32),
-            i16::wrapping_shr(a[1usize], b[1usize] as u32),
-            i16::wrapping_shr(a[2usize], b[2usize] as u32),
-            i16::wrapping_shr(a[3usize], b[3usize] as u32),
-            i16::wrapping_shr(a[4usize], b[4usize] as u32),
-            i16::wrapping_shr(a[5usize], b[5usize] as u32),
-            i16::wrapping_shr(a[6usize], b[6usize] as u32),
-            i16::wrapping_shr(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i16x8(self, a: i16x8<Self>) -> i16 {
@@ -2926,14 +2566,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i16x8(self, a: i16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
@@ -3350,10 +2982,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        self.count_ones_u16x8(self.not_u16x8(a))
-    }
-    #[inline(always)]
     fn swap_bytes_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
         let indexes =
             <u8x16<Self>>::simd_from(self, [1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14]);
@@ -3432,40 +3060,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u16x8<Avx2>, b: u16x8<Avx2>) -> u16x8<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u16x8<Avx2>, b: u16x8<Avx2>) -> u16x8<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u16x8<Avx2>, b: u16x8<Avx2>) -> u16x8<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -3477,17 +3071,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_shl(a[0usize], b[0usize] as u32),
-            u16::wrapping_shl(a[1usize], b[1usize] as u32),
-            u16::wrapping_shl(a[2usize], b[2usize] as u32),
-            u16::wrapping_shl(a[3usize], b[3usize] as u32),
-            u16::wrapping_shl(a[4usize], b[4usize] as u32),
-            u16::wrapping_shl(a[5usize], b[5usize] as u32),
-            u16::wrapping_shl(a[6usize], b[6usize] as u32),
-            u16::wrapping_shl(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
@@ -3501,17 +3091,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_shr(a[0usize], b[0usize] as u32),
-            u16::wrapping_shr(a[1usize], b[1usize] as u32),
-            u16::wrapping_shr(a[2usize], b[2usize] as u32),
-            u16::wrapping_shr(a[3usize], b[3usize] as u32),
-            u16::wrapping_shr(a[4usize], b[4usize] as u32),
-            u16::wrapping_shr(a[5usize], b[5usize] as u32),
-            u16::wrapping_shr(a[6usize], b[6usize] as u32),
-            u16::wrapping_shr(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u16x8(self, a: u16x8<Self>) -> u16 {
@@ -3602,14 +3188,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u16x8(self, a: u16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
@@ -3862,12 +3440,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn widening_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        let (a0, a1) = self.widen_u16x8(a);
-        let (b0, b1) = self.widen_u16x8(b);
-        (self.add_u32x4(a0, b0), self.add_u32x4(a1, b1))
-    }
-    #[inline(always)]
     fn pairwise_widening_add_u16x8(self, a: u16x8<Self>) -> u32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -3883,12 +3455,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn pairwise_dot_product_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u32x4<Self> {
-        let (low, high) = self.widening_mul_u16x8(a, b);
-        let (even, odd) = self.deinterleave_u32x4(low, high);
-        self.add_u32x4(even, odd)
     }
     #[inline(always)]
     fn narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
@@ -3973,20 +3539,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask16x8(self, vector: i16x8<Self>) -> mask16x8<Self> {
-        mask16x8 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask16x8(self, a: mask16x8<Self>) -> i16x8<Self> {
-        i16x8 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask16x8(self, a: &mut mask16x8<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 8usize,
@@ -3996,82 +3548,6 @@ impl Simd for Avx2 {
         let mut lanes: [i16; 8usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask16x8<const OFFSET: usize>(
-        self,
-        a: mask16x8<Self>,
-    ) -> mask16x8<Self> {
-        let int = i16x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask16x8 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask16x8<const OFFSET: usize>(
-        self,
-        a: mask16x8<Self>,
-    ) -> mask16x8<Self> {
-        let int = i16x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask16x8 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask16x8<Avx2>, b: mask16x8<Avx2>) -> mask16x8<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask16x8<Avx2>, b: mask16x8<Avx2>) -> mask16x8<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask16x8<Avx2>, b: mask16x8<Avx2>) -> mask16x8<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
-        self.xor_mask16x8(a, self.splat_mask16x8(true))
-    }
-    #[inline(always)]
-    fn reverse_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
-        let lanes = i16x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i16x8(lanes);
-        mask16x8 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask16x8(
@@ -4280,10 +3756,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        self.count_ones_i32x4(self.not_i32x4(a))
-    }
-    #[inline(always)]
     fn swap_bytes_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         let indexes =
             <u8x16<Self>>::simd_from(self, [3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12]);
@@ -4380,40 +3852,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn and_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x4<Avx2>, b: i32x4<Avx2>) -> i32x4<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x4<Avx2>, b: i32x4<Avx2>) -> i32x4<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x4<Avx2>, b: i32x4<Avx2>) -> i32x4<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        a ^ !0
     }
     #[inline(always)]
     fn shl_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
@@ -4533,14 +3971,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i32x4(self, a: i32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
@@ -4774,12 +4204,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn widening_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        let (a0, a1) = self.widen_i32x4(a);
-        let (b0, b1) = self.widen_i32x4(b);
-        (self.add_i64x2(a0, b0), self.add_i64x2(a1, b1))
-    }
-    #[inline(always)]
     fn pairwise_widening_add_i32x4(self, a: i32x4<Self>) -> i64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -4795,12 +4219,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn pairwise_dot_product_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i64x2<Self> {
-        let (low, high) = self.widening_mul_i32x4(a, b);
-        let (even, odd) = self.deinterleave_i64x2(low, high);
-        self.add_i64x2(even, odd)
     }
     #[inline(always)]
     fn narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
@@ -4938,10 +4356,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        self.count_ones_u32x4(self.not_u32x4(a))
-    }
-    #[inline(always)]
     fn swap_bytes_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
         let indexes =
             <u8x16<Self>>::simd_from(self, [3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12]);
@@ -5023,40 +4437,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn and_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u32x4<Avx2>, b: u32x4<Avx2>) -> u32x4<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u32x4<Avx2>, b: u32x4<Avx2>) -> u32x4<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u32x4<Avx2>, b: u32x4<Avx2>) -> u32x4<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        a ^ !0
     }
     #[inline(always)]
     fn shl_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
@@ -5176,14 +4556,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u32x4(self, a: u32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
@@ -5396,18 +4768,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn widening_mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        let (a0, a1) = self.widen_u32x4(a);
-        let (b0, b1) = self.widen_u32x4(b);
-        (self.mul_u64x2(a0, b0), self.mul_u64x2(a1, b1))
-    }
-    #[inline(always)]
-    fn widening_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        let (a0, a1) = self.widen_u32x4(a);
-        let (b0, b1) = self.widen_u32x4(b);
-        (self.add_u64x2(a0, b0), self.add_u64x2(a1, b1))
-    }
-    #[inline(always)]
     fn pairwise_widening_add_u32x4(self, a: u32x4<Self>) -> u64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -5423,12 +4783,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn pairwise_dot_product_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u64x2<Self> {
-        let (low, high) = self.widening_mul_u32x4(a, b);
-        let (even, odd) = self.deinterleave_u64x2(low, high);
-        self.add_u64x2(even, odd)
     }
     #[inline(always)]
     fn narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
@@ -5529,20 +4883,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask32x4(self, vector: i32x4<Self>) -> mask32x4<Self> {
-        mask32x4 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask32x4(self, a: mask32x4<Self>) -> i32x4<Self> {
-        i32x4 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask32x4(self, a: &mut mask32x4<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 4usize,
@@ -5552,82 +4892,6 @@ impl Simd for Avx2 {
         let mut lanes: [i32; 4usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask32x4<const OFFSET: usize>(
-        self,
-        a: mask32x4<Self>,
-    ) -> mask32x4<Self> {
-        let int = i32x4 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask32x4 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask32x4<const OFFSET: usize>(
-        self,
-        a: mask32x4<Self>,
-    ) -> mask32x4<Self> {
-        let int = i32x4 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask32x4 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask32x4<Avx2>, b: mask32x4<Avx2>) -> mask32x4<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask32x4<Avx2>, b: mask32x4<Avx2>) -> mask32x4<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask32x4<Avx2>, b: mask32x4<Avx2>) -> mask32x4<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
-        self.xor_mask32x4(a, self.splat_mask32x4(true))
-    }
-    #[inline(always)]
-    fn reverse_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
-        let lanes = i32x4 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i32x4(lanes);
-        mask32x4 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask32x4(
@@ -6206,38 +5470,6 @@ impl Simd for Avx2 {
         a * const { f64::to_radians(1.0) }
     }
     #[inline(always)]
-    fn is_nan_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        a.simd_ne(a)
-    }
-    #[inline(always)]
-    fn is_infinite_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        a.abs().simd_eq(f64::INFINITY)
-    }
-    #[inline(always)]
-    fn is_finite_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        a.abs().simd_lt(f64::INFINITY)
-    }
-    #[inline(always)]
-    fn is_subnormal_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        let i: i64x2<Self> = a.bitcast();
-        (i & 0x7FF0_0000_0000_0000_i64).simd_eq(0) & (i & 0x000F_FFFF_FFFF_FFFF_i64).simd_ne(0)
-    }
-    #[inline(always)]
-    fn is_normal_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        let i: i64x2<Self> = a.bitcast();
-        let exp = i & 0x7FF0_0000_0000_0000_i64;
-        exp.simd_ne(0) & exp.simd_ne(0x7FF0_0000_0000_0000_i64)
-    }
-    #[inline(always)]
-    fn is_sign_positive_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        let i: i64x2<Self> = a.bitcast();
-        (i & i64::MIN).simd_eq(0)
-    }
-    #[inline(always)]
-    fn is_sign_negative_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        !a.is_sign_positive()
-    }
-    #[inline(always)]
     fn select_f64x2(self, a: mask64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6548,10 +5780,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        self.count_ones_i64x2(self.not_i64x2(a))
-    }
-    #[inline(always)]
     fn swap_bytes_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
         let indexes =
             <u8x16<Self>>::simd_from(self, [7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8]);
@@ -6654,40 +5882,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn and_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x2<Avx2>, b: i64x2<Avx2>) -> i64x2<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x2<Avx2>, b: i64x2<Avx2>) -> i64x2<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x2<Avx2>, b: i64x2<Avx2>) -> i64x2<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        a ^ !0
     }
     #[inline(always)]
     fn shl_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
@@ -6813,14 +6007,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i64x2(self, a: i64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
@@ -7157,10 +6343,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        self.count_ones_u64x2(self.not_u64x2(a))
-    }
-    #[inline(always)]
     fn swap_bytes_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
         let indexes =
             <u8x16<Self>>::simd_from(self, [7, 6, 5, 4, 3, 2, 1, 0, 15, 14, 13, 12, 11, 10, 9, 8]);
@@ -7257,40 +6439,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn and_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u64x2<Avx2>, b: u64x2<Avx2>) -> u64x2<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u64x2<Avx2>, b: u64x2<Avx2>) -> u64x2<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u64x2<Avx2>, b: u64x2<Avx2>) -> u64x2<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        a ^ !0
     }
     #[inline(always)]
     fn shl_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
@@ -7417,14 +6565,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u64x2(self, a: u64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
@@ -7712,20 +6852,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask64x2(self, vector: i64x2<Self>) -> mask64x2<Self> {
-        mask64x2 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask64x2(self, a: mask64x2<Self>) -> i64x2<Self> {
-        i64x2 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask64x2(self, a: &mut mask64x2<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 2usize,
@@ -7735,82 +6861,6 @@ impl Simd for Avx2 {
         let mut lanes: [i64; 2usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask64x2<const OFFSET: usize>(
-        self,
-        a: mask64x2<Self>,
-    ) -> mask64x2<Self> {
-        let int = i64x2 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask64x2 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask64x2<const OFFSET: usize>(
-        self,
-        a: mask64x2<Self>,
-    ) -> mask64x2<Self> {
-        let int = i64x2 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask64x2 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask64x2<Avx2>, b: mask64x2<Avx2>) -> mask64x2<Avx2> {
-                _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask64x2<Avx2>, b: mask64x2<Avx2>) -> mask64x2<Avx2> {
-                _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask64x2<Avx2>, b: mask64x2<Avx2>) -> mask64x2<Avx2> {
-                _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
-        self.xor_mask64x2(a, self.splat_mask64x2(true))
-    }
-    #[inline(always)]
-    fn reverse_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
-        let lanes = i64x2 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i64x2(lanes);
-        mask64x2 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask64x2(
@@ -8418,38 +7468,6 @@ impl Simd for Avx2 {
         a * const { f32::to_radians(1.0) }
     }
     #[inline(always)]
-    fn is_nan_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        a.simd_ne(a)
-    }
-    #[inline(always)]
-    fn is_infinite_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        a.abs().simd_eq(f32::INFINITY)
-    }
-    #[inline(always)]
-    fn is_finite_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        a.abs().simd_lt(f32::INFINITY)
-    }
-    #[inline(always)]
-    fn is_subnormal_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        let i: i32x8<Self> = a.bitcast();
-        (i & 0x7F80_0000_i32).simd_eq(0) & (i & 0x007F_FFFF_i32).simd_ne(0)
-    }
-    #[inline(always)]
-    fn is_normal_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        let i: i32x8<Self> = a.bitcast();
-        let exp = i & 0x7F80_0000_i32;
-        exp.simd_ne(0) & exp.simd_ne(0x7F80_0000_i32)
-    }
-    #[inline(always)]
-    fn is_sign_positive_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        let i: i32x8<Self> = a.bitcast();
-        (i & i32::MIN).simd_eq(0)
-    }
-    #[inline(always)]
-    fn is_sign_negative_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        !a.is_sign_positive()
-    }
-    #[inline(always)]
     fn select_f32x8(self, a: mask32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -8632,56 +7650,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_i8x32(self, values: i8x32<Self>, mask: mask8x32<Self>) -> i8x32<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_i8x32(
-        self,
-        values: i8x32<Self>,
-        mask: mask8x32<Self>,
-        merge: i8x32<Self>,
-    ) -> i8x32<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_i8x32(self, values: i8x32<Self>, mask: mask8x32<Self>) -> i8x32<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_i8x32(
-        self,
-        values: i8x32<Self>,
-        mask: mask8x32<Self>,
-        merge: i8x32<Self>,
-    ) -> i8x32<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
     fn count_ones_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -8702,14 +7670,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn count_zeros_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        self.count_ones_i8x32(self.not_i8x32(a))
-    }
-    #[inline(always)]
-    fn swap_bytes_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        a
     }
     #[inline(always)]
     fn reverse_bits_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -8794,40 +7754,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i8x32<Avx2>, b: i8x32<Avx2>) -> i8x32<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i8x32<Avx2>, b: i8x32<Avx2>) -> i8x32<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i8x32<Avx2>, b: i8x32<Avx2>) -> i8x32<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_i8x32(self, a: i8x32<Self>, shift: u32) -> i8x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -8843,41 +7769,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        [
-            i8::wrapping_shl(a[0usize], b[0usize] as u32),
-            i8::wrapping_shl(a[1usize], b[1usize] as u32),
-            i8::wrapping_shl(a[2usize], b[2usize] as u32),
-            i8::wrapping_shl(a[3usize], b[3usize] as u32),
-            i8::wrapping_shl(a[4usize], b[4usize] as u32),
-            i8::wrapping_shl(a[5usize], b[5usize] as u32),
-            i8::wrapping_shl(a[6usize], b[6usize] as u32),
-            i8::wrapping_shl(a[7usize], b[7usize] as u32),
-            i8::wrapping_shl(a[8usize], b[8usize] as u32),
-            i8::wrapping_shl(a[9usize], b[9usize] as u32),
-            i8::wrapping_shl(a[10usize], b[10usize] as u32),
-            i8::wrapping_shl(a[11usize], b[11usize] as u32),
-            i8::wrapping_shl(a[12usize], b[12usize] as u32),
-            i8::wrapping_shl(a[13usize], b[13usize] as u32),
-            i8::wrapping_shl(a[14usize], b[14usize] as u32),
-            i8::wrapping_shl(a[15usize], b[15usize] as u32),
-            i8::wrapping_shl(a[16usize], b[16usize] as u32),
-            i8::wrapping_shl(a[17usize], b[17usize] as u32),
-            i8::wrapping_shl(a[18usize], b[18usize] as u32),
-            i8::wrapping_shl(a[19usize], b[19usize] as u32),
-            i8::wrapping_shl(a[20usize], b[20usize] as u32),
-            i8::wrapping_shl(a[21usize], b[21usize] as u32),
-            i8::wrapping_shl(a[22usize], b[22usize] as u32),
-            i8::wrapping_shl(a[23usize], b[23usize] as u32),
-            i8::wrapping_shl(a[24usize], b[24usize] as u32),
-            i8::wrapping_shl(a[25usize], b[25usize] as u32),
-            i8::wrapping_shl(a[26usize], b[26usize] as u32),
-            i8::wrapping_shl(a[27usize], b[27usize] as u32),
-            i8::wrapping_shl(a[28usize], b[28usize] as u32),
-            i8::wrapping_shl(a[29usize], b[29usize] as u32),
-            i8::wrapping_shl(a[30usize], b[30usize] as u32),
-            i8::wrapping_shl(a[31usize], b[31usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i8x32(self, a: i8x32<Self>, shift: u32) -> i8x32<Self> {
@@ -8903,41 +7801,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        [
-            i8::wrapping_shr(a[0usize], b[0usize] as u32),
-            i8::wrapping_shr(a[1usize], b[1usize] as u32),
-            i8::wrapping_shr(a[2usize], b[2usize] as u32),
-            i8::wrapping_shr(a[3usize], b[3usize] as u32),
-            i8::wrapping_shr(a[4usize], b[4usize] as u32),
-            i8::wrapping_shr(a[5usize], b[5usize] as u32),
-            i8::wrapping_shr(a[6usize], b[6usize] as u32),
-            i8::wrapping_shr(a[7usize], b[7usize] as u32),
-            i8::wrapping_shr(a[8usize], b[8usize] as u32),
-            i8::wrapping_shr(a[9usize], b[9usize] as u32),
-            i8::wrapping_shr(a[10usize], b[10usize] as u32),
-            i8::wrapping_shr(a[11usize], b[11usize] as u32),
-            i8::wrapping_shr(a[12usize], b[12usize] as u32),
-            i8::wrapping_shr(a[13usize], b[13usize] as u32),
-            i8::wrapping_shr(a[14usize], b[14usize] as u32),
-            i8::wrapping_shr(a[15usize], b[15usize] as u32),
-            i8::wrapping_shr(a[16usize], b[16usize] as u32),
-            i8::wrapping_shr(a[17usize], b[17usize] as u32),
-            i8::wrapping_shr(a[18usize], b[18usize] as u32),
-            i8::wrapping_shr(a[19usize], b[19usize] as u32),
-            i8::wrapping_shr(a[20usize], b[20usize] as u32),
-            i8::wrapping_shr(a[21usize], b[21usize] as u32),
-            i8::wrapping_shr(a[22usize], b[22usize] as u32),
-            i8::wrapping_shr(a[23usize], b[23usize] as u32),
-            i8::wrapping_shr(a[24usize], b[24usize] as u32),
-            i8::wrapping_shr(a[25usize], b[25usize] as u32),
-            i8::wrapping_shr(a[26usize], b[26usize] as u32),
-            i8::wrapping_shr(a[27usize], b[27usize] as u32),
-            i8::wrapping_shr(a[28usize], b[28usize] as u32),
-            i8::wrapping_shr(a[29usize], b[29usize] as u32),
-            i8::wrapping_shr(a[30usize], b[30usize] as u32),
-            i8::wrapping_shr(a[31usize], b[31usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn max_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
@@ -8958,14 +7828,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i8x32(self, a: i8x32<Self>, b: i8x32<Self>, c: i8x32<Self>) -> i8x32<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> mask8x32<Self> {
@@ -9626,14 +8488,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
-        self.count_ones_u8x32(self.not_u8x32(a))
-    }
-    #[inline(always)]
-    fn swap_bytes_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
-        a
-    }
-    #[inline(always)]
     fn reverse_bits_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -9746,10 +8600,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn not_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_u8x32(self, a: u8x32<Self>, shift: u32) -> u8x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -9765,41 +8615,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        [
-            u8::wrapping_shl(a[0usize], b[0usize] as u32),
-            u8::wrapping_shl(a[1usize], b[1usize] as u32),
-            u8::wrapping_shl(a[2usize], b[2usize] as u32),
-            u8::wrapping_shl(a[3usize], b[3usize] as u32),
-            u8::wrapping_shl(a[4usize], b[4usize] as u32),
-            u8::wrapping_shl(a[5usize], b[5usize] as u32),
-            u8::wrapping_shl(a[6usize], b[6usize] as u32),
-            u8::wrapping_shl(a[7usize], b[7usize] as u32),
-            u8::wrapping_shl(a[8usize], b[8usize] as u32),
-            u8::wrapping_shl(a[9usize], b[9usize] as u32),
-            u8::wrapping_shl(a[10usize], b[10usize] as u32),
-            u8::wrapping_shl(a[11usize], b[11usize] as u32),
-            u8::wrapping_shl(a[12usize], b[12usize] as u32),
-            u8::wrapping_shl(a[13usize], b[13usize] as u32),
-            u8::wrapping_shl(a[14usize], b[14usize] as u32),
-            u8::wrapping_shl(a[15usize], b[15usize] as u32),
-            u8::wrapping_shl(a[16usize], b[16usize] as u32),
-            u8::wrapping_shl(a[17usize], b[17usize] as u32),
-            u8::wrapping_shl(a[18usize], b[18usize] as u32),
-            u8::wrapping_shl(a[19usize], b[19usize] as u32),
-            u8::wrapping_shl(a[20usize], b[20usize] as u32),
-            u8::wrapping_shl(a[21usize], b[21usize] as u32),
-            u8::wrapping_shl(a[22usize], b[22usize] as u32),
-            u8::wrapping_shl(a[23usize], b[23usize] as u32),
-            u8::wrapping_shl(a[24usize], b[24usize] as u32),
-            u8::wrapping_shl(a[25usize], b[25usize] as u32),
-            u8::wrapping_shl(a[26usize], b[26usize] as u32),
-            u8::wrapping_shl(a[27usize], b[27usize] as u32),
-            u8::wrapping_shl(a[28usize], b[28usize] as u32),
-            u8::wrapping_shl(a[29usize], b[29usize] as u32),
-            u8::wrapping_shl(a[30usize], b[30usize] as u32),
-            u8::wrapping_shl(a[31usize], b[31usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u8x32(self, a: u8x32<Self>, shift: u32) -> u8x32<Self> {
@@ -9819,41 +8641,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        [
-            u8::wrapping_shr(a[0usize], b[0usize] as u32),
-            u8::wrapping_shr(a[1usize], b[1usize] as u32),
-            u8::wrapping_shr(a[2usize], b[2usize] as u32),
-            u8::wrapping_shr(a[3usize], b[3usize] as u32),
-            u8::wrapping_shr(a[4usize], b[4usize] as u32),
-            u8::wrapping_shr(a[5usize], b[5usize] as u32),
-            u8::wrapping_shr(a[6usize], b[6usize] as u32),
-            u8::wrapping_shr(a[7usize], b[7usize] as u32),
-            u8::wrapping_shr(a[8usize], b[8usize] as u32),
-            u8::wrapping_shr(a[9usize], b[9usize] as u32),
-            u8::wrapping_shr(a[10usize], b[10usize] as u32),
-            u8::wrapping_shr(a[11usize], b[11usize] as u32),
-            u8::wrapping_shr(a[12usize], b[12usize] as u32),
-            u8::wrapping_shr(a[13usize], b[13usize] as u32),
-            u8::wrapping_shr(a[14usize], b[14usize] as u32),
-            u8::wrapping_shr(a[15usize], b[15usize] as u32),
-            u8::wrapping_shr(a[16usize], b[16usize] as u32),
-            u8::wrapping_shr(a[17usize], b[17usize] as u32),
-            u8::wrapping_shr(a[18usize], b[18usize] as u32),
-            u8::wrapping_shr(a[19usize], b[19usize] as u32),
-            u8::wrapping_shr(a[20usize], b[20usize] as u32),
-            u8::wrapping_shr(a[21usize], b[21usize] as u32),
-            u8::wrapping_shr(a[22usize], b[22usize] as u32),
-            u8::wrapping_shr(a[23usize], b[23usize] as u32),
-            u8::wrapping_shr(a[24usize], b[24usize] as u32),
-            u8::wrapping_shr(a[25usize], b[25usize] as u32),
-            u8::wrapping_shr(a[26usize], b[26usize] as u32),
-            u8::wrapping_shr(a[27usize], b[27usize] as u32),
-            u8::wrapping_shr(a[28usize], b[28usize] as u32),
-            u8::wrapping_shr(a[29usize], b[29usize] as u32),
-            u8::wrapping_shr(a[30usize], b[30usize] as u32),
-            u8::wrapping_shr(a[31usize], b[31usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn max_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
@@ -9874,14 +8668,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u8x32(self, a: u8x32<Self>, b: u8x32<Self>, c: u8x32<Self>) -> u8x32<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> mask8x32<Self> {
@@ -10168,20 +8954,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask8x32(self, vector: i8x32<Self>) -> mask8x32<Self> {
-        mask8x32 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask8x32(self, a: mask8x32<Self>) -> i8x32<Self> {
-        i8x32 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask8x32(self, a: &mut mask8x32<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 32usize,
@@ -10191,82 +8963,6 @@ impl Simd for Avx2 {
         let mut lanes: [i8; 32usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask8x32<const OFFSET: usize>(
-        self,
-        a: mask8x32<Self>,
-    ) -> mask8x32<Self> {
-        let int = i8x32 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask8x32<const OFFSET: usize>(
-        self,
-        a: mask8x32<Self>,
-    ) -> mask8x32<Self> {
-        let int = i8x32 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask8x32<Avx2>, b: mask8x32<Avx2>) -> mask8x32<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask8x32<Avx2>, b: mask8x32<Avx2>) -> mask8x32<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask8x32<Avx2>, b: mask8x32<Avx2>) -> mask8x32<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask8x32(self, a: mask8x32<Self>) -> mask8x32<Self> {
-        self.xor_mask8x32(a, self.splat_mask8x32(true))
-    }
-    #[inline(always)]
-    fn reverse_mask8x32(self, a: mask8x32<Self>) -> mask8x32<Self> {
-        let lanes = i8x32 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i8x32(lanes);
-        mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask8x32(
@@ -10438,56 +9134,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_i16x16(self, values: i16x16<Self>, mask: mask16x16<Self>) -> i16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_i16x16(
-        self,
-        values: i16x16<Self>,
-        mask: mask16x16<Self>,
-        merge: i16x16<Self>,
-    ) -> i16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_i16x16(self, values: i16x16<Self>, mask: mask16x16<Self>) -> i16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_i16x16(
-        self,
-        values: i16x16<Self>,
-        mask: mask16x16<Self>,
-        merge: i16x16<Self>,
-    ) -> i16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
     fn count_ones_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -10508,10 +9154,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn count_zeros_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
-        self.count_ones_i16x16(self.not_i16x16(a))
     }
     #[inline(always)]
     fn swap_bytes_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
@@ -10598,40 +9240,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x16<Avx2>, b: i16x16<Avx2>) -> i16x16<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x16<Avx2>, b: i16x16<Avx2>) -> i16x16<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x16<Avx2>, b: i16x16<Avx2>) -> i16x16<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_i16x16(self, a: i16x16<Self>, shift: u32) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -10643,25 +9251,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        [
-            i16::wrapping_shl(a[0usize], b[0usize] as u32),
-            i16::wrapping_shl(a[1usize], b[1usize] as u32),
-            i16::wrapping_shl(a[2usize], b[2usize] as u32),
-            i16::wrapping_shl(a[3usize], b[3usize] as u32),
-            i16::wrapping_shl(a[4usize], b[4usize] as u32),
-            i16::wrapping_shl(a[5usize], b[5usize] as u32),
-            i16::wrapping_shl(a[6usize], b[6usize] as u32),
-            i16::wrapping_shl(a[7usize], b[7usize] as u32),
-            i16::wrapping_shl(a[8usize], b[8usize] as u32),
-            i16::wrapping_shl(a[9usize], b[9usize] as u32),
-            i16::wrapping_shl(a[10usize], b[10usize] as u32),
-            i16::wrapping_shl(a[11usize], b[11usize] as u32),
-            i16::wrapping_shl(a[12usize], b[12usize] as u32),
-            i16::wrapping_shl(a[13usize], b[13usize] as u32),
-            i16::wrapping_shl(a[14usize], b[14usize] as u32),
-            i16::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i16x16(self, a: i16x16<Self>, shift: u32) -> i16x16<Self> {
@@ -10675,25 +9271,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        [
-            i16::wrapping_shr(a[0usize], b[0usize] as u32),
-            i16::wrapping_shr(a[1usize], b[1usize] as u32),
-            i16::wrapping_shr(a[2usize], b[2usize] as u32),
-            i16::wrapping_shr(a[3usize], b[3usize] as u32),
-            i16::wrapping_shr(a[4usize], b[4usize] as u32),
-            i16::wrapping_shr(a[5usize], b[5usize] as u32),
-            i16::wrapping_shr(a[6usize], b[6usize] as u32),
-            i16::wrapping_shr(a[7usize], b[7usize] as u32),
-            i16::wrapping_shr(a[8usize], b[8usize] as u32),
-            i16::wrapping_shr(a[9usize], b[9usize] as u32),
-            i16::wrapping_shr(a[10usize], b[10usize] as u32),
-            i16::wrapping_shr(a[11usize], b[11usize] as u32),
-            i16::wrapping_shr(a[12usize], b[12usize] as u32),
-            i16::wrapping_shr(a[13usize], b[13usize] as u32),
-            i16::wrapping_shr(a[14usize], b[14usize] as u32),
-            i16::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn max_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
@@ -10714,14 +9298,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i16x16(self, a: i16x16<Self>, b: i16x16<Self>, c: i16x16<Self>) -> i16x16<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> mask16x16<Self> {
@@ -11086,56 +9662,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_u16x16(
-        self,
-        values: u16x16<Self>,
-        mask: mask16x16<Self>,
-        merge: u16x16<Self>,
-    ) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_u16x16(
-        self,
-        values: u16x16<Self>,
-        mask: mask16x16<Self>,
-        merge: u16x16<Self>,
-    ) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
     fn count_ones_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -11156,10 +9682,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a)
-    }
-    #[inline(always)]
-    fn count_zeros_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
-        self.count_ones_u16x16(self.not_u16x16(a))
     }
     #[inline(always)]
     fn swap_bytes_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
@@ -11246,40 +9768,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u16x16<Avx2>, b: u16x16<Avx2>) -> u16x16<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u16x16<Avx2>, b: u16x16<Avx2>) -> u16x16<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u16x16<Avx2>, b: u16x16<Avx2>) -> u16x16<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_u16x16(self, a: u16x16<Self>, shift: u32) -> u16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -11291,25 +9779,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shlv_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        [
-            u16::wrapping_shl(a[0usize], b[0usize] as u32),
-            u16::wrapping_shl(a[1usize], b[1usize] as u32),
-            u16::wrapping_shl(a[2usize], b[2usize] as u32),
-            u16::wrapping_shl(a[3usize], b[3usize] as u32),
-            u16::wrapping_shl(a[4usize], b[4usize] as u32),
-            u16::wrapping_shl(a[5usize], b[5usize] as u32),
-            u16::wrapping_shl(a[6usize], b[6usize] as u32),
-            u16::wrapping_shl(a[7usize], b[7usize] as u32),
-            u16::wrapping_shl(a[8usize], b[8usize] as u32),
-            u16::wrapping_shl(a[9usize], b[9usize] as u32),
-            u16::wrapping_shl(a[10usize], b[10usize] as u32),
-            u16::wrapping_shl(a[11usize], b[11usize] as u32),
-            u16::wrapping_shl(a[12usize], b[12usize] as u32),
-            u16::wrapping_shl(a[13usize], b[13usize] as u32),
-            u16::wrapping_shl(a[14usize], b[14usize] as u32),
-            u16::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u16x16(self, a: u16x16<Self>, shift: u32) -> u16x16<Self> {
@@ -11323,25 +9799,13 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn shrv_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        [
-            u16::wrapping_shr(a[0usize], b[0usize] as u32),
-            u16::wrapping_shr(a[1usize], b[1usize] as u32),
-            u16::wrapping_shr(a[2usize], b[2usize] as u32),
-            u16::wrapping_shr(a[3usize], b[3usize] as u32),
-            u16::wrapping_shr(a[4usize], b[4usize] as u32),
-            u16::wrapping_shr(a[5usize], b[5usize] as u32),
-            u16::wrapping_shr(a[6usize], b[6usize] as u32),
-            u16::wrapping_shr(a[7usize], b[7usize] as u32),
-            u16::wrapping_shr(a[8usize], b[8usize] as u32),
-            u16::wrapping_shr(a[9usize], b[9usize] as u32),
-            u16::wrapping_shr(a[10usize], b[10usize] as u32),
-            u16::wrapping_shr(a[11usize], b[11usize] as u32),
-            u16::wrapping_shr(a[12usize], b[12usize] as u32),
-            u16::wrapping_shr(a[13usize], b[13usize] as u32),
-            u16::wrapping_shr(a[14usize], b[14usize] as u32),
-            u16::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn max_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
@@ -11362,14 +9826,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u16x16(self, a: u16x16<Self>, b: u16x16<Self>, c: u16x16<Self>) -> u16x16<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> mask16x16<Self> {
@@ -11718,20 +10174,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask16x16(self, vector: i16x16<Self>) -> mask16x16<Self> {
-        mask16x16 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask16x16(self, a: mask16x16<Self>) -> i16x16<Self> {
-        i16x16 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask16x16(self, a: &mut mask16x16<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 16usize,
@@ -11741,82 +10183,6 @@ impl Simd for Avx2 {
         let mut lanes: [i16; 16usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask16x16<const OFFSET: usize>(
-        self,
-        a: mask16x16<Self>,
-    ) -> mask16x16<Self> {
-        let int = i16x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask16x16 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask16x16<const OFFSET: usize>(
-        self,
-        a: mask16x16<Self>,
-    ) -> mask16x16<Self> {
-        let int = i16x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask16x16 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask16x16<Avx2>, b: mask16x16<Avx2>) -> mask16x16<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask16x16<Avx2>, b: mask16x16<Avx2>) -> mask16x16<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask16x16<Avx2>, b: mask16x16<Avx2>) -> mask16x16<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask16x16(self, a: mask16x16<Self>) -> mask16x16<Self> {
-        self.xor_mask16x16(a, self.splat_mask16x16(true))
-    }
-    #[inline(always)]
-    fn reverse_mask16x16(self, a: mask16x16<Self>) -> mask16x16<Self> {
-        let lanes = i16x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i16x16(lanes);
-        mask16x16 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask16x16(
@@ -12109,10 +10475,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
-        self.count_ones_i32x8(self.not_i32x8(a))
-    }
-    #[inline(always)]
     fn swap_bytes_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
         let indexes = <u8x32<Self>>::simd_from(
             self,
@@ -12219,40 +10581,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x8<Avx2>, b: i32x8<Avx2>) -> i32x8<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x8<Avx2>, b: i32x8<Avx2>) -> i32x8<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x8<Avx2>, b: i32x8<Avx2>) -> i32x8<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_i32x8(self, a: i32x8<Self>, shift: u32) -> i32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -12311,14 +10639,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i32x8(self, a: i32x8<Self>, b: i32x8<Self>, c: i32x8<Self>) -> i32x8<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> mask32x8<Self> {
@@ -12770,10 +11090,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
-        self.count_ones_u32x8(self.not_u32x8(a))
-    }
-    #[inline(always)]
     fn swap_bytes_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
         let indexes = <u8x32<Self>>::simd_from(
             self,
@@ -12863,40 +11179,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u32x8<Avx2>, b: u32x8<Avx2>) -> u32x8<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u32x8<Avx2>, b: u32x8<Avx2>) -> u32x8<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u32x8<Avx2>, b: u32x8<Avx2>) -> u32x8<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_u32x8(self, a: u32x8<Self>, shift: u32) -> u32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -12955,14 +11237,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u32x8(self, a: u32x8<Self>, b: u32x8<Self>, c: u32x8<Self>) -> u32x8<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> mask32x8<Self> {
@@ -13290,20 +11564,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask32x8(self, vector: i32x8<Self>) -> mask32x8<Self> {
-        mask32x8 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask32x8(self, a: mask32x8<Self>) -> i32x8<Self> {
-        i32x8 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask32x8(self, a: &mut mask32x8<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 8usize,
@@ -13313,82 +11573,6 @@ impl Simd for Avx2 {
         let mut lanes: [i32; 8usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask32x8<const OFFSET: usize>(
-        self,
-        a: mask32x8<Self>,
-    ) -> mask32x8<Self> {
-        let int = i32x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask32x8 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask32x8<const OFFSET: usize>(
-        self,
-        a: mask32x8<Self>,
-    ) -> mask32x8<Self> {
-        let int = i32x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask32x8 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask32x8<Avx2>, b: mask32x8<Avx2>) -> mask32x8<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask32x8<Avx2>, b: mask32x8<Avx2>) -> mask32x8<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask32x8<Avx2>, b: mask32x8<Avx2>) -> mask32x8<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask32x8(self, a: mask32x8<Self>) -> mask32x8<Self> {
-        self.xor_mask32x8(a, self.splat_mask32x8(true))
-    }
-    #[inline(always)]
-    fn reverse_mask32x8(self, a: mask32x8<Self>) -> mask32x8<Self> {
-        let lanes = i32x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i32x8(lanes);
-        mask32x8 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask32x8(
@@ -14005,38 +12189,6 @@ impl Simd for Avx2 {
         a * const { f64::to_radians(1.0) }
     }
     #[inline(always)]
-    fn is_nan_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        a.simd_ne(a)
-    }
-    #[inline(always)]
-    fn is_infinite_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        a.abs().simd_eq(f64::INFINITY)
-    }
-    #[inline(always)]
-    fn is_finite_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        a.abs().simd_lt(f64::INFINITY)
-    }
-    #[inline(always)]
-    fn is_subnormal_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        let i: i64x4<Self> = a.bitcast();
-        (i & 0x7FF0_0000_0000_0000_i64).simd_eq(0) & (i & 0x000F_FFFF_FFFF_FFFF_i64).simd_ne(0)
-    }
-    #[inline(always)]
-    fn is_normal_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        let i: i64x4<Self> = a.bitcast();
-        let exp = i & 0x7FF0_0000_0000_0000_i64;
-        exp.simd_ne(0) & exp.simd_ne(0x7FF0_0000_0000_0000_i64)
-    }
-    #[inline(always)]
-    fn is_sign_positive_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        let i: i64x4<Self> = a.bitcast();
-        (i & i64::MIN).simd_eq(0)
-    }
-    #[inline(always)]
-    fn is_sign_negative_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        !a.is_sign_positive()
-    }
-    #[inline(always)]
     fn select_f64x4(self, a: mask64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -14376,10 +12528,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
-        self.count_ones_i64x4(self.not_i64x4(a))
-    }
-    #[inline(always)]
     fn swap_bytes_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
         let indexes = <u8x32<Self>>::simd_from(
             self,
@@ -14493,40 +12641,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x4<Avx2>, b: i64x4<Avx2>) -> i64x4<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x4<Avx2>, b: i64x4<Avx2>) -> i64x4<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x4<Avx2>, b: i64x4<Avx2>) -> i64x4<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_i64x4(self, a: i64x4<Self>, shift: u32) -> i64x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -14612,14 +12726,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_i64x4(self, a: i64x4<Self>, b: i64x4<Self>, c: i64x4<Self>) -> i64x4<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> mask64x4<Self> {
@@ -15005,10 +13111,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn count_zeros_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
-        self.count_ones_u64x4(self.not_u64x4(a))
-    }
-    #[inline(always)]
     fn swap_bytes_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
         let indexes = <u8x32<Self>>::simd_from(
             self,
@@ -15116,40 +13218,6 @@ impl Simd for Avx2 {
         kernel(self, a, b)
     }
     #[inline(always)]
-    fn and_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u64x4<Avx2>, b: u64x4<Avx2>) -> u64x4<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u64x4<Avx2>, b: u64x4<Avx2>) -> u64x4<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: u64x4<Avx2>, b: u64x4<Avx2>) -> u64x4<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
-        a ^ !0
-    }
-    #[inline(always)]
     fn shl_u64x4(self, a: u64x4<Self>, shift: u32) -> u64x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -15234,14 +13302,6 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn clamp_u64x4(self, a: u64x4<Self>, b: u64x4<Self>, c: u64x4<Self>) -> u64x4<Self> {
-        debug_assert!(
-            b.simd_le(c).all_true(),
-            "clamp requires min <= max for all elements"
-        );
-        a.max(b).min(c)
     }
     #[inline(always)]
     fn simd_eq_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> mask64x4<Self> {
@@ -15503,20 +13563,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask64x4(self, vector: i64x4<Self>) -> mask64x4<Self> {
-        mask64x4 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask64x4(self, a: mask64x4<Self>) -> i64x4<Self> {
-        i64x4 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask64x4(self, a: &mut mask64x4<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 4usize,
@@ -15526,82 +13572,6 @@ impl Simd for Avx2 {
         let mut lanes: [i64; 4usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask64x4<const OFFSET: usize>(
-        self,
-        a: mask64x4<Self>,
-    ) -> mask64x4<Self> {
-        let int = i64x4 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask64x4 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask64x4<const OFFSET: usize>(
-        self,
-        a: mask64x4<Self>,
-    ) -> mask64x4<Self> {
-        let int = i64x4 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask64x4 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn and_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask64x4<Avx2>, b: mask64x4<Avx2>) -> mask64x4<Avx2> {
-                _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn or_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask64x4<Avx2>, b: mask64x4<Avx2>) -> mask64x4<Avx2> {
-                _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn xor_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: mask64x4<Avx2>, b: mask64x4<Avx2>) -> mask64x4<Avx2> {
-                _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
-    }
-    #[inline(always)]
-    fn not_mask64x4(self, a: mask64x4<Self>) -> mask64x4<Self> {
-        self.xor_mask64x4(a, self.splat_mask64x4(true))
-    }
-    #[inline(always)]
-    fn reverse_mask64x4(self, a: mask64x4<Self>) -> mask64x4<Self> {
-        let lanes = i64x4 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let reversed = self.reverse_i64x4(lanes);
-        mask64x4 {
-            val: crate::transmute::checked_transmute_copy(&reversed.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn select_mask64x4(
@@ -15871,38 +13841,6 @@ impl Simd for Avx2 {
         self.combine_mask32x8(self.simd_ne_f32x8(a0, b0), self.simd_ne_f32x8(a1, b1))
     }
     #[inline(always)]
-    fn is_nan_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        a.simd_ne(a)
-    }
-    #[inline(always)]
-    fn is_infinite_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        a.abs().simd_eq(f32::INFINITY)
-    }
-    #[inline(always)]
-    fn is_finite_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        a.abs().simd_lt(f32::INFINITY)
-    }
-    #[inline(always)]
-    fn is_subnormal_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        let i: i32x16<Self> = a.bitcast();
-        (i & 0x7F80_0000_i32).simd_eq(0) & (i & 0x007F_FFFF_i32).simd_ne(0)
-    }
-    #[inline(always)]
-    fn is_normal_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        let i: i32x16<Self> = a.bitcast();
-        let exp = i & 0x7F80_0000_i32;
-        exp.simd_ne(0) & exp.simd_ne(0x7F80_0000_i32)
-    }
-    #[inline(always)]
-    fn is_sign_positive_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        let i: i32x16<Self> = a.bitcast();
-        (i & i32::MIN).simd_eq(0)
-    }
-    #[inline(always)]
-    fn is_sign_negative_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        !a.is_sign_positive()
-    }
-    #[inline(always)]
     fn split_f32x16(self, a: f32x16<Self>) -> (f32x8<Self>, f32x8<Self>) {
         (
             f32x8 {
@@ -15930,56 +13868,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn compress_i8x64(self, values: i8x64<Self>, mask: mask8x64<Self>) -> i8x64<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_i8x64(
-        self,
-        values: i8x64<Self>,
-        mask: mask8x64<Self>,
-        merge: i8x64<Self>,
-    ) -> i8x64<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_i8x64(self, values: i8x64<Self>, mask: mask8x64<Self>) -> i8x64<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_i8x64(
-        self,
-        values: i8x64<Self>,
-        mask: mask8x64<Self>,
-        merge: i8x64<Self>,
-    ) -> i8x64<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
     }
     #[inline(always)]
     fn split_i8x64(self, a: i8x64<Self>) -> (i8x32<Self>, i8x32<Self>) {
@@ -16677,20 +14565,6 @@ impl Simd for Avx2 {
         kernel(self, bits)
     }
     #[inline(always)]
-    fn from_vector_mask8x64(self, vector: i8x64<Self>) -> mask8x64<Self> {
-        mask8x64 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask8x64(self, a: mask8x64<Self>) -> i8x64<Self> {
-        i8x64 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask8x64(self, a: &mut mask8x64<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 64usize,
@@ -16700,36 +14574,6 @@ impl Simd for Avx2 {
         let mut lanes: [i8; 64usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask8x64<const OFFSET: usize>(
-        self,
-        a: mask8x64<Self>,
-    ) -> mask8x64<Self> {
-        let int = i8x64 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask8x64<const OFFSET: usize>(
-        self,
-        a: mask8x64<Self>,
-    ) -> mask8x64<Self> {
-        let int = i8x64 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn split_mask8x64(self, a: mask8x64<Self>) -> (mask8x32<Self>, mask8x32<Self>) {
@@ -16761,56 +14605,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_i16x32(self, values: i16x32<Self>, mask: mask16x32<Self>) -> i16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_i16x32(
-        self,
-        values: i16x32<Self>,
-        mask: mask16x32<Self>,
-        merge: i16x32<Self>,
-    ) -> i16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_i16x32(self, values: i16x32<Self>, mask: mask16x32<Self>) -> i16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_i16x32(
-        self,
-        values: i16x32<Self>,
-        mask: mask16x32<Self>,
-        merge: i16x32<Self>,
-    ) -> i16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
     fn split_i16x32(self, a: i16x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
         (
             i16x16 {
@@ -16838,56 +14632,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn compress_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn compress_merge_u16x32(
-        self,
-        values: u16x32<Self>,
-        mask: mask16x32<Self>,
-        merge: u16x32<Self>,
-    ) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
-    }
-    #[inline(always)]
-    fn expand_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
-    }
-    #[inline(always)]
-    fn expand_merge_u16x32(
-        self,
-        values: u16x32<Self>,
-        mask: mask16x32<Self>,
-        merge: u16x32<Self>,
-    ) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
     }
     #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
@@ -16919,20 +14663,6 @@ impl Simd for Avx2 {
         kernel(self, a)
     }
     #[inline(always)]
-    fn from_vector_mask16x32(self, vector: i16x32<Self>) -> mask16x32<Self> {
-        mask16x32 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask16x32(self, a: mask16x32<Self>) -> i16x32<Self> {
-        i16x32 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask16x32(self, a: &mut mask16x32<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 32usize,
@@ -16942,36 +14672,6 @@ impl Simd for Avx2 {
         let mut lanes: [i16; 32usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask16x32<const OFFSET: usize>(
-        self,
-        a: mask16x32<Self>,
-    ) -> mask16x32<Self> {
-        let int = i16x32 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask16x32 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask16x32<const OFFSET: usize>(
-        self,
-        a: mask16x32<Self>,
-    ) -> mask16x32<Self> {
-        let int = i16x32 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask16x32 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn split_mask16x32(self, a: mask16x32<Self>) -> (mask16x16<Self>, mask16x16<Self>) {
@@ -17354,20 +15054,6 @@ impl Simd for Avx2 {
         kernel(self, bits)
     }
     #[inline(always)]
-    fn from_vector_mask32x16(self, vector: i32x16<Self>) -> mask32x16<Self> {
-        mask32x16 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask32x16(self, a: mask32x16<Self>) -> i32x16<Self> {
-        i32x16 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask32x16(self, a: &mut mask32x16<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 16usize,
@@ -17377,36 +15063,6 @@ impl Simd for Avx2 {
         let mut lanes: [i32; 16usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask32x16<const OFFSET: usize>(
-        self,
-        a: mask32x16<Self>,
-    ) -> mask32x16<Self> {
-        let int = i32x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask32x16 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask32x16<const OFFSET: usize>(
-        self,
-        a: mask32x16<Self>,
-    ) -> mask32x16<Self> {
-        let int = i32x16 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask32x16 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn split_mask32x16(self, a: mask32x16<Self>) -> (mask32x8<Self>, mask32x8<Self>) {
@@ -17583,38 +15239,6 @@ impl Simd for Avx2 {
         let (a0, a1) = self.split_f64x8(a);
         let (b0, b1) = self.split_f64x8(b);
         self.combine_mask64x4(self.simd_ne_f64x4(a0, b0), self.simd_ne_f64x4(a1, b1))
-    }
-    #[inline(always)]
-    fn is_nan_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        a.simd_ne(a)
-    }
-    #[inline(always)]
-    fn is_infinite_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        a.abs().simd_eq(f64::INFINITY)
-    }
-    #[inline(always)]
-    fn is_finite_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        a.abs().simd_lt(f64::INFINITY)
-    }
-    #[inline(always)]
-    fn is_subnormal_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        let i: i64x8<Self> = a.bitcast();
-        (i & 0x7FF0_0000_0000_0000_i64).simd_eq(0) & (i & 0x000F_FFFF_FFFF_FFFF_i64).simd_ne(0)
-    }
-    #[inline(always)]
-    fn is_normal_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        let i: i64x8<Self> = a.bitcast();
-        let exp = i & 0x7FF0_0000_0000_0000_i64;
-        exp.simd_ne(0) & exp.simd_ne(0x7FF0_0000_0000_0000_i64)
-    }
-    #[inline(always)]
-    fn is_sign_positive_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        let i: i64x8<Self> = a.bitcast();
-        (i & i64::MIN).simd_eq(0)
-    }
-    #[inline(always)]
-    fn is_sign_negative_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        !a.is_sign_positive()
     }
     #[inline(always)]
     fn split_f64x8(self, a: f64x8<Self>) -> (f64x4<Self>, f64x4<Self>) {
@@ -17995,20 +15619,6 @@ impl Simd for Avx2 {
         kernel(self, bits)
     }
     #[inline(always)]
-    fn from_vector_mask64x8(self, vector: i64x8<Self>) -> mask64x8<Self> {
-        mask64x8 {
-            val: vector.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn to_vector_mask64x8(self, a: mask64x8<Self>) -> i64x8<Self> {
-        i64x8 {
-            val: a.val,
-            simd: self,
-        }
-    }
-    #[inline(always)]
     fn set_mask64x8(self, a: &mut mask64x8<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 8usize,
@@ -18018,36 +15628,6 @@ impl Simd for Avx2 {
         let mut lanes: [i64; 8usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
-    }
-    #[inline(always)]
-    fn rotate_elements_left_mask64x8<const OFFSET: usize>(
-        self,
-        a: mask64x8<Self>,
-    ) -> mask64x8<Self> {
-        let int = i64x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_left::<OFFSET>();
-        mask64x8 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
-    }
-    #[inline(always)]
-    fn rotate_elements_right_mask64x8<const OFFSET: usize>(
-        self,
-        a: mask64x8<Self>,
-    ) -> mask64x8<Self> {
-        let int = i64x8 {
-            val: crate::transmute::checked_transmute_copy(&a.val),
-            simd: self,
-        };
-        let rotated = int.rotate_elements_right::<OFFSET>();
-        mask64x8 {
-            val: crate::transmute::checked_transmute_copy(&rotated.val),
-            simd: self,
-        }
     }
     #[inline(always)]
     fn split_mask64x8(self, a: mask64x8<Self>) -> (mask64x4<Self>, mask64x4<Self>) {

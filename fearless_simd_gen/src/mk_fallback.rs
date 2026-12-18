@@ -5,7 +5,7 @@ use crate::arch::fallback;
 use crate::generic::{
     byte_compact_op, generic_classify, generic_mask_from_bitmask, generic_mask_from_vector,
     generic_mask_set, generic_mask_to_bitmask, generic_mask_to_vector, generic_op, generic_op_name,
-    integer_lane_mask_rotate, integer_lane_mask_splat_arg,
+    integer_lane_mask_rotate, integer_lane_mask_splat_arg, trait_default_op,
 };
 use crate::level::Level;
 use crate::ops::{NarrowingMode, Op, OpSig, relaxed_narrow_method};
@@ -62,6 +62,24 @@ fn count_bits_method(op: Op, vec_ty: &VecType) -> TokenStream {
 impl Level for Fallback {
     fn name(&self) -> &'static str {
         "Fallback"
+    }
+
+    fn make_module_attrs(&self) -> TokenStream {
+        quote! {
+            #![allow(
+                clippy::needless_range_loop,
+                reason = "Fixed-size lane loops are indexed deliberately for code generation and autovectorization"
+            )]
+        }
+    }
+
+    fn overrides_trait_default(&self, op: &Op, vec_ty: &VecType) -> bool {
+        trait_default_op(op, vec_ty).is_some()
+    }
+
+    fn should_use_generic_op(&self, op: &Op, vec_ty: &VecType) -> bool {
+        trait_default_op(op, vec_ty).is_none()
+            && op.sig.should_use_generic_op(vec_ty, self.native_width())
     }
 
     fn native_width(&self) -> usize {
@@ -163,19 +181,22 @@ impl Level for Fallback {
                     };
                 }
 
-                let items = make_list(
-                    (0..vec_ty.len)
-                        .map(|idx| {
-                            let args = [lane(quote! { a }, vec_ty, idx)];
-                            let expr = fallback::expr(method, vec_ty, &args);
-                            quote! { #expr }
-                        })
-                        .collect::<Vec<_>>(),
-                );
-
+                let scalar = vec_ty.scalar.rust(vec_ty.scalar_bits);
+                let len = vec_ty.len;
+                let default = if vec_ty.scalar == ScalarType::Float {
+                    quote! { 0.0 }
+                } else {
+                    quote! { 0 }
+                };
+                let args = [lane_at(quote! { a }, vec_ty, quote! { i })];
+                let expr = fallback::expr(method, vec_ty, &args);
                 quote! {
                     #method_sig {
-                        #items.simd_into(self)
+                        let mut out: [#scalar; #len] = [#default; #len];
+                        for i in 0..#len {
+                            out[i] = #expr;
+                        }
+                        out.simd_into(self)
                     }
                 }
             }
@@ -262,54 +283,61 @@ impl Level for Fallback {
                 }
             }
             OpSig::Binary => {
-                let items = make_list(
-                    (0..vec_ty.len)
-                        .map(|idx| {
-                            let b_lane = lane(quote! { b }, vec_ty, idx);
-                            let b_lane = if matches!(method, "shlv" | "shrv") {
-                                quote! { #b_lane as u32 }
-                            } else {
-                                b_lane
-                            };
-                            let b = if fallback::translate_op(
-                                method,
-                                vec_ty.scalar == ScalarType::Float,
-                            )
-                            .map(rhs_reference)
-                            .unwrap_or(true)
-                            {
-                                quote! { &#b_lane }
-                            } else {
-                                b_lane
-                            };
-
-                            let args = [lane(quote! { a }, vec_ty, idx), quote! { #b }];
-                            let expr = fallback::expr(method, vec_ty, &args);
-                            quote! { #expr }
-                        })
-                        .collect::<Vec<_>>(),
-                );
-
+                let scalar = vec_ty.scalar.rust(vec_ty.scalar_bits);
+                let len = vec_ty.len;
+                let default = if vec_ty.scalar == ScalarType::Float {
+                    quote! { 0.0 }
+                } else {
+                    quote! { 0 }
+                };
+                let b_arg = if fallback::translate_op(method, vec_ty.scalar == ScalarType::Float)
+                    .map(rhs_reference)
+                    .unwrap_or(true)
+                {
+                    quote! { &b_lane }
+                } else {
+                    quote! { b_lane }
+                };
+                let a_expr = lane_at(quote! { a }, vec_ty, quote! { i });
+                let b_expr = lane_at(quote! { b }, vec_ty, quote! { i });
+                let args = [quote! { a_lane }, b_arg];
+                let expr = fallback::expr(method, vec_ty, &args);
+                let b_cast = if matches!(method, "shlv" | "shrv") {
+                    quote! { as u32 }
+                } else {
+                    TokenStream::new()
+                };
                 quote! {
                     #method_sig {
-                        #items.simd_into(self)
+                        let mut out: [#scalar; #len] = [#default; #len];
+                        for i in 0..#len {
+                            let a_lane = #a_expr;
+                            let b_lane = #b_expr #b_cast;
+                            out[i] = #expr;
+                        }
+                        out.simd_into(self)
                     }
                 }
             }
             OpSig::Shift => {
-                let items = make_list(
-                    (0..vec_ty.len)
-                        .map(|idx| {
-                            let args = [lane(quote! { a }, vec_ty, idx), quote! { shift }];
-                            let expr = fallback::expr(method, vec_ty, &args);
-                            quote! { #expr }
-                        })
-                        .collect::<Vec<_>>(),
-                );
-
+                let scalar = vec_ty.scalar.rust(vec_ty.scalar_bits);
+                let len = vec_ty.len;
+                let default = if vec_ty.scalar == ScalarType::Float {
+                    quote! { 0.0 }
+                } else {
+                    quote! { 0 }
+                };
+                let a_lane = lane_at(quote! { a }, vec_ty, quote! { i });
+                let args = [quote! { a_lane }, quote! { shift }];
+                let expr = fallback::expr(method, vec_ty, &args);
                 quote! {
                     #method_sig {
-                        #items.simd_into(self)
+                        let mut out: [#scalar; #len] = [#default; #len];
+                        for i in 0..#len {
+                            let a_lane = #a_lane;
+                            out[i] = #expr;
+                        }
+                        out.simd_into(self)
                     }
                 }
             }
@@ -345,62 +373,74 @@ impl Level for Fallback {
                         }
                     }
                 } else {
-                    let items = make_list(
-                        (0..vec_ty.len)
-                            .map(|idx| {
-                                let args = [
-                                    lane(quote! { a }, vec_ty, idx),
-                                    lane(quote! { b }, vec_ty, idx),
-                                    lane(quote! { c }, vec_ty, idx),
-                                ];
-                                fallback::expr(method, vec_ty, &args)
-                            })
-                            .collect::<Vec<_>>(),
-                    );
+                    let scalar = vec_ty.scalar.rust(vec_ty.scalar_bits);
+                    let len = vec_ty.len;
+                    let default = if vec_ty.scalar == ScalarType::Float {
+                        quote! { 0.0 }
+                    } else {
+                        quote! { 0 }
+                    };
+                    let a_lane = lane_at(quote! { a }, vec_ty, quote! { i });
+                    let b_lane = lane_at(quote! { b }, vec_ty, quote! { i });
+                    let c_lane = lane_at(quote! { c }, vec_ty, quote! { i });
+                    let args = [quote! { a_lane }, quote! { b_lane }, quote! { c_lane }];
+                    let expr = fallback::expr(method, vec_ty, &args);
                     quote! {
                         #method_sig {
-                            #items.simd_into(self)
+                            let mut out: [#scalar; #len] = [#default; #len];
+                            for i in 0..#len {
+                                let a_lane = #a_lane;
+                                let b_lane = #b_lane;
+                                let c_lane = #c_lane;
+                                out[i] = #expr;
+                            }
+                            out.simd_into(self)
                         }
                     }
                 }
             }
             OpSig::Compare => {
                 let mask_type = vec_ty.cast(ScalarType::Mask);
-                let items = make_list(
-                    (0..vec_ty.len)
-                        .map(|idx: usize| {
-                            let a = lane(quote! { a }, vec_ty, idx);
-                            let b = lane(quote! { b }, vec_ty, idx);
-                            let args = [quote! { &#a }, quote! { &#b }];
-                            let expr = fallback::expr(method, vec_ty, &args);
-                            let mask_ty = mask_type.scalar.rust(vec_ty.scalar_bits);
-                            quote! { -(#expr as #mask_ty) }
-                        })
-                        .collect::<Vec<_>>(),
-                );
-
+                let mask_ty = mask_type.scalar.rust(vec_ty.scalar_bits);
+                let len = vec_ty.len;
+                let a_lane = lane_at(quote! { a }, vec_ty, quote! { i });
+                let b_lane = lane_at(quote! { b }, vec_ty, quote! { i });
+                let args = [quote! { &a_lane }, quote! { &b_lane }];
+                let expr = fallback::expr(method, vec_ty, &args);
                 quote! {
                     #method_sig {
-                        #items.simd_into(self)
+                        let mut out: [#mask_ty; #len] = [0; #len];
+                        for i in 0..#len {
+                            let a_lane = #a_lane;
+                            let b_lane = #b_lane;
+                            out[i] = -(#expr as #mask_ty);
+                        }
+                        out.simd_into(self)
                     }
                 }
             }
             OpSig::Select => {
                 let mask_type = vec_ty.mask_ty();
-                let items = make_list(
-                    (0..vec_ty.len)
-                        .map(|idx| {
-                            let a = lane(quote! { a }, &mask_type, idx);
-                            let b = lane(quote! { b }, vec_ty, idx);
-                            let c = lane(quote! { c }, vec_ty, idx);
-                            quote! { if #a != 0 { #b } else { #c } }
-                        })
-                        .collect::<Vec<_>>(),
-                );
-
+                let scalar = vec_ty.scalar.rust(vec_ty.scalar_bits);
+                let len = vec_ty.len;
+                let default = if vec_ty.scalar == ScalarType::Float {
+                    quote! { 0.0 }
+                } else {
+                    quote! { 0 }
+                };
+                let a_lane = lane_at(quote! { a }, &mask_type, quote! { i });
+                let b_lane = lane_at(quote! { b }, vec_ty, quote! { i });
+                let c_lane = lane_at(quote! { c }, vec_ty, quote! { i });
                 quote! {
                     #method_sig {
-                        #items.simd_into(self)
+                        let mut out: [#scalar; #len] = [#default; #len];
+                        for i in 0..#len {
+                            let a_lane = #a_lane;
+                            let b_lane = #b_lane;
+                            let c_lane = #c_lane;
+                            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+                        }
+                        out.simd_into(self)
                     }
                 }
             }
@@ -872,4 +912,12 @@ fn rhs_reference(method: &str) -> bool {
 
 fn make_list(items: Vec<TokenStream>) -> TokenStream {
     quote!([#( #items, )*])
+}
+
+fn lane_at(value: TokenStream, vec_ty: &VecType, idx: TokenStream) -> TokenStream {
+    if vec_ty.scalar == ScalarType::Mask {
+        quote! { #value.val.0[#idx] }
+    } else {
+        quote! { #value[#idx] }
+    }
 }
