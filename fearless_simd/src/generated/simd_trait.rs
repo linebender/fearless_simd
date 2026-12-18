@@ -333,6 +333,7 @@ pub trait Simd:
     #[doc = "Negate each element of the vector."]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Compute an approximate reciprocal (`1. / x`) for each element.\n\nThis uses a fast hardware estimate where available, and falls back to exact division otherwise.\n\nOn x86 for `f32`, this has a relative error less than `1.5 × 2^-12`. On `AArch64` (`f32` and `f64`), this has a relative error less than `2^-8`. The precision of this operation may change as new platform support is added."]
     fn approximate_recip_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
@@ -404,22 +405,30 @@ pub trait Simd:
     #[doc = "Compute `(a * b) + c` (potentially fused multiply-add) for each element.\n\nThe result may be computed with one or two rounding errors depending on which can be computed faster on the current platform."]
     fn mul_add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Compute `(a * b) + c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Compute `(a * b) - c` (potentially fused multiply-subtract) for each element.\n\nThe result may be computed with one or two rounding errors depending on which can be computed faster on the current platform."]
     fn mul_sub_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Compute `(a * b) - c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `a - a.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
     #[doc = "Converts radians to degrees.\n\nThe precision of this function is non-deterministic. This means it varies by platform, Rust version, and can even differ within the same execution from one invocation to the next."]
     fn to_degrees_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
@@ -1840,6 +1849,7 @@ pub trait Simd:
     #[doc = "Negate each element of the vector."]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Compute an approximate reciprocal (`1. / x`) for each element.\n\nThis uses a fast hardware estimate where available, and falls back to exact division otherwise.\n\nOn x86 for `f32`, this has a relative error less than `1.5 × 2^-12`. On `AArch64` (`f32` and `f64`), this has a relative error less than `2^-8`. The precision of this operation may change as new platform support is added."]
     fn approximate_recip_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
@@ -1911,22 +1921,30 @@ pub trait Simd:
     #[doc = "Compute `(a * b) + c` (potentially fused multiply-add) for each element.\n\nThe result may be computed with one or two rounding errors depending on which can be computed faster on the current platform."]
     fn mul_add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Compute `(a * b) + c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Compute `(a * b) - c` (potentially fused multiply-subtract) for each element.\n\nThe result may be computed with one or two rounding errors depending on which can be computed faster on the current platform."]
     fn mul_sub_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Compute `(a * b) - c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `a - a.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
     #[doc = "Converts radians to degrees.\n\nThe precision of this function is non-deterministic. This means it varies by platform, Rust version, and can even differ within the same execution from one invocation to the next."]
     fn to_degrees_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
@@ -2501,6 +2519,7 @@ pub trait Simd:
         self.combine_f32x4(self.neg_f32x4(a0), self.neg_f32x4(a1))
     }
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
@@ -2732,6 +2751,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) + c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise_f32x8(self, a: f32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
@@ -2754,6 +2774,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) - c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise_f32x8(self, a: f32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
@@ -2765,18 +2786,21 @@ pub trait Simd:
         )
     }
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
         self.combine_f32x4(self.floor_f32x4(a0), self.floor_f32x4(a1))
     }
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
         self.combine_f32x4(self.ceil_f32x4(a0), self.ceil_f32x4(a1))
     }
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
@@ -2786,18 +2810,21 @@ pub trait Simd:
         )
     }
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
         self.combine_f32x4(self.round_f32x4(a0), self.round_f32x4(a1))
     }
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `a - a.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
         self.combine_f32x4(self.fract_f32x4(a0), self.fract_f32x4(a1))
     }
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         let (a0, a1) = self.split_f32x8(a);
@@ -6018,6 +6045,7 @@ pub trait Simd:
         self.combine_f64x2(self.neg_f64x2(a0), self.neg_f64x2(a1))
     }
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
@@ -6249,6 +6277,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) + c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise_f64x4(self, a: f64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
@@ -6271,6 +6300,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) - c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise_f64x4(self, a: f64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
@@ -6282,18 +6312,21 @@ pub trait Simd:
         )
     }
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
         self.combine_f64x2(self.floor_f64x2(a0), self.floor_f64x2(a1))
     }
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
         self.combine_f64x2(self.ceil_f64x2(a0), self.ceil_f64x2(a1))
     }
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
@@ -6303,18 +6336,21 @@ pub trait Simd:
         )
     }
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
         self.combine_f64x2(self.round_f64x2(a0), self.round_f64x2(a1))
     }
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `a - a.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
         self.combine_f64x2(self.fract_f64x2(a0), self.fract_f64x2(a1))
     }
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         let (a0, a1) = self.split_f64x4(a);
@@ -7451,6 +7487,7 @@ pub trait Simd:
         self.combine_f32x8(self.neg_f32x8(a0), self.neg_f32x8(a1))
     }
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
@@ -7682,6 +7719,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) + c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise_f32x16(
         self,
@@ -7709,6 +7747,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) - c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise_f32x16(
         self,
@@ -7725,18 +7764,21 @@ pub trait Simd:
         )
     }
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
         self.combine_f32x8(self.floor_f32x8(a0), self.floor_f32x8(a1))
     }
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
         self.combine_f32x8(self.ceil_f32x8(a0), self.ceil_f32x8(a1))
     }
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
@@ -7746,18 +7788,21 @@ pub trait Simd:
         )
     }
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
         self.combine_f32x8(self.round_f32x8(a0), self.round_f32x8(a1))
     }
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `a - a.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
         self.combine_f32x8(self.fract_f32x8(a0), self.fract_f32x8(a1))
     }
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         let (a0, a1) = self.split_f32x16(a);
@@ -10981,6 +11026,7 @@ pub trait Simd:
         self.combine_f64x4(self.neg_f64x4(a0), self.neg_f64x4(a1))
     }
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
@@ -11212,6 +11258,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) + c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise_f64x8(self, a: f64x8<Self>, b: f64x8<Self>, c: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
@@ -11234,6 +11281,7 @@ pub trait Simd:
         )
     }
     #[doc = "Compute `(a * b) - c` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise_f64x8(self, a: f64x8<Self>, b: f64x8<Self>, c: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
@@ -11245,18 +11293,21 @@ pub trait Simd:
         )
     }
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
         self.combine_f64x4(self.floor_f64x4(a0), self.floor_f64x4(a1))
     }
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
         self.combine_f64x4(self.ceil_f64x4(a0), self.ceil_f64x4(a1))
     }
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
@@ -11266,18 +11317,21 @@ pub trait Simd:
         )
     }
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
         self.combine_f64x4(self.round_f64x4(a0), self.round_f64x4(a1))
     }
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `a - a.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
         self.combine_f64x4(self.fract_f64x4(a0), self.fract_f64x4(a1))
     }
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         let (a0, a1) = self.split_f64x8(a);
@@ -13140,6 +13194,7 @@ pub trait SimdFloat<S: Simd>:
         Self::splat(self.token(), one) / self
     }
     #[doc = "Compute the square root of each element.\n\nNegative elements other than `-0.0` will become NaN."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt(self) -> Self;
     #[doc = "Compute an approximate reciprocal (`1. / x`) for each element.\n\nThis uses a fast hardware estimate where available, and falls back to exact division otherwise.\n\nOn x86 for `f32`, this has a relative error less than `1.5 × 2^-12`. On `AArch64` (`f32` and `f64`), this has a relative error less than `2^-8`. The precision of this operation may change as new platform support is added."]
     fn approximate_recip(self) -> Self;
@@ -13148,22 +13203,30 @@ pub trait SimdFloat<S: Simd>:
     #[doc = "Compute `(self * a) + b` (potentially fused multiply-add) for each element.\n\nThe result may be computed with one or two rounding errors depending on which can be computed faster on the current platform."]
     fn mul_add(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self;
     #[doc = "Compute `(self * a) + b` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-plus-add rounded once to the element type. This may be substantially slower than `mul_add` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self;
     #[doc = "Compute `(self * a) - b` (potentially fused multiply-subtract) for each element.\n\nThe result may be computed with one or two rounding errors depending on which can be computed faster on the current platform."]
     fn mul_sub(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self;
     #[doc = "Compute `(self * a) - b` for each element, with a single rounding at the end.\n\nThe result is the infinite-precision product-minus-subtrahend rounded once to the element type. This may be substantially slower than `mul_sub` on platforms without fused multiply-add instructions, including WebAssembly.\n\n# Precision guarantees\n\nThis function is **not** susceptible to [the bug](https://github.com/rust-lang/compiler-builtins/issues/1262) in Rust standard library and in musl libc that causes incorrect rounding for near-zero values on CPUs without hardware support for this operation.\n\nOn the tier-2 i586-* targets, this function is correct if and only if SSE2 is available on the CPU.\n\nThe exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n# Performance\n\nThe following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self;
     #[doc = "Return the largest integer less than or equal to each element, that is, round towards negative infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor(self) -> Self;
     #[doc = "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil(self) -> Self;
     #[doc = "Round each element to the nearest integer, with ties rounding to the nearest even integer."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even(self) -> Self;
     #[doc = "Round each element to the nearest integer, with ties rounding away from zero.\n\n## Performance considerations\n\nOnly `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round(self) -> Self;
     #[doc = "Return the fractional part of each element.\n\nThis is equivalent to `self - self.trunc()`."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract(self) -> Self;
     #[doc = "Return the integer part of each element, rounding towards zero."]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc(self) -> Self;
     #[doc = "Converts radians to degrees.\n\nThe precision of this function is non-deterministic. This means it varies by platform, Rust version, and can even differ within the same execution from one invocation to the next."]
     fn to_degrees(self) -> Self;

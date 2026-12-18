@@ -196,6 +196,7 @@ pub(crate) fn mul_add_precise_f32x4<S: Simd>(
     provisional
 }
 
+#[cfg(any(feature = "std", feature = "libm"))]
 #[inline(always)]
 pub(crate) fn mul_add_precise_f64x2<S: Simd>(
     simd: S,

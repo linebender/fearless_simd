@@ -43,6 +43,10 @@ env:
 # and as such will error out if our dependency tree accidentally tries to use std.
 # https://doc.rust-lang.org/stable/rustc/platform-support/x86_64-unknown-none.html
 #
+# Without std or libm, fearless_simd compiles out the float operations that need scalar float math.
+# The no-float-math job enforces that every operation whose implementation needs it is gated,
+# on every backend, by building each target with neither feature, with and without the scalar fallback.
+#
 # We don't save caches in the merge-group cases, because those caches will never be re-used (apart
 # from the very rare cases where there are multiple PRs in the merge queue).
 # This is because GitHub doesn't share caches between merge queues and the main branch.
@@ -180,6 +184,43 @@ jobs:
 
       - name: cargo clippy (auxiliary)
         run: cargo hack clippy --workspace ${{ env.NO_WASM_PKGS }} --locked --target wasm32-unknown-unknown --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples -- -D warnings
+
+  clippy-no-float-math:
+    name: cargo clippy (no_std without libm)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install stable toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_STABLE_VER }}
+          targets: x86_64-unknown-none,aarch64-unknown-none,wasm32-unknown-unknown
+          components: clippy
+
+      - name: install cargo-hack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-hack
+
+      - name: restore cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.event_name != 'merge_group' }}
+
+      - name: cargo clippy (x86_64)
+        run: cargo hack clippy -p fearless_simd --locked --each-feature --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }},libm --target x86_64-unknown-none -- -D warnings
+
+      - name: cargo clippy (aarch64)
+        run: cargo hack clippy -p fearless_simd --locked --each-feature --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }},libm --target aarch64-unknown-none -- -D warnings
+
+      - name: cargo clippy (wasm32)
+        run: cargo hack clippy -p fearless_simd --locked --each-feature --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }},libm --target wasm32-unknown-unknown -- -D warnings
+
+      - name: cargo clippy (wasm32 simd128)
+        run: cargo hack clippy -p fearless_simd --locked --each-feature --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }},libm --target wasm32-unknown-unknown -- -D warnings
+        env:
+          RUSTFLAGS: -Ctarget-feature=+simd128
 
   check-generated-code:
     name: check generated code

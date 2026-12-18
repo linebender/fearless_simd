@@ -217,6 +217,7 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -544,6 +545,7 @@ impl Simd for Sse4_2 {
         a * b + c
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
         crate::math::mul_add_precise_f32x4(self, a, b, c)
     }
@@ -552,10 +554,12 @@ impl Simd for Sse4_2 {
         a * b - c
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
         self.mul_add_precise_f32x4(a, b, -c)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -567,6 +571,7 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -578,6 +583,7 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -589,15 +595,18 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         let bias = self.splat_f32x4(const { f32::next_down(0.5) });
         (a + self.copysign_f32x4(bias, a)).trunc()
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         a - self.trunc_f32x4(a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -5781,6 +5790,7 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6084,6 +6094,7 @@ impl Simd for Sse4_2 {
         a * b + c
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
         crate::math::mul_add_precise_f64x2(self, a, b, c)
     }
@@ -6092,10 +6103,12 @@ impl Simd for Sse4_2 {
         a * b - c
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
         self.mul_add_precise_f64x2(a, b, -c)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6107,6 +6120,7 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6118,6 +6132,7 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6129,15 +6144,18 @@ impl Simd for Sse4_2 {
         kernel(self, a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         let bias = self.splat_f64x2(const { f64::next_down(0.5) });
         (a + self.copysign_f64x2(bias, a)).trunc()
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         a - self.trunc_f64x2(a)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
