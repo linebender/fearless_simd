@@ -171,8 +171,12 @@ pub(crate) trait Level {
                     continue;
                 }
 
+                let cfg_attr = op.cfg_attr();
                 let method = self.make_method(op, vec_ty);
-                methods.push(method);
+                methods.push(quote! {
+                    #cfg_attr
+                    #method
+                });
             }
         }
 

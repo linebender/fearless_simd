@@ -230,7 +230,10 @@ The following crate [feature flags](https://doc.rust-lang.org/cargo/reference/fe
 - `libm`: Use floating point implementations from [libm]. Useful for `#[no_std]`.
 - `force_support_fallback`: Force scalar fallback, to be supported, even if your compilation target has a better baseline.
 
-At least one of `std` and `libm` is required; `std` overrides `libm`.
+If both `std` and `libm` are enabled, `std` takes precedence.
+If neither is enabled, the floating-point operations that need them are unavailable:
+`sqrt`, `floor`, `ceil`, `round`, `round_ties_even`, `trunc`, `fract`, `mul_add_precise`, and `mul_sub_precise`.
+All other operations, including all integer and mask operations, remain available.
 
 ## Credits
 

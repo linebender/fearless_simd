@@ -188,6 +188,7 @@ impl Simd for WasmSimd128 {
         f32x4_neg(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         f32x4_sqrt(a.into()).simd_into(self)
     }
@@ -361,6 +362,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
         crate::math::mul_add_precise_f32x4(self, a, b, c)
     }
@@ -376,31 +378,38 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
         self.mul_add_precise_f32x4(a, b, -c)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         f32x4_floor(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         f32x4_ceil(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         f32x4_nearest(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         let bias = self.splat_f32x4(const { f32::next_down(0.5) });
         (a + self.copysign_f32x4(bias, a)).trunc()
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         self.sub_f32x4(a, self.trunc_f32x4(a))
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         f32x4_trunc(a.into()).simd_into(self)
     }
@@ -3648,6 +3657,7 @@ impl Simd for WasmSimd128 {
         f64x2_neg(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         f64x2_sqrt(a.into()).simd_into(self)
     }
@@ -3811,6 +3821,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_add_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
         crate::math::mul_add_precise_f64x2(self, a, b, c)
     }
@@ -3826,31 +3837,38 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn mul_sub_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
         self.mul_add_precise_f64x2(a, b, -c)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         f64x2_floor(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         f64x2_ceil(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         f64x2_nearest(a.into()).simd_into(self)
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         let bias = self.splat_f64x2(const { f64::next_down(0.5) });
         (a + self.copysign_f64x2(bias, a)).trunc()
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         self.sub_f64x2(a, self.trunc_f64x2(a))
     }
     #[inline(always)]
+    #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         f64x2_trunc(a.into()).simd_into(self)
     }

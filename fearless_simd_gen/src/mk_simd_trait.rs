@@ -28,9 +28,11 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
             let doc_alias = op
                 .doc_alias()
                 .map(|alias| quote! { #[doc(alias = #alias)] });
+            let cfg_attr = op.cfg_attr();
             if op.method == "abs" && vec_ty.scalar == ScalarType::Unsigned {
                 methods.extend(quote! {
                     #[doc = #doc]
+                    #cfg_attr
                     #[inline(always)]
                     #method_sig {
                         a
@@ -41,6 +43,7 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
                 let not = generic_op_name("not", &vec_ty.mask_ty());
                 methods.extend(quote! {
                     #[doc = #doc]
+                    #cfg_attr
                     #[inline(always)]
                     #method_sig {
                         self.#not(self.#eq(a, b))
@@ -50,6 +53,7 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
                 let method = byte_swizzle_op(&op, vec_ty);
                 methods.extend(quote! {
                     #[doc = #doc]
+                    #cfg_attr
                     #doc_alias
                     #[inline(always)]
                     #method
@@ -57,6 +61,7 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
             } else if let Some(method) = reversed_compare_op(&op, vec_ty) {
                 methods.extend(quote! {
                     #[doc = #doc]
+                    #cfg_attr
                     #doc_alias
                     #[inline(always)]
                     #method
@@ -65,6 +70,7 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
                 let method = generic_op(&op, vec_ty);
                 methods.extend(quote! {
                     #[doc = #doc]
+                    #cfg_attr
                     #doc_alias
                     #[inline(always)]
                     #method
@@ -72,6 +78,7 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
             } else {
                 methods.extend(quote! {
                     #[doc = #doc]
+                    #cfg_attr
                     #doc_alias
                     #method_sig;
                 });
@@ -726,8 +733,10 @@ fn methods_for_vec_trait(scalar: ScalarType) -> Vec<TokenStream> {
             op.vec_trait_method_sig()
         };
         if let Some(method_sig) = method_sig {
+            let cfg_attr = op.cfg_attr();
             methods.push(quote! {
                 #[doc = #doc]
+                #cfg_attr
                 #method_sig;
             });
         }
