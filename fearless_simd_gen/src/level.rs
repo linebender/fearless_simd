@@ -154,11 +154,14 @@ pub(crate) trait Level {
                 if op.method == "simd_ne" && self.has_native_simd_ne(vec_ty) {
                     // Recurse through native inequality for wide vectors, rather than
                     // inheriting the default that negates a (possibly wide) equality.
-                    methods.push(if self.should_use_generic_op(&op, vec_ty) {
+                    let method = if self.should_use_generic_op(&op, vec_ty) {
                         generic_op(&op, vec_ty)
                     } else {
                         self.make_method(op, vec_ty)
-                    });
+                    };
+                    if !method.is_empty() {
+                        methods.push(method);
+                    }
                     continue;
                 }
                 // Unsigned absolute value uses the identity default at every width.
@@ -174,10 +177,12 @@ pub(crate) trait Level {
 
                 let cfg_attr = op.cfg_attr();
                 let method = self.make_method(op, vec_ty);
-                methods.push(quote! {
-                    #cfg_attr
-                    #method
-                });
+                if !method.is_empty() {
+                    methods.push(quote! {
+                        #cfg_attr
+                        #method
+                    });
+                }
             }
         }
 
