@@ -4155,11 +4155,15 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        self.neg_i64x2(self.max_i64x2(a, self.splat_i64x2(const { i64::MIN + 1 })))
+        let t = self.neg_i64x2(a);
+        let mask = self.simd_eq_i64x2(t, self.splat_i64x2(i64::MIN));
+        self.xor_i64x2(t, self.to_vector_mask64x2(mask))
     }
     #[inline(always)]
     fn saturating_abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        self.abs_i64x2(self.max_i64x2(a, self.splat_i64x2(const { i64::MIN + 1 })))
+        let t = self.abs_i64x2(a);
+        let mask = self.simd_eq_i64x2(t, self.splat_i64x2(i64::MIN));
+        self.xor_i64x2(t, self.to_vector_mask64x2(mask))
     }
     #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {

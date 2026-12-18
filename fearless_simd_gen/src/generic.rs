@@ -1429,3 +1429,58 @@ pub(crate) fn generic_mask_doc(from_ty: &VecType, to_ty: &VecType) -> TokenStrea
         #[doc = #doc]
     }
 }
+
+/// Generic implementation for `saturating_abs` and `saturating_neg` for int vectors.
+///
+/// If the platform has a native `max` operation for the current vector, it will use the
+/// following formulations:
+///
+/// ```text
+/// saturating_neg(x) = wrapping_neg(max(x, MIN+1))
+/// saturating_abs(x) = wrapping_abs(max(x, MIN+1))
+/// ```
+///
+/// Otherwise, it will fallback to the following slightly slower formulations:
+///
+/// ```text
+/// saturating_neg(x) = { let t = wrapping_neg(x); t ^ eq(t, MIN) }
+/// saturating_abs(x) = { let t = wrapping_abs(x); t ^ eq(t, MIN) }
+/// ```
+pub(crate) fn generic_saturating_abs_neg(
+    op: Op,
+    vec_ty: &VecType,
+    has_native_max: bool,
+) -> TokenStream {
+    assert!(matches!(op.method, "saturating_neg" | "saturating_abs"));
+    assert_eq!(vec_ty.scalar, ScalarType::Int);
+
+    let method_sig = op.simd_trait_method_sig(vec_ty);
+    let wrapping_op = generic_op_name(&op.method["saturating_".len()..], vec_ty);
+    let splat_op = generic_op_name("splat", vec_ty);
+    let eq_op = generic_op_name("simd_eq", vec_ty);
+    let mask_to_int_op = generic_op_name("to_vector", &vec_ty.mask_ty());
+    let xor_op = generic_op_name("xor", vec_ty);
+    let min_value = {
+        let scalar = vec_ty.scalar_rust();
+        quote! { #scalar::MIN }
+    };
+
+    if has_native_max {
+        let max_op = generic_op_name("max", vec_ty);
+        return quote! {
+            #method_sig {
+                self.#wrapping_op(self.#max_op(a, self.#splat_op(const { #min_value + 1 })))
+            }
+        };
+    }
+
+    // This works because t == MIN iff the operation wraps. So we use xor to bitwise negate t, which maps MIN to MAX.
+    // This is one instructions slower than the max path.
+    quote! {
+        #method_sig {
+            let t = self.#wrapping_op(a);
+            let mask = self.#eq_op(t, self.#splat_op(#min_value));
+            self.#xor_op(t, self.#mask_to_int_op(mask))
+        }
+    }
+}
