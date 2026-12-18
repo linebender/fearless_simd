@@ -195,6 +195,9 @@ pub(crate) struct Op {
     pub(crate) doc: &'static str,
     /// Custom argument names for the vector trait method (e.g. `SimdBase::clamp`). The first name is typically `self`.
     custom_vec_trait_arg_names: Option<&'static [&'static str]>,
+    /// Whether some backend implements this operation with scalar floating-point functions that are only available
+    /// through `std` or `libm`. Such operations are not available unless one of those features is enabled.
+    requires_float_math: bool,
 }
 
 struct SimdTraitSigParts {
@@ -223,11 +226,25 @@ impl Op {
             sig,
             doc,
             custom_vec_trait_arg_names: None,
+            requires_float_math: false,
         }
     }
     const fn with_custom_vec_trait_arg_names(mut self, names: &'static [&'static str]) -> Self {
         self.custom_vec_trait_arg_names = Some(names);
         self
+    }
+    const fn with_float_math(mut self) -> Self {
+        self.requires_float_math = true;
+        self
+    }
+
+    /// The `cfg` attribute that gates this operation's generated items, if any.
+    pub(crate) fn cfg_attr(&self) -> TokenStream {
+        if self.requires_float_math {
+            quote! { #[cfg(any(feature = "std", feature = "libm"))] }
+        } else {
+            TokenStream::new()
+        }
     }
 
     pub(crate) fn doc_alias(&self) -> Option<&'static str> {
@@ -1106,7 +1123,7 @@ const FLOAT_OPS: &[Op] = &[
         OpSig::Unary,
         "Compute the square root of each element.\n\n\
         Negative elements other than `-0.0` will become NaN.",
-    ),
+    ).with_float_math(),
     Op::new(
         "approximate_recip",
         OpKind::VecTraitMethod,
@@ -1168,7 +1185,7 @@ const FLOAT_OPS: &[Op] = &[
         The exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n\
         # Performance\n\n\
         The following platforms will use a single fused multiply-add instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512.",
-    ).with_custom_vec_trait_arg_names(&["self", "a", "b"]),
+    ).with_custom_vec_trait_arg_names(&["self", "a", "b"]).with_float_math(),
     Op::new(
         "mul_sub",
         OpKind::VecTraitMethod,
@@ -1189,25 +1206,25 @@ const FLOAT_OPS: &[Op] = &[
         The exact `NaN` payloads as well as signaling `NaN`s are not preserved.\n\n\
         # Performance\n\n\
         The following platforms will use a single fused multiply-subtract instruction for this operation: ARM NEON, x86 AVX2, and x86 AVX512.",
-    ).with_custom_vec_trait_arg_names(&["self", "a", "b"]),
+    ).with_custom_vec_trait_arg_names(&["self", "a", "b"]).with_float_math(),
     Op::new(
         "floor",
         OpKind::VecTraitMethod,
         OpSig::Unary,
         "Return the largest integer less than or equal to each element, that is, round towards negative infinity.",
-    ),
+    ).with_float_math(),
     Op::new(
         "ceil",
         OpKind::VecTraitMethod,
         OpSig::Unary,
         "Return the smallest integer greater than or equal to each element, that is, round towards positive infinity.",
-    ),
+    ).with_float_math(),
     Op::new(
         "round_ties_even",
         OpKind::VecTraitMethod,
         OpSig::Unary,
         "Round each element to the nearest integer, with ties rounding to the nearest even integer.",
-    ),
+    ).with_float_math(),
     Op::new(
         "round",
         OpKind::VecTraitMethod,
@@ -1215,19 +1232,19 @@ const FLOAT_OPS: &[Op] = &[
         "Round each element to the nearest integer, with ties rounding away from zero.\n\n\
         ## Performance considerations\n\n\
         Only `AArch64` has native instructions for this operation. `round` has to be emulated on all other platforms which is around 2-4x slower than `round_ties_even`. Prefer using [`round_ties_even`](SimdFloat::round_ties_even) if possible."
-    ),
+    ).with_float_math(),
     Op::new(
         "fract",
         OpKind::VecTraitMethod,
         OpSig::Unary,
         "Return the fractional part of each element.\n\nThis is equivalent to `{arg0} - {arg0}.trunc()`.",
-    ),
+    ).with_float_math(),
     Op::new(
         "trunc",
         OpKind::VecTraitMethod,
         OpSig::Unary,
         "Return the integer part of each element, rounding towards zero.",
-    ),
+    ).with_float_math(),
     Op::new(
         "to_degrees",
         OpKind::VecTraitMethod,

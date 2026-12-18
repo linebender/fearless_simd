@@ -61,7 +61,7 @@ fn mask_from_bitmask(method_sig: TokenStream, vec_ty: &VecType) -> TokenStream {
             i32x4_ne(selected, i32x4_splat(0)).simd_into(self)
         },
         64 => quote! {
-            let bitset = i64x2_splat(bits as i64);
+            let bitset = i64x2_splat(bits.cast_signed());
             let powers = u64x2(1, 2);
             let selected = v128_and(bitset, powers);
             i64x2_ne(selected, i64x2_splat(0)).simd_into(self)
@@ -893,8 +893,8 @@ impl Level for WasmSimd128 {
                         };
                         quote! {
                             let sign_mask = #splat(#sign_mask_literal);
-                            let sign_bits = v128_and(b.into(), sign_mask.into());
-                            let magnitude = v128_andnot(a.into(), sign_mask.into());
+                            let sign_bits = v128_and(b.into(), sign_mask);
+                            let magnitude = v128_andnot(a.into(), sign_mask);
                             v128_or(magnitude, sign_bits).simd_into(self)
                         }
                     }

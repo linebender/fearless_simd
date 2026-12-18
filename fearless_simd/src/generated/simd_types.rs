@@ -304,6 +304,7 @@ impl<S: Simd> SimdBase<S> for f32x4<S> {
 }
 impl<S: Simd> crate::SimdFloat<S> for f32x4<S> {
     type Bits = u32x4<S>;
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt(self) -> Self {
         self.simd.sqrt_f32x4(self)
@@ -321,6 +322,7 @@ impl<S: Simd> crate::SimdFloat<S> for f32x4<S> {
         self.simd
             .mul_add_f32x4(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
@@ -331,31 +333,38 @@ impl<S: Simd> crate::SimdFloat<S> for f32x4<S> {
         self.simd
             .mul_sub_f32x4(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
             .mul_sub_precise_f32x4(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor(self) -> Self {
         self.simd.floor_f32x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil(self) -> Self {
         self.simd.ceil_f32x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even(self) -> Self {
         self.simd.round_ties_even_f32x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round(self) -> Self {
         self.simd.round_f32x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract(self) -> Self {
         self.simd.fract_f32x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc(self) -> Self {
         self.simd.trunc_f32x4(self)
@@ -3579,6 +3588,7 @@ impl<S: Simd> SimdBase<S> for f64x2<S> {
 }
 impl<S: Simd> crate::SimdFloat<S> for f64x2<S> {
     type Bits = u64x2<S>;
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt(self) -> Self {
         self.simd.sqrt_f64x2(self)
@@ -3596,6 +3606,7 @@ impl<S: Simd> crate::SimdFloat<S> for f64x2<S> {
         self.simd
             .mul_add_f64x2(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
@@ -3606,31 +3617,38 @@ impl<S: Simd> crate::SimdFloat<S> for f64x2<S> {
         self.simd
             .mul_sub_f64x2(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
             .mul_sub_precise_f64x2(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor(self) -> Self {
         self.simd.floor_f64x2(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil(self) -> Self {
         self.simd.ceil_f64x2(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even(self) -> Self {
         self.simd.round_ties_even_f64x2(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round(self) -> Self {
         self.simd.round_f64x2(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract(self) -> Self {
         self.simd.fract_f64x2(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc(self) -> Self {
         self.simd.trunc_f64x2(self)
@@ -4913,6 +4931,7 @@ impl<S: Simd> SimdBase<S> for f32x8<S> {
 }
 impl<S: Simd> crate::SimdFloat<S> for f32x8<S> {
     type Bits = u32x8<S>;
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt(self) -> Self {
         self.simd.sqrt_f32x8(self)
@@ -4930,6 +4949,7 @@ impl<S: Simd> crate::SimdFloat<S> for f32x8<S> {
         self.simd
             .mul_add_f32x8(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
@@ -4940,31 +4960,38 @@ impl<S: Simd> crate::SimdFloat<S> for f32x8<S> {
         self.simd
             .mul_sub_f32x8(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
             .mul_sub_precise_f32x8(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor(self) -> Self {
         self.simd.floor_f32x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil(self) -> Self {
         self.simd.ceil_f32x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even(self) -> Self {
         self.simd.round_ties_even_f32x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round(self) -> Self {
         self.simd.round_f32x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract(self) -> Self {
         self.simd.fract_f32x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc(self) -> Self {
         self.simd.trunc_f32x8(self)
@@ -8231,6 +8258,7 @@ impl<S: Simd> SimdBase<S> for f64x4<S> {
 }
 impl<S: Simd> crate::SimdFloat<S> for f64x4<S> {
     type Bits = u64x4<S>;
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt(self) -> Self {
         self.simd.sqrt_f64x4(self)
@@ -8248,6 +8276,7 @@ impl<S: Simd> crate::SimdFloat<S> for f64x4<S> {
         self.simd
             .mul_add_f64x4(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
@@ -8258,31 +8287,38 @@ impl<S: Simd> crate::SimdFloat<S> for f64x4<S> {
         self.simd
             .mul_sub_f64x4(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
             .mul_sub_precise_f64x4(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor(self) -> Self {
         self.simd.floor_f64x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil(self) -> Self {
         self.simd.ceil_f64x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even(self) -> Self {
         self.simd.round_ties_even_f64x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round(self) -> Self {
         self.simd.round_f64x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract(self) -> Self {
         self.simd.fract_f64x4(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc(self) -> Self {
         self.simd.trunc_f64x4(self)
@@ -9567,6 +9603,7 @@ impl<S: Simd> SimdBase<S> for f32x16<S> {
 }
 impl<S: Simd> crate::SimdFloat<S> for f32x16<S> {
     type Bits = u32x16<S>;
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt(self) -> Self {
         self.simd.sqrt_f32x16(self)
@@ -9584,6 +9621,7 @@ impl<S: Simd> crate::SimdFloat<S> for f32x16<S> {
         self.simd
             .mul_add_f32x16(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
@@ -9594,31 +9632,38 @@ impl<S: Simd> crate::SimdFloat<S> for f32x16<S> {
         self.simd
             .mul_sub_f32x16(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
             .mul_sub_precise_f32x16(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor(self) -> Self {
         self.simd.floor_f32x16(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil(self) -> Self {
         self.simd.ceil_f32x16(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even(self) -> Self {
         self.simd.round_ties_even_f32x16(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round(self) -> Self {
         self.simd.round_f32x16(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract(self) -> Self {
         self.simd.fract_f32x16(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc(self) -> Self {
         self.simd.trunc_f32x16(self)
@@ -12959,6 +13004,7 @@ impl<S: Simd> SimdBase<S> for f64x8<S> {
 }
 impl<S: Simd> crate::SimdFloat<S> for f64x8<S> {
     type Bits = u64x8<S>;
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn sqrt(self) -> Self {
         self.simd.sqrt_f64x8(self)
@@ -12976,6 +13022,7 @@ impl<S: Simd> crate::SimdFloat<S> for f64x8<S> {
         self.simd
             .mul_add_f64x8(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_add_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
@@ -12986,31 +13033,38 @@ impl<S: Simd> crate::SimdFloat<S> for f64x8<S> {
         self.simd
             .mul_sub_f64x8(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn mul_sub_precise(self, a: impl SimdInto<Self, S>, b: impl SimdInto<Self, S>) -> Self {
         self.simd
             .mul_sub_precise_f64x8(self, a.simd_into(self.simd), b.simd_into(self.simd))
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn floor(self) -> Self {
         self.simd.floor_f64x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn ceil(self) -> Self {
         self.simd.ceil_f64x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round_ties_even(self) -> Self {
         self.simd.round_ties_even_f64x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn round(self) -> Self {
         self.simd.round_f64x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn fract(self) -> Self {
         self.simd.fract_f64x8(self)
     }
+    #[cfg(any(feature = "std", feature = "libm"))]
     #[inline(always)]
     fn trunc(self) -> Self {
         self.simd.trunc_f64x8(self)

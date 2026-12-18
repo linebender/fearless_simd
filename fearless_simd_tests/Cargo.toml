@@ -25,7 +25,7 @@ path = "tests/simd_ui.rs"
 workspace = true
 
 [dependencies]
-fearless_simd = { workspace = true, features = ["libm"] }
+fearless_simd = { workspace = true }
 fearless_simd_macros = { workspace = true }
 
 [dev-dependencies]

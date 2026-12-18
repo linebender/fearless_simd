@@ -760,7 +760,9 @@ fn simd_vec_scalar_type_impl(ty: &VecType) -> TokenStream {
             let call_args = sig
                 .forwarding_call_args(op.vec_trait_arg_names())
                 .expect("this method can be forwarded to a specific Simd function");
+            let cfg_attr = op.cfg_attr();
             methods.push(quote! {
+                #cfg_attr
                 #[inline(always)]
                 #method_sig {
                     self.simd.#trait_method(#call_args)
