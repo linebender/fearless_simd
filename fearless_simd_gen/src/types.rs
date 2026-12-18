@@ -83,7 +83,11 @@ impl VecType {
     }
 
     pub(crate) fn array_name(&self) -> String {
-        format!("[{}; {}]", self.scalar.rust(self.scalar_bits), self.len)
+        format!("[{}; {}]", self.scalar_rust(), self.len)
+    }
+
+    pub(crate) fn scalar_rust(&self) -> TokenStream {
+        self.scalar.rust(self.scalar_bits)
     }
 
     /// Returns the name of the `Aligned{128/256/512}` wrapper for this vector type, used to wrap native vector types or

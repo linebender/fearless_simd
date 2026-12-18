@@ -29,21 +29,38 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
                 .doc_alias()
                 .map(|alias| quote! { #[doc(alias = #alias)] });
             let cfg_attr = op.cfg_attr();
-            if op.method == "abs" && vec_ty.scalar == ScalarType::Unsigned {
+
+            let attrs = quote! {
+                #[doc = #doc]
+                #cfg_attr
+                #doc_alias
+            };
+
+            if matches!(op.method, "abs" | "saturating_abs")
+                && vec_ty.scalar == ScalarType::Unsigned
+            {
                 methods.extend(quote! {
-                    #[doc = #doc]
-                    #cfg_attr
+                    #attrs
                     #[inline(always)]
                     #method_sig {
                         a
+                    }
+                });
+            } else if op.method == "saturating_neg" && vec_ty.scalar == ScalarType::Unsigned {
+                let splat_op = generic_op_name("splat", vec_ty);
+                methods.extend(quote! {
+                    #attrs
+                    #[inline(always)]
+                    #method_sig {
+                        let _ = a;
+                        self.#splat_op(0)
                     }
                 });
             } else if op.method == "simd_ne" {
                 let eq = generic_op_name("simd_eq", vec_ty);
                 let not = generic_op_name("not", &vec_ty.mask_ty());
                 methods.extend(quote! {
-                    #[doc = #doc]
-                    #cfg_attr
+                    #attrs
                     #[inline(always)]
                     #method_sig {
                         self.#not(self.#eq(a, b))
@@ -52,34 +69,26 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
             } else if op.sig.should_route_swizzle_through_bytes(vec_ty) {
                 let method = byte_swizzle_op(&op, vec_ty);
                 methods.extend(quote! {
-                    #[doc = #doc]
-                    #cfg_attr
-                    #doc_alias
+                    #attrs
                     #[inline(always)]
                     #method
                 });
             } else if let Some(method) = reversed_compare_op(&op, vec_ty) {
                 methods.extend(quote! {
-                    #[doc = #doc]
-                    #cfg_attr
-                    #doc_alias
+                    #attrs
                     #[inline(always)]
                     #method
                 });
             } else if op.sig.should_use_generic_op(vec_ty, 128) {
                 let method = generic_op(&op, vec_ty);
                 methods.extend(quote! {
-                    #[doc = #doc]
-                    #cfg_attr
-                    #doc_alias
+                    #attrs
                     #[inline(always)]
                     #method
                 });
             } else {
                 methods.extend(quote! {
-                    #[doc = #doc]
-                    #cfg_attr
-                    #doc_alias
+                    #attrs
                     #method_sig;
                 });
             }

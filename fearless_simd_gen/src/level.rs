@@ -162,7 +162,8 @@ pub(crate) trait Level {
                     continue;
                 }
                 // Unsigned absolute value uses the identity default at every width.
-                if (op.method == "abs" && vec_ty.scalar == ScalarType::Unsigned)
+                if (matches!(op.method, "abs" | "saturating_abs" | "saturating_neg")
+                    && vec_ty.scalar == ScalarType::Unsigned)
                     || op.method == "simd_ne"
                     || op.sig.should_route_swizzle_through_bytes(vec_ty)
                     || op.reversed_compare_method().is_some()

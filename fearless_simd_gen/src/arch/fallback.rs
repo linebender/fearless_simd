@@ -14,6 +14,7 @@ pub(crate) fn translate_op(op: &str, is_float: bool) -> Option<&'static str> {
                 "wrapping_abs"
             }
         }
+        "saturating_abs" => "saturating_abs",
         "copysign" => "copysign",
         "neg" => {
             if is_float {
@@ -22,6 +23,7 @@ pub(crate) fn translate_op(op: &str, is_float: bool) -> Option<&'static str> {
                 "wrapping_neg"
             }
         }
+        "saturating_neg" => "saturating_neg",
         "floor" => "floor",
         "ceil" => "ceil",
         "round_ties_even" => "round_ties_even",

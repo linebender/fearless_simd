@@ -10,8 +10,9 @@ use crate::generic::{
     concat_swizzle_dyn_precise_body, count_zeros_method, fallback_method, generic_block_combine,
     generic_block_split, generic_clamp_int, generic_classify, generic_mask_from_vector,
     generic_mask_set, generic_mask_to_vector, generic_op_name, generic_round,
-    generic_to_degrees_radians, integer_lane_mask_rotate, integer_lane_mask_splat_arg,
-    recursive_swizzle_dyn_precise_body, reverse_method, reverse_vector_mask_method,
+    generic_saturating_abs_neg, generic_to_degrees_radians, integer_lane_mask_rotate,
+    integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body, reverse_method,
+    reverse_vector_mask_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -552,6 +553,12 @@ impl Level for WasmSimd128 {
                             rev.swap_bytes()
                         }
                     };
+                }
+
+                if matches!(method, "saturating_neg" | "saturating_abs") {
+                    // i64 has no native `max` operation
+                    let has_native_max = matches!(vec_ty.scalar_bits, 8 | 16 | 32);
+                    return generic_saturating_abs_neg(op, vec_ty, has_native_max);
                 }
 
                 if method == "round" {
