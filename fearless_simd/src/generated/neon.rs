@@ -5189,11 +5189,13 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_mul(a[0usize], b[0usize]),
-            i64::wrapping_mul(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn not_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -5272,19 +5274,23 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn max_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::max(a[0usize], b[0usize]),
-            i64::max(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::min(a[0usize], b[0usize]),
-            i64::min(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
@@ -5654,11 +5660,13 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_mul(a[0usize], b[0usize]),
-            u64::wrapping_mul(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn not_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -5737,19 +5745,23 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn max_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::max(a[0usize], b[0usize]),
-            u64::max(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::min(a[0usize], b[0usize]),
-            u64::min(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {

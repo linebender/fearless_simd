@@ -959,25 +959,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_shl(a[0usize], b[0usize] as u32),
-            i8::wrapping_shl(a[1usize], b[1usize] as u32),
-            i8::wrapping_shl(a[2usize], b[2usize] as u32),
-            i8::wrapping_shl(a[3usize], b[3usize] as u32),
-            i8::wrapping_shl(a[4usize], b[4usize] as u32),
-            i8::wrapping_shl(a[5usize], b[5usize] as u32),
-            i8::wrapping_shl(a[6usize], b[6usize] as u32),
-            i8::wrapping_shl(a[7usize], b[7usize] as u32),
-            i8::wrapping_shl(a[8usize], b[8usize] as u32),
-            i8::wrapping_shl(a[9usize], b[9usize] as u32),
-            i8::wrapping_shl(a[10usize], b[10usize] as u32),
-            i8::wrapping_shl(a[11usize], b[11usize] as u32),
-            i8::wrapping_shl(a[12usize], b[12usize] as u32),
-            i8::wrapping_shl(a[13usize], b[13usize] as u32),
-            i8::wrapping_shl(a[14usize], b[14usize] as u32),
-            i8::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
@@ -1003,25 +991,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_shr(a[0usize], b[0usize] as u32),
-            i8::wrapping_shr(a[1usize], b[1usize] as u32),
-            i8::wrapping_shr(a[2usize], b[2usize] as u32),
-            i8::wrapping_shr(a[3usize], b[3usize] as u32),
-            i8::wrapping_shr(a[4usize], b[4usize] as u32),
-            i8::wrapping_shr(a[5usize], b[5usize] as u32),
-            i8::wrapping_shr(a[6usize], b[6usize] as u32),
-            i8::wrapping_shr(a[7usize], b[7usize] as u32),
-            i8::wrapping_shr(a[8usize], b[8usize] as u32),
-            i8::wrapping_shr(a[9usize], b[9usize] as u32),
-            i8::wrapping_shr(a[10usize], b[10usize] as u32),
-            i8::wrapping_shr(a[11usize], b[11usize] as u32),
-            i8::wrapping_shr(a[12usize], b[12usize] as u32),
-            i8::wrapping_shr(a[13usize], b[13usize] as u32),
-            i8::wrapping_shr(a[14usize], b[14usize] as u32),
-            i8::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i8x16(self, a: i8x16<Self>) -> i8 {
@@ -1735,25 +1711,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_shl(a[0usize], b[0usize] as u32),
-            u8::wrapping_shl(a[1usize], b[1usize] as u32),
-            u8::wrapping_shl(a[2usize], b[2usize] as u32),
-            u8::wrapping_shl(a[3usize], b[3usize] as u32),
-            u8::wrapping_shl(a[4usize], b[4usize] as u32),
-            u8::wrapping_shl(a[5usize], b[5usize] as u32),
-            u8::wrapping_shl(a[6usize], b[6usize] as u32),
-            u8::wrapping_shl(a[7usize], b[7usize] as u32),
-            u8::wrapping_shl(a[8usize], b[8usize] as u32),
-            u8::wrapping_shl(a[9usize], b[9usize] as u32),
-            u8::wrapping_shl(a[10usize], b[10usize] as u32),
-            u8::wrapping_shl(a[11usize], b[11usize] as u32),
-            u8::wrapping_shl(a[12usize], b[12usize] as u32),
-            u8::wrapping_shl(a[13usize], b[13usize] as u32),
-            u8::wrapping_shl(a[14usize], b[14usize] as u32),
-            u8::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
@@ -1773,25 +1737,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_shr(a[0usize], b[0usize] as u32),
-            u8::wrapping_shr(a[1usize], b[1usize] as u32),
-            u8::wrapping_shr(a[2usize], b[2usize] as u32),
-            u8::wrapping_shr(a[3usize], b[3usize] as u32),
-            u8::wrapping_shr(a[4usize], b[4usize] as u32),
-            u8::wrapping_shr(a[5usize], b[5usize] as u32),
-            u8::wrapping_shr(a[6usize], b[6usize] as u32),
-            u8::wrapping_shr(a[7usize], b[7usize] as u32),
-            u8::wrapping_shr(a[8usize], b[8usize] as u32),
-            u8::wrapping_shr(a[9usize], b[9usize] as u32),
-            u8::wrapping_shr(a[10usize], b[10usize] as u32),
-            u8::wrapping_shr(a[11usize], b[11usize] as u32),
-            u8::wrapping_shr(a[12usize], b[12usize] as u32),
-            u8::wrapping_shr(a[13usize], b[13usize] as u32),
-            u8::wrapping_shr(a[14usize], b[14usize] as u32),
-            u8::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u8x16(self, a: u8x16<Self>) -> u8 {
@@ -2468,17 +2420,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_shl(a[0usize], b[0usize] as u32),
-            i16::wrapping_shl(a[1usize], b[1usize] as u32),
-            i16::wrapping_shl(a[2usize], b[2usize] as u32),
-            i16::wrapping_shl(a[3usize], b[3usize] as u32),
-            i16::wrapping_shl(a[4usize], b[4usize] as u32),
-            i16::wrapping_shl(a[5usize], b[5usize] as u32),
-            i16::wrapping_shl(a[6usize], b[6usize] as u32),
-            i16::wrapping_shl(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
@@ -2492,17 +2440,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_shr(a[0usize], b[0usize] as u32),
-            i16::wrapping_shr(a[1usize], b[1usize] as u32),
-            i16::wrapping_shr(a[2usize], b[2usize] as u32),
-            i16::wrapping_shr(a[3usize], b[3usize] as u32),
-            i16::wrapping_shr(a[4usize], b[4usize] as u32),
-            i16::wrapping_shr(a[5usize], b[5usize] as u32),
-            i16::wrapping_shr(a[6usize], b[6usize] as u32),
-            i16::wrapping_shr(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i16x8(self, a: i16x8<Self>) -> i16 {
@@ -3064,17 +3008,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_shl(a[0usize], b[0usize] as u32),
-            u16::wrapping_shl(a[1usize], b[1usize] as u32),
-            u16::wrapping_shl(a[2usize], b[2usize] as u32),
-            u16::wrapping_shl(a[3usize], b[3usize] as u32),
-            u16::wrapping_shl(a[4usize], b[4usize] as u32),
-            u16::wrapping_shl(a[5usize], b[5usize] as u32),
-            u16::wrapping_shl(a[6usize], b[6usize] as u32),
-            u16::wrapping_shl(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
@@ -3088,17 +3028,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_shr(a[0usize], b[0usize] as u32),
-            u16::wrapping_shr(a[1usize], b[1usize] as u32),
-            u16::wrapping_shr(a[2usize], b[2usize] as u32),
-            u16::wrapping_shr(a[3usize], b[3usize] as u32),
-            u16::wrapping_shr(a[4usize], b[4usize] as u32),
-            u16::wrapping_shr(a[5usize], b[5usize] as u32),
-            u16::wrapping_shr(a[6usize], b[6usize] as u32),
-            u16::wrapping_shr(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u16x8(self, a: u16x8<Self>) -> u16 {
@@ -3868,13 +3804,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_shl(a[0usize], b[0usize] as u32),
-            i32::wrapping_shl(a[1usize], b[1usize] as u32),
-            i32::wrapping_shl(a[2usize], b[2usize] as u32),
-            i32::wrapping_shl(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i32::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
@@ -3888,13 +3824,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_shr(a[0usize], b[0usize] as u32),
-            i32::wrapping_shr(a[1usize], b[1usize] as u32),
-            i32::wrapping_shr(a[2usize], b[2usize] as u32),
-            i32::wrapping_shr(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i32::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i32x4(self, a: i32x4<Self>) -> i32 {
@@ -4454,13 +4390,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_shl(a[0usize], b[0usize] as u32),
-            u32::wrapping_shl(a[1usize], b[1usize] as u32),
-            u32::wrapping_shl(a[2usize], b[2usize] as u32),
-            u32::wrapping_shl(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u32::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
@@ -4474,13 +4410,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_shr(a[0usize], b[0usize] as u32),
-            u32::wrapping_shr(a[1usize], b[1usize] as u32),
-            u32::wrapping_shr(a[2usize], b[2usize] as u32),
-            u32::wrapping_shr(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u32::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u32x4(self, a: u32x4<Self>) -> u32 {
@@ -5825,11 +5761,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_shl(a[0usize], b[0usize] as u32),
-            i64::wrapping_shl(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i64::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
@@ -5847,11 +5785,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_shr(a[0usize], b[0usize] as u32),
-            i64::wrapping_shr(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i64::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i64x2(self, a: i64x2<Self>) -> i64 {
@@ -6380,11 +6320,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shlv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_shl(a[0usize], b[0usize] as u32),
-            u64::wrapping_shl(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u64::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
@@ -6398,11 +6340,13 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shrv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_shr(a[0usize], b[0usize] as u32),
-            u64::wrapping_shr(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u64::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u64x2(self, a: u64x2<Self>) -> u64 {

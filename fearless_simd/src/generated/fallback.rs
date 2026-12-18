@@ -118,13 +118,11 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn abs_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::abs(a[0usize]),
-            f32::abs(a[1usize]),
-            f32::abs(a[2usize]),
-            f32::abs(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::abs(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn splat_f32x4(self, val: f32) -> f32x4<Self> {
@@ -142,24 +140,70 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_f32x4(self, values: f32x4<Self>, mask: mask32x4<Self>) -> f32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_f32x4(
+        self,
+        values: f32x4<Self>,
+        mask: mask32x4<Self>,
+        merge: f32x4<Self>,
+    ) -> f32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_f32x4(self, values: f32x4<Self>, mask: mask32x4<Self>) -> f32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_f32x4(
+        self,
+        values: f32x4<Self>,
+        mask: mask32x4<Self>,
+        merge: f32x4<Self>,
+    ) -> f32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::neg(a[0usize]),
-            f32::neg(a[1usize]),
-            f32::neg(a[2usize]),
-            f32::neg(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::sqrt(a[0usize]),
-            f32::sqrt(a[1usize]),
-            f32::sqrt(a[2usize]),
-            f32::sqrt(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::sqrt(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn approximate_recip_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -167,53 +211,53 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::add(a[0usize], &b[0usize]),
-            f32::add(a[1usize], &b[1usize]),
-            f32::add(a[2usize], &b[2usize]),
-            f32::add(a[3usize], &b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::add(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::sub(a[0usize], &b[0usize]),
-            f32::sub(a[1usize], &b[1usize]),
-            f32::sub(a[2usize], &b[2usize]),
-            f32::sub(a[3usize], &b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::sub(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::mul(a[0usize], &b[0usize]),
-            f32::mul(a[1usize], &b[1usize]),
-            f32::mul(a[2usize], &b[2usize]),
-            f32::mul(a[3usize], &b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::mul(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn div_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::div(a[0usize], &b[0usize]),
-            f32::div(a[1usize], &b[1usize]),
-            f32::div(a[2usize], &b[2usize]),
-            f32::div(a[3usize], &b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::div(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn copysign_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::copysign(a[0usize], b[0usize]),
-            f32::copysign(a[1usize], b[1usize]),
-            f32::copysign(a[2usize], b[2usize]),
-            f32::copysign(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::copysign(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_f32x4(self, a: f32x4<Self>) -> f32 {
@@ -265,83 +309,84 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::max(a[0usize], b[0usize]),
-            f32::max(a[1usize], b[1usize]),
-            f32::max(a[2usize], b[2usize]),
-            f32::max(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::min(a[0usize], b[0usize]),
-            f32::min(a[1usize], b[1usize]),
-            f32::min(a[2usize], b[2usize]),
-            f32::min(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn max_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::max(a[0usize], b[0usize]),
-            f32::max(a[1usize], b[1usize]),
-            f32::max(a[2usize], b[2usize]),
-            f32::max(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::min(a[0usize], b[0usize]),
-            f32::min(a[1usize], b[1usize]),
-            f32::min(a[2usize], b[2usize]),
-            f32::min(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f32::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn clamp_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::clamp_debug(a[0usize], b[0usize], c[0usize]),
-            f32::clamp_debug(a[1usize], b[1usize], c[1usize]),
-            f32::clamp_debug(a[2usize], b[2usize], c[2usize]),
-            f32::clamp_debug(a[3usize], b[3usize], c[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = f32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        [
-            -(f32::eq(&a[0usize], &b[0usize]) as i32),
-            -(f32::eq(&a[1usize], &b[1usize]) as i32),
-            -(f32::eq(&a[2usize], &b[2usize]) as i32),
-            -(f32::eq(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(f32::eq(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        [
-            -(f32::lt(&a[0usize], &b[0usize]) as i32),
-            -(f32::lt(&a[1usize], &b[1usize]) as i32),
-            -(f32::lt(&a[2usize], &b[2usize]) as i32),
-            -(f32::lt(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(f32::lt(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        [
-            -(f32::le(&a[0usize], &b[0usize]) as i32),
-            -(f32::le(&a[1usize], &b[1usize]) as i32),
-            -(f32::le(&a[2usize], &b[2usize]) as i32),
-            -(f32::le(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(f32::le(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
@@ -358,6 +403,14 @@ impl Simd for Fallback {
     #[inline(always)]
     fn unzip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
         [a[1usize], a[3usize], b[1usize], b[3usize]].simd_into(self)
+    }
+    #[inline(always)]
+    fn interleave_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> (f32x4<Self>, f32x4<Self>) {
+        (self.zip_low_f32x4(a, b), self.zip_high_f32x4(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> (f32x4<Self>, f32x4<Self>) {
+        (self.unzip_low_f32x4(a, b), self.unzip_high_f32x4(a, b))
     }
     #[inline(always)]
     fn mul_add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
@@ -377,83 +430,110 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::floor(a[0usize]),
-            f32::floor(a[1usize]),
-            f32::floor(a[2usize]),
-            f32::floor(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::floor(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::ceil(a[0usize]),
-            f32::ceil(a[1usize]),
-            f32::ceil(a[2usize]),
-            f32::ceil(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::ceil(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::round_ties_even(a[0usize]),
-            f32::round_ties_even(a[1usize]),
-            f32::round_ties_even(a[2usize]),
-            f32::round_ties_even(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::round_ties_even(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn round_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::round(a[0usize]),
-            f32::round(a[1usize]),
-            f32::round(a[2usize]),
-            f32::round(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::round(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn fract_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::fract(a[0usize]),
-            f32::fract(a[1usize]),
-            f32::fract(a[2usize]),
-            f32::fract(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::fract(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::trunc(a[0usize]),
-            f32::trunc(a[1usize]),
-            f32::trunc(a[2usize]),
-            f32::trunc(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::trunc(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn to_degrees_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::to_degrees(a[0usize]),
-            f32::to_degrees(a[1usize]),
-            f32::to_degrees(a[2usize]),
-            f32::to_degrees(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::to_degrees(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn to_radians_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        [
-            f32::to_radians(a[0usize]),
-            f32::to_radians(a[1usize]),
-            f32::to_radians(a[2usize]),
-            f32::to_radians(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            out[i] = f32::to_radians(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn is_nan_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        a.simd_ne(a)
+    }
+    #[inline(always)]
+    fn is_infinite_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        a.abs().simd_eq(f32::INFINITY)
+    }
+    #[inline(always)]
+    fn is_finite_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        a.abs().simd_lt(f32::INFINITY)
+    }
+    #[inline(always)]
+    fn is_subnormal_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        let i: i32x4<Self> = a.bitcast();
+        (i & 0x7F80_0000_i32).simd_eq(0) & (i & 0x007F_FFFF_i32).simd_ne(0)
+    }
+    #[inline(always)]
+    fn is_normal_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        let i: i32x4<Self> = a.bitcast();
+        let exp = i & 0x7F80_0000_i32;
+        exp.simd_ne(0) & exp.simd_ne(0x7F80_0000_i32)
+    }
+    #[inline(always)]
+    fn is_sign_positive_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        let i: i32x4<Self> = a.bitcast();
+        (i & i32::MIN).simd_eq(0)
+    }
+    #[inline(always)]
+    fn is_sign_negative_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
+        !a.is_sign_positive()
+    }
+    #[inline(always)]
+    fn select_f32x4(self, a: mask32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
+        let mut out: [f32; 4usize] = [0.0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x8<Self> {
@@ -543,25 +623,11 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_abs(a[0usize]),
-            i8::wrapping_abs(a[1usize]),
-            i8::wrapping_abs(a[2usize]),
-            i8::wrapping_abs(a[3usize]),
-            i8::wrapping_abs(a[4usize]),
-            i8::wrapping_abs(a[5usize]),
-            i8::wrapping_abs(a[6usize]),
-            i8::wrapping_abs(a[7usize]),
-            i8::wrapping_abs(a[8usize]),
-            i8::wrapping_abs(a[9usize]),
-            i8::wrapping_abs(a[10usize]),
-            i8::wrapping_abs(a[11usize]),
-            i8::wrapping_abs(a[12usize]),
-            i8::wrapping_abs(a[13usize]),
-            i8::wrapping_abs(a[14usize]),
-            i8::wrapping_abs(a[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i8::wrapping_abs(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn splat_i8x16(self, val: i8) -> i8x16<Self> {
@@ -582,6 +648,56 @@ impl Simd for Fallback {
         dest[..16usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[16usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn compress_i8x16(self, values: i8x16<Self>, mask: mask8x16<Self>) -> i8x16<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i8x16(
+        self,
+        values: i8x16<Self>,
+        mask: mask8x16<Self>,
+        merge: i8x16<Self>,
+    ) -> i8x16<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i8x16(self, values: i8x16<Self>, mask: mask8x16<Self>) -> i8x16<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i8x16(
+        self,
+        values: i8x16<Self>,
+        mask: mask8x16<Self>,
+        merge: i8x16<Self>,
+    ) -> i8x16<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -606,224 +722,164 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn reverse_bits_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+    fn count_zeros_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
         [
-            i8::reverse_bits(a[0usize]),
-            i8::reverse_bits(a[1usize]),
-            i8::reverse_bits(a[2usize]),
-            i8::reverse_bits(a[3usize]),
-            i8::reverse_bits(a[4usize]),
-            i8::reverse_bits(a[5usize]),
-            i8::reverse_bits(a[6usize]),
-            i8::reverse_bits(a[7usize]),
-            i8::reverse_bits(a[8usize]),
-            i8::reverse_bits(a[9usize]),
-            i8::reverse_bits(a[10usize]),
-            i8::reverse_bits(a[11usize]),
-            i8::reverse_bits(a[12usize]),
-            i8::reverse_bits(a[13usize]),
-            i8::reverse_bits(a[14usize]),
-            i8::reverse_bits(a[15usize]),
+            i8::try_from(a[0usize].count_zeros()).unwrap(),
+            i8::try_from(a[1usize].count_zeros()).unwrap(),
+            i8::try_from(a[2usize].count_zeros()).unwrap(),
+            i8::try_from(a[3usize].count_zeros()).unwrap(),
+            i8::try_from(a[4usize].count_zeros()).unwrap(),
+            i8::try_from(a[5usize].count_zeros()).unwrap(),
+            i8::try_from(a[6usize].count_zeros()).unwrap(),
+            i8::try_from(a[7usize].count_zeros()).unwrap(),
+            i8::try_from(a[8usize].count_zeros()).unwrap(),
+            i8::try_from(a[9usize].count_zeros()).unwrap(),
+            i8::try_from(a[10usize].count_zeros()).unwrap(),
+            i8::try_from(a[11usize].count_zeros()).unwrap(),
+            i8::try_from(a[12usize].count_zeros()).unwrap(),
+            i8::try_from(a[13usize].count_zeros()).unwrap(),
+            i8::try_from(a[14usize].count_zeros()).unwrap(),
+            i8::try_from(a[15usize].count_zeros()).unwrap(),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        a
+    }
+    #[inline(always)]
+    fn reverse_bits_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i8::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_add(a[0usize], b[0usize]),
-            i8::wrapping_add(a[1usize], b[1usize]),
-            i8::wrapping_add(a[2usize], b[2usize]),
-            i8::wrapping_add(a[3usize], b[3usize]),
-            i8::wrapping_add(a[4usize], b[4usize]),
-            i8::wrapping_add(a[5usize], b[5usize]),
-            i8::wrapping_add(a[6usize], b[6usize]),
-            i8::wrapping_add(a[7usize], b[7usize]),
-            i8::wrapping_add(a[8usize], b[8usize]),
-            i8::wrapping_add(a[9usize], b[9usize]),
-            i8::wrapping_add(a[10usize], b[10usize]),
-            i8::wrapping_add(a[11usize], b[11usize]),
-            i8::wrapping_add(a[12usize], b[12usize]),
-            i8::wrapping_add(a[13usize], b[13usize]),
-            i8::wrapping_add(a[14usize], b[14usize]),
-            i8::wrapping_add(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::saturating_add(a[0usize], b[0usize]),
-            i8::saturating_add(a[1usize], b[1usize]),
-            i8::saturating_add(a[2usize], b[2usize]),
-            i8::saturating_add(a[3usize], b[3usize]),
-            i8::saturating_add(a[4usize], b[4usize]),
-            i8::saturating_add(a[5usize], b[5usize]),
-            i8::saturating_add(a[6usize], b[6usize]),
-            i8::saturating_add(a[7usize], b[7usize]),
-            i8::saturating_add(a[8usize], b[8usize]),
-            i8::saturating_add(a[9usize], b[9usize]),
-            i8::saturating_add(a[10usize], b[10usize]),
-            i8::saturating_add(a[11usize], b[11usize]),
-            i8::saturating_add(a[12usize], b[12usize]),
-            i8::saturating_add(a[13usize], b[13usize]),
-            i8::saturating_add(a[14usize], b[14usize]),
-            i8::saturating_add(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_sub(a[0usize], b[0usize]),
-            i8::wrapping_sub(a[1usize], b[1usize]),
-            i8::wrapping_sub(a[2usize], b[2usize]),
-            i8::wrapping_sub(a[3usize], b[3usize]),
-            i8::wrapping_sub(a[4usize], b[4usize]),
-            i8::wrapping_sub(a[5usize], b[5usize]),
-            i8::wrapping_sub(a[6usize], b[6usize]),
-            i8::wrapping_sub(a[7usize], b[7usize]),
-            i8::wrapping_sub(a[8usize], b[8usize]),
-            i8::wrapping_sub(a[9usize], b[9usize]),
-            i8::wrapping_sub(a[10usize], b[10usize]),
-            i8::wrapping_sub(a[11usize], b[11usize]),
-            i8::wrapping_sub(a[12usize], b[12usize]),
-            i8::wrapping_sub(a[13usize], b[13usize]),
-            i8::wrapping_sub(a[14usize], b[14usize]),
-            i8::wrapping_sub(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::saturating_sub(a[0usize], b[0usize]),
-            i8::saturating_sub(a[1usize], b[1usize]),
-            i8::saturating_sub(a[2usize], b[2usize]),
-            i8::saturating_sub(a[3usize], b[3usize]),
-            i8::saturating_sub(a[4usize], b[4usize]),
-            i8::saturating_sub(a[5usize], b[5usize]),
-            i8::saturating_sub(a[6usize], b[6usize]),
-            i8::saturating_sub(a[7usize], b[7usize]),
-            i8::saturating_sub(a[8usize], b[8usize]),
-            i8::saturating_sub(a[9usize], b[9usize]),
-            i8::saturating_sub(a[10usize], b[10usize]),
-            i8::saturating_sub(a[11usize], b[11usize]),
-            i8::saturating_sub(a[12usize], b[12usize]),
-            i8::saturating_sub(a[13usize], b[13usize]),
-            i8::saturating_sub(a[14usize], b[14usize]),
-            i8::saturating_sub(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_mul(a[0usize], b[0usize]),
-            i8::wrapping_mul(a[1usize], b[1usize]),
-            i8::wrapping_mul(a[2usize], b[2usize]),
-            i8::wrapping_mul(a[3usize], b[3usize]),
-            i8::wrapping_mul(a[4usize], b[4usize]),
-            i8::wrapping_mul(a[5usize], b[5usize]),
-            i8::wrapping_mul(a[6usize], b[6usize]),
-            i8::wrapping_mul(a[7usize], b[7usize]),
-            i8::wrapping_mul(a[8usize], b[8usize]),
-            i8::wrapping_mul(a[9usize], b[9usize]),
-            i8::wrapping_mul(a[10usize], b[10usize]),
-            i8::wrapping_mul(a[11usize], b[11usize]),
-            i8::wrapping_mul(a[12usize], b[12usize]),
-            i8::wrapping_mul(a[13usize], b[13usize]),
-            i8::wrapping_mul(a[14usize], b[14usize]),
-            i8::wrapping_mul(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i8::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        [
-            i8::wrapping_shl(a[0usize], shift),
-            i8::wrapping_shl(a[1usize], shift),
-            i8::wrapping_shl(a[2usize], shift),
-            i8::wrapping_shl(a[3usize], shift),
-            i8::wrapping_shl(a[4usize], shift),
-            i8::wrapping_shl(a[5usize], shift),
-            i8::wrapping_shl(a[6usize], shift),
-            i8::wrapping_shl(a[7usize], shift),
-            i8::wrapping_shl(a[8usize], shift),
-            i8::wrapping_shl(a[9usize], shift),
-            i8::wrapping_shl(a[10usize], shift),
-            i8::wrapping_shl(a[11usize], shift),
-            i8::wrapping_shl(a[12usize], shift),
-            i8::wrapping_shl(a[13usize], shift),
-            i8::wrapping_shl(a[14usize], shift),
-            i8::wrapping_shl(a[15usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            out[i] = i8::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_shl(a[0usize], b[0usize] as u32),
-            i8::wrapping_shl(a[1usize], b[1usize] as u32),
-            i8::wrapping_shl(a[2usize], b[2usize] as u32),
-            i8::wrapping_shl(a[3usize], b[3usize] as u32),
-            i8::wrapping_shl(a[4usize], b[4usize] as u32),
-            i8::wrapping_shl(a[5usize], b[5usize] as u32),
-            i8::wrapping_shl(a[6usize], b[6usize] as u32),
-            i8::wrapping_shl(a[7usize], b[7usize] as u32),
-            i8::wrapping_shl(a[8usize], b[8usize] as u32),
-            i8::wrapping_shl(a[9usize], b[9usize] as u32),
-            i8::wrapping_shl(a[10usize], b[10usize] as u32),
-            i8::wrapping_shl(a[11usize], b[11usize] as u32),
-            i8::wrapping_shl(a[12usize], b[12usize] as u32),
-            i8::wrapping_shl(a[13usize], b[13usize] as u32),
-            i8::wrapping_shl(a[14usize], b[14usize] as u32),
-            i8::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        [
-            i8::wrapping_shr(a[0usize], shift),
-            i8::wrapping_shr(a[1usize], shift),
-            i8::wrapping_shr(a[2usize], shift),
-            i8::wrapping_shr(a[3usize], shift),
-            i8::wrapping_shr(a[4usize], shift),
-            i8::wrapping_shr(a[5usize], shift),
-            i8::wrapping_shr(a[6usize], shift),
-            i8::wrapping_shr(a[7usize], shift),
-            i8::wrapping_shr(a[8usize], shift),
-            i8::wrapping_shr(a[9usize], shift),
-            i8::wrapping_shr(a[10usize], shift),
-            i8::wrapping_shr(a[11usize], shift),
-            i8::wrapping_shr(a[12usize], shift),
-            i8::wrapping_shr(a[13usize], shift),
-            i8::wrapping_shr(a[14usize], shift),
-            i8::wrapping_shr(a[15usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            out[i] = i8::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::wrapping_shr(a[0usize], b[0usize] as u32),
-            i8::wrapping_shr(a[1usize], b[1usize] as u32),
-            i8::wrapping_shr(a[2usize], b[2usize] as u32),
-            i8::wrapping_shr(a[3usize], b[3usize] as u32),
-            i8::wrapping_shr(a[4usize], b[4usize] as u32),
-            i8::wrapping_shr(a[5usize], b[5usize] as u32),
-            i8::wrapping_shr(a[6usize], b[6usize] as u32),
-            i8::wrapping_shr(a[7usize], b[7usize] as u32),
-            i8::wrapping_shr(a[8usize], b[8usize] as u32),
-            i8::wrapping_shr(a[9usize], b[9usize] as u32),
-            i8::wrapping_shr(a[10usize], b[10usize] as u32),
-            i8::wrapping_shr(a[11usize], b[11usize] as u32),
-            i8::wrapping_shr(a[12usize], b[12usize] as u32),
-            i8::wrapping_shr(a[13usize], b[13usize] as u32),
-            i8::wrapping_shr(a[14usize], b[14usize] as u32),
-            i8::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i8x16(self, a: i8x16<Self>) -> i8 {
@@ -927,113 +983,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::max(a[0usize], b[0usize]),
-            i8::max(a[1usize], b[1usize]),
-            i8::max(a[2usize], b[2usize]),
-            i8::max(a[3usize], b[3usize]),
-            i8::max(a[4usize], b[4usize]),
-            i8::max(a[5usize], b[5usize]),
-            i8::max(a[6usize], b[6usize]),
-            i8::max(a[7usize], b[7usize]),
-            i8::max(a[8usize], b[8usize]),
-            i8::max(a[9usize], b[9usize]),
-            i8::max(a[10usize], b[10usize]),
-            i8::max(a[11usize], b[11usize]),
-            i8::max(a[12usize], b[12usize]),
-            i8::max(a[13usize], b[13usize]),
-            i8::max(a[14usize], b[14usize]),
-            i8::max(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        [
-            i8::min(a[0usize], b[0usize]),
-            i8::min(a[1usize], b[1usize]),
-            i8::min(a[2usize], b[2usize]),
-            i8::min(a[3usize], b[3usize]),
-            i8::min(a[4usize], b[4usize]),
-            i8::min(a[5usize], b[5usize]),
-            i8::min(a[6usize], b[6usize]),
-            i8::min(a[7usize], b[7usize]),
-            i8::min(a[8usize], b[8usize]),
-            i8::min(a[9usize], b[9usize]),
-            i8::min(a[10usize], b[10usize]),
-            i8::min(a[11usize], b[11usize]),
-            i8::min(a[12usize], b[12usize]),
-            i8::min(a[13usize], b[13usize]),
-            i8::min(a[14usize], b[14usize]),
-            i8::min(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i8x16(self, a: i8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i8::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        [
-            -(i8::eq(&a[0usize], &b[0usize]) as i8),
-            -(i8::eq(&a[1usize], &b[1usize]) as i8),
-            -(i8::eq(&a[2usize], &b[2usize]) as i8),
-            -(i8::eq(&a[3usize], &b[3usize]) as i8),
-            -(i8::eq(&a[4usize], &b[4usize]) as i8),
-            -(i8::eq(&a[5usize], &b[5usize]) as i8),
-            -(i8::eq(&a[6usize], &b[6usize]) as i8),
-            -(i8::eq(&a[7usize], &b[7usize]) as i8),
-            -(i8::eq(&a[8usize], &b[8usize]) as i8),
-            -(i8::eq(&a[9usize], &b[9usize]) as i8),
-            -(i8::eq(&a[10usize], &b[10usize]) as i8),
-            -(i8::eq(&a[11usize], &b[11usize]) as i8),
-            -(i8::eq(&a[12usize], &b[12usize]) as i8),
-            -(i8::eq(&a[13usize], &b[13usize]) as i8),
-            -(i8::eq(&a[14usize], &b[14usize]) as i8),
-            -(i8::eq(&a[15usize], &b[15usize]) as i8),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i8::eq(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        [
-            -(i8::lt(&a[0usize], &b[0usize]) as i8),
-            -(i8::lt(&a[1usize], &b[1usize]) as i8),
-            -(i8::lt(&a[2usize], &b[2usize]) as i8),
-            -(i8::lt(&a[3usize], &b[3usize]) as i8),
-            -(i8::lt(&a[4usize], &b[4usize]) as i8),
-            -(i8::lt(&a[5usize], &b[5usize]) as i8),
-            -(i8::lt(&a[6usize], &b[6usize]) as i8),
-            -(i8::lt(&a[7usize], &b[7usize]) as i8),
-            -(i8::lt(&a[8usize], &b[8usize]) as i8),
-            -(i8::lt(&a[9usize], &b[9usize]) as i8),
-            -(i8::lt(&a[10usize], &b[10usize]) as i8),
-            -(i8::lt(&a[11usize], &b[11usize]) as i8),
-            -(i8::lt(&a[12usize], &b[12usize]) as i8),
-            -(i8::lt(&a[13usize], &b[13usize]) as i8),
-            -(i8::lt(&a[14usize], &b[14usize]) as i8),
-            -(i8::lt(&a[15usize], &b[15usize]) as i8),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i8::lt(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        [
-            -(i8::le(&a[0usize], &b[0usize]) as i8),
-            -(i8::le(&a[1usize], &b[1usize]) as i8),
-            -(i8::le(&a[2usize], &b[2usize]) as i8),
-            -(i8::le(&a[3usize], &b[3usize]) as i8),
-            -(i8::le(&a[4usize], &b[4usize]) as i8),
-            -(i8::le(&a[5usize], &b[5usize]) as i8),
-            -(i8::le(&a[6usize], &b[6usize]) as i8),
-            -(i8::le(&a[7usize], &b[7usize]) as i8),
-            -(i8::le(&a[8usize], &b[8usize]) as i8),
-            -(i8::le(&a[9usize], &b[9usize]) as i8),
-            -(i8::le(&a[10usize], &b[10usize]) as i8),
-            -(i8::le(&a[11usize], &b[11usize]) as i8),
-            -(i8::le(&a[12usize], &b[12usize]) as i8),
-            -(i8::le(&a[13usize], &b[13usize]) as i8),
-            -(i8::le(&a[14usize], &b[14usize]) as i8),
-            -(i8::le(&a[15usize], &b[15usize]) as i8),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i8::le(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
@@ -1071,9 +1078,36 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn interleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
+        (self.zip_low_i8x16(a, b), self.zip_high_i8x16(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
+        (self.unzip_low_i8x16(a, b), self.unzip_high_i8x16(a, b))
+    }
+    #[inline(always)]
+    fn select_i8x16(self, a: mask8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x32<Self> {
         let combined: [i8; 32usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
+    }
+    #[inline(always)]
+    fn neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i8::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn load_four_interleaved_i8x16(self, src: &[i8; 64usize]) -> [i8x16<Self>; 4usize] {
@@ -1257,6 +1291,18 @@ impl Simd for Fallback {
         )
     }
     #[inline(always)]
+    fn widening_mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
+        let (a0, a1) = self.widen_i8x16(a);
+        let (b0, b1) = self.widen_i8x16(b);
+        (self.mul_i16x8(a0, b0), self.mul_i16x8(a1, b1))
+    }
+    #[inline(always)]
+    fn widening_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
+        let (a0, a1) = self.widen_i8x16(a);
+        let (b0, b1) = self.widen_i8x16(b);
+        (self.add_i16x8(a0, b0), self.add_i16x8(a1, b1))
+    }
+    #[inline(always)]
     fn pairwise_widening_add_i8x16(self, a: i8x16<Self>) -> i16x8<Self> {
         [
             (a[0usize] as i16) + (a[1usize] as i16),
@@ -1269,6 +1315,12 @@ impl Simd for Fallback {
             (a[14usize] as i16) + (a[15usize] as i16),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn pairwise_dot_product_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i16x8<Self> {
+        let (low, high) = self.widening_mul_i8x16(a, b);
+        let (even, odd) = self.deinterleave_i16x8(low, high);
+        self.add_i16x8(even, odd)
     }
     #[inline(always)]
     fn splat_u8x16(self, val: u8) -> u8x16<Self> {
@@ -1430,6 +1482,53 @@ impl Simd for Fallback {
         Bytes::from_bytes(result)
     }
     #[inline(always)]
+    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+        self.compress_merge_u8x16(values, mask, u8x16::splat(self, 0))
+    }
+    #[inline(always)]
+    fn compress_merge_u8x16(
+        self,
+        values: u8x16<Self>,
+        mask: mask8x16<Self>,
+        merge: u8x16<Self>,
+    ) -> u8x16<Self> {
+        let mask = self.to_bitmask_mask8x16(mask);
+        let mut merge_padded = [0u8; 16 + 1];
+        merge_padded[..16].copy_from_slice(&*merge);
+        let mut compacted = merge_padded;
+        let mut output_lane = 0;
+        for input_lane in 0..16 {
+            compacted[output_lane] = values[input_lane];
+            output_lane += ((mask >> input_lane) & 1) as usize;
+        }
+        compacted[output_lane] = merge_padded[output_lane];
+        let mut result = merge;
+        result.copy_from_slice(&compacted[..16]);
+        result
+    }
+    #[inline(always)]
+    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+        self.expand_merge_u8x16(values, mask, u8x16::splat(self, 0))
+    }
+    #[inline(always)]
+    fn expand_merge_u8x16(
+        self,
+        values: u8x16<Self>,
+        mask: mask8x16<Self>,
+        merge: u8x16<Self>,
+    ) -> u8x16<Self> {
+        let mask = self.to_bitmask_mask8x16(mask);
+        let mut result = merge;
+        let mut input_lane = 0;
+        for output_lane in 0..16 {
+            let bit = ((mask >> output_lane) & 1) as u8;
+            let keep = 0u8.wrapping_sub(bit);
+            result[output_lane] = (values[input_lane] & keep) | (result[output_lane] & !keep);
+            input_lane += usize::from(bit);
+        }
+        result
+    }
+    #[inline(always)]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
         [
             u8::try_from(a[0usize].count_ones()).unwrap(),
@@ -1452,290 +1551,164 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn reverse_bits_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+    fn count_zeros_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
         [
-            u8::reverse_bits(a[0usize]),
-            u8::reverse_bits(a[1usize]),
-            u8::reverse_bits(a[2usize]),
-            u8::reverse_bits(a[3usize]),
-            u8::reverse_bits(a[4usize]),
-            u8::reverse_bits(a[5usize]),
-            u8::reverse_bits(a[6usize]),
-            u8::reverse_bits(a[7usize]),
-            u8::reverse_bits(a[8usize]),
-            u8::reverse_bits(a[9usize]),
-            u8::reverse_bits(a[10usize]),
-            u8::reverse_bits(a[11usize]),
-            u8::reverse_bits(a[12usize]),
-            u8::reverse_bits(a[13usize]),
-            u8::reverse_bits(a[14usize]),
-            u8::reverse_bits(a[15usize]),
+            u8::try_from(a[0usize].count_zeros()).unwrap(),
+            u8::try_from(a[1usize].count_zeros()).unwrap(),
+            u8::try_from(a[2usize].count_zeros()).unwrap(),
+            u8::try_from(a[3usize].count_zeros()).unwrap(),
+            u8::try_from(a[4usize].count_zeros()).unwrap(),
+            u8::try_from(a[5usize].count_zeros()).unwrap(),
+            u8::try_from(a[6usize].count_zeros()).unwrap(),
+            u8::try_from(a[7usize].count_zeros()).unwrap(),
+            u8::try_from(a[8usize].count_zeros()).unwrap(),
+            u8::try_from(a[9usize].count_zeros()).unwrap(),
+            u8::try_from(a[10usize].count_zeros()).unwrap(),
+            u8::try_from(a[11usize].count_zeros()).unwrap(),
+            u8::try_from(a[12usize].count_zeros()).unwrap(),
+            u8::try_from(a[13usize].count_zeros()).unwrap(),
+            u8::try_from(a[14usize].count_zeros()).unwrap(),
+            u8::try_from(a[15usize].count_zeros()).unwrap(),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        a
+    }
+    #[inline(always)]
+    fn reverse_bits_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = u8::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_add(a[0usize], b[0usize]),
-            u8::wrapping_add(a[1usize], b[1usize]),
-            u8::wrapping_add(a[2usize], b[2usize]),
-            u8::wrapping_add(a[3usize], b[3usize]),
-            u8::wrapping_add(a[4usize], b[4usize]),
-            u8::wrapping_add(a[5usize], b[5usize]),
-            u8::wrapping_add(a[6usize], b[6usize]),
-            u8::wrapping_add(a[7usize], b[7usize]),
-            u8::wrapping_add(a[8usize], b[8usize]),
-            u8::wrapping_add(a[9usize], b[9usize]),
-            u8::wrapping_add(a[10usize], b[10usize]),
-            u8::wrapping_add(a[11usize], b[11usize]),
-            u8::wrapping_add(a[12usize], b[12usize]),
-            u8::wrapping_add(a[13usize], b[13usize]),
-            u8::wrapping_add(a[14usize], b[14usize]),
-            u8::wrapping_add(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::saturating_add(a[0usize], b[0usize]),
-            u8::saturating_add(a[1usize], b[1usize]),
-            u8::saturating_add(a[2usize], b[2usize]),
-            u8::saturating_add(a[3usize], b[3usize]),
-            u8::saturating_add(a[4usize], b[4usize]),
-            u8::saturating_add(a[5usize], b[5usize]),
-            u8::saturating_add(a[6usize], b[6usize]),
-            u8::saturating_add(a[7usize], b[7usize]),
-            u8::saturating_add(a[8usize], b[8usize]),
-            u8::saturating_add(a[9usize], b[9usize]),
-            u8::saturating_add(a[10usize], b[10usize]),
-            u8::saturating_add(a[11usize], b[11usize]),
-            u8::saturating_add(a[12usize], b[12usize]),
-            u8::saturating_add(a[13usize], b[13usize]),
-            u8::saturating_add(a[14usize], b[14usize]),
-            u8::saturating_add(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_sub(a[0usize], b[0usize]),
-            u8::wrapping_sub(a[1usize], b[1usize]),
-            u8::wrapping_sub(a[2usize], b[2usize]),
-            u8::wrapping_sub(a[3usize], b[3usize]),
-            u8::wrapping_sub(a[4usize], b[4usize]),
-            u8::wrapping_sub(a[5usize], b[5usize]),
-            u8::wrapping_sub(a[6usize], b[6usize]),
-            u8::wrapping_sub(a[7usize], b[7usize]),
-            u8::wrapping_sub(a[8usize], b[8usize]),
-            u8::wrapping_sub(a[9usize], b[9usize]),
-            u8::wrapping_sub(a[10usize], b[10usize]),
-            u8::wrapping_sub(a[11usize], b[11usize]),
-            u8::wrapping_sub(a[12usize], b[12usize]),
-            u8::wrapping_sub(a[13usize], b[13usize]),
-            u8::wrapping_sub(a[14usize], b[14usize]),
-            u8::wrapping_sub(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::saturating_sub(a[0usize], b[0usize]),
-            u8::saturating_sub(a[1usize], b[1usize]),
-            u8::saturating_sub(a[2usize], b[2usize]),
-            u8::saturating_sub(a[3usize], b[3usize]),
-            u8::saturating_sub(a[4usize], b[4usize]),
-            u8::saturating_sub(a[5usize], b[5usize]),
-            u8::saturating_sub(a[6usize], b[6usize]),
-            u8::saturating_sub(a[7usize], b[7usize]),
-            u8::saturating_sub(a[8usize], b[8usize]),
-            u8::saturating_sub(a[9usize], b[9usize]),
-            u8::saturating_sub(a[10usize], b[10usize]),
-            u8::saturating_sub(a[11usize], b[11usize]),
-            u8::saturating_sub(a[12usize], b[12usize]),
-            u8::saturating_sub(a[13usize], b[13usize]),
-            u8::saturating_sub(a[14usize], b[14usize]),
-            u8::saturating_sub(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_mul(a[0usize], b[0usize]),
-            u8::wrapping_mul(a[1usize], b[1usize]),
-            u8::wrapping_mul(a[2usize], b[2usize]),
-            u8::wrapping_mul(a[3usize], b[3usize]),
-            u8::wrapping_mul(a[4usize], b[4usize]),
-            u8::wrapping_mul(a[5usize], b[5usize]),
-            u8::wrapping_mul(a[6usize], b[6usize]),
-            u8::wrapping_mul(a[7usize], b[7usize]),
-            u8::wrapping_mul(a[8usize], b[8usize]),
-            u8::wrapping_mul(a[9usize], b[9usize]),
-            u8::wrapping_mul(a[10usize], b[10usize]),
-            u8::wrapping_mul(a[11usize], b[11usize]),
-            u8::wrapping_mul(a[12usize], b[12usize]),
-            u8::wrapping_mul(a[13usize], b[13usize]),
-            u8::wrapping_mul(a[14usize], b[14usize]),
-            u8::wrapping_mul(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn and_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::bitand(a[0usize], &b[0usize]),
-            u8::bitand(a[1usize], &b[1usize]),
-            u8::bitand(a[2usize], &b[2usize]),
-            u8::bitand(a[3usize], &b[3usize]),
-            u8::bitand(a[4usize], &b[4usize]),
-            u8::bitand(a[5usize], &b[5usize]),
-            u8::bitand(a[6usize], &b[6usize]),
-            u8::bitand(a[7usize], &b[7usize]),
-            u8::bitand(a[8usize], &b[8usize]),
-            u8::bitand(a[9usize], &b[9usize]),
-            u8::bitand(a[10usize], &b[10usize]),
-            u8::bitand(a[11usize], &b[11usize]),
-            u8::bitand(a[12usize], &b[12usize]),
-            u8::bitand(a[13usize], &b[13usize]),
-            u8::bitand(a[14usize], &b[14usize]),
-            u8::bitand(a[15usize], &b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn or_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::bitor(a[0usize], &b[0usize]),
-            u8::bitor(a[1usize], &b[1usize]),
-            u8::bitor(a[2usize], &b[2usize]),
-            u8::bitor(a[3usize], &b[3usize]),
-            u8::bitor(a[4usize], &b[4usize]),
-            u8::bitor(a[5usize], &b[5usize]),
-            u8::bitor(a[6usize], &b[6usize]),
-            u8::bitor(a[7usize], &b[7usize]),
-            u8::bitor(a[8usize], &b[8usize]),
-            u8::bitor(a[9usize], &b[9usize]),
-            u8::bitor(a[10usize], &b[10usize]),
-            u8::bitor(a[11usize], &b[11usize]),
-            u8::bitor(a[12usize], &b[12usize]),
-            u8::bitor(a[13usize], &b[13usize]),
-            u8::bitor(a[14usize], &b[14usize]),
-            u8::bitor(a[15usize], &b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn xor_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::bitxor(a[0usize], &b[0usize]),
-            u8::bitxor(a[1usize], &b[1usize]),
-            u8::bitxor(a[2usize], &b[2usize]),
-            u8::bitxor(a[3usize], &b[3usize]),
-            u8::bitxor(a[4usize], &b[4usize]),
-            u8::bitxor(a[5usize], &b[5usize]),
-            u8::bitxor(a[6usize], &b[6usize]),
-            u8::bitxor(a[7usize], &b[7usize]),
-            u8::bitxor(a[8usize], &b[8usize]),
-            u8::bitxor(a[9usize], &b[9usize]),
-            u8::bitxor(a[10usize], &b[10usize]),
-            u8::bitxor(a[11usize], &b[11usize]),
-            u8::bitxor(a[12usize], &b[12usize]),
-            u8::bitxor(a[13usize], &b[13usize]),
-            u8::bitxor(a[14usize], &b[14usize]),
-            u8::bitxor(a[15usize], &b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = u8::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        [
-            u8::wrapping_shl(a[0usize], shift),
-            u8::wrapping_shl(a[1usize], shift),
-            u8::wrapping_shl(a[2usize], shift),
-            u8::wrapping_shl(a[3usize], shift),
-            u8::wrapping_shl(a[4usize], shift),
-            u8::wrapping_shl(a[5usize], shift),
-            u8::wrapping_shl(a[6usize], shift),
-            u8::wrapping_shl(a[7usize], shift),
-            u8::wrapping_shl(a[8usize], shift),
-            u8::wrapping_shl(a[9usize], shift),
-            u8::wrapping_shl(a[10usize], shift),
-            u8::wrapping_shl(a[11usize], shift),
-            u8::wrapping_shl(a[12usize], shift),
-            u8::wrapping_shl(a[13usize], shift),
-            u8::wrapping_shl(a[14usize], shift),
-            u8::wrapping_shl(a[15usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            out[i] = u8::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_shl(a[0usize], b[0usize] as u32),
-            u8::wrapping_shl(a[1usize], b[1usize] as u32),
-            u8::wrapping_shl(a[2usize], b[2usize] as u32),
-            u8::wrapping_shl(a[3usize], b[3usize] as u32),
-            u8::wrapping_shl(a[4usize], b[4usize] as u32),
-            u8::wrapping_shl(a[5usize], b[5usize] as u32),
-            u8::wrapping_shl(a[6usize], b[6usize] as u32),
-            u8::wrapping_shl(a[7usize], b[7usize] as u32),
-            u8::wrapping_shl(a[8usize], b[8usize] as u32),
-            u8::wrapping_shl(a[9usize], b[9usize] as u32),
-            u8::wrapping_shl(a[10usize], b[10usize] as u32),
-            u8::wrapping_shl(a[11usize], b[11usize] as u32),
-            u8::wrapping_shl(a[12usize], b[12usize] as u32),
-            u8::wrapping_shl(a[13usize], b[13usize] as u32),
-            u8::wrapping_shl(a[14usize], b[14usize] as u32),
-            u8::wrapping_shl(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        [
-            u8::wrapping_shr(a[0usize], shift),
-            u8::wrapping_shr(a[1usize], shift),
-            u8::wrapping_shr(a[2usize], shift),
-            u8::wrapping_shr(a[3usize], shift),
-            u8::wrapping_shr(a[4usize], shift),
-            u8::wrapping_shr(a[5usize], shift),
-            u8::wrapping_shr(a[6usize], shift),
-            u8::wrapping_shr(a[7usize], shift),
-            u8::wrapping_shr(a[8usize], shift),
-            u8::wrapping_shr(a[9usize], shift),
-            u8::wrapping_shr(a[10usize], shift),
-            u8::wrapping_shr(a[11usize], shift),
-            u8::wrapping_shr(a[12usize], shift),
-            u8::wrapping_shr(a[13usize], shift),
-            u8::wrapping_shr(a[14usize], shift),
-            u8::wrapping_shr(a[15usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            out[i] = u8::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::wrapping_shr(a[0usize], b[0usize] as u32),
-            u8::wrapping_shr(a[1usize], b[1usize] as u32),
-            u8::wrapping_shr(a[2usize], b[2usize] as u32),
-            u8::wrapping_shr(a[3usize], b[3usize] as u32),
-            u8::wrapping_shr(a[4usize], b[4usize] as u32),
-            u8::wrapping_shr(a[5usize], b[5usize] as u32),
-            u8::wrapping_shr(a[6usize], b[6usize] as u32),
-            u8::wrapping_shr(a[7usize], b[7usize] as u32),
-            u8::wrapping_shr(a[8usize], b[8usize] as u32),
-            u8::wrapping_shr(a[9usize], b[9usize] as u32),
-            u8::wrapping_shr(a[10usize], b[10usize] as u32),
-            u8::wrapping_shr(a[11usize], b[11usize] as u32),
-            u8::wrapping_shr(a[12usize], b[12usize] as u32),
-            u8::wrapping_shr(a[13usize], b[13usize] as u32),
-            u8::wrapping_shr(a[14usize], b[14usize] as u32),
-            u8::wrapping_shr(a[15usize], b[15usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u8::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u8x16(self, a: u8x16<Self>) -> u8 {
@@ -1839,113 +1812,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::max(a[0usize], b[0usize]),
-            u8::max(a[1usize], b[1usize]),
-            u8::max(a[2usize], b[2usize]),
-            u8::max(a[3usize], b[3usize]),
-            u8::max(a[4usize], b[4usize]),
-            u8::max(a[5usize], b[5usize]),
-            u8::max(a[6usize], b[6usize]),
-            u8::max(a[7usize], b[7usize]),
-            u8::max(a[8usize], b[8usize]),
-            u8::max(a[9usize], b[9usize]),
-            u8::max(a[10usize], b[10usize]),
-            u8::max(a[11usize], b[11usize]),
-            u8::max(a[12usize], b[12usize]),
-            u8::max(a[13usize], b[13usize]),
-            u8::max(a[14usize], b[14usize]),
-            u8::max(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        [
-            u8::min(a[0usize], b[0usize]),
-            u8::min(a[1usize], b[1usize]),
-            u8::min(a[2usize], b[2usize]),
-            u8::min(a[3usize], b[3usize]),
-            u8::min(a[4usize], b[4usize]),
-            u8::min(a[5usize], b[5usize]),
-            u8::min(a[6usize], b[6usize]),
-            u8::min(a[7usize], b[7usize]),
-            u8::min(a[8usize], b[8usize]),
-            u8::min(a[9usize], b[9usize]),
-            u8::min(a[10usize], b[10usize]),
-            u8::min(a[11usize], b[11usize]),
-            u8::min(a[12usize], b[12usize]),
-            u8::min(a[13usize], b[13usize]),
-            u8::min(a[14usize], b[14usize]),
-            u8::min(a[15usize], b[15usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u8::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u8x16(self, a: u8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u8::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        [
-            -(u8::eq(&a[0usize], &b[0usize]) as i8),
-            -(u8::eq(&a[1usize], &b[1usize]) as i8),
-            -(u8::eq(&a[2usize], &b[2usize]) as i8),
-            -(u8::eq(&a[3usize], &b[3usize]) as i8),
-            -(u8::eq(&a[4usize], &b[4usize]) as i8),
-            -(u8::eq(&a[5usize], &b[5usize]) as i8),
-            -(u8::eq(&a[6usize], &b[6usize]) as i8),
-            -(u8::eq(&a[7usize], &b[7usize]) as i8),
-            -(u8::eq(&a[8usize], &b[8usize]) as i8),
-            -(u8::eq(&a[9usize], &b[9usize]) as i8),
-            -(u8::eq(&a[10usize], &b[10usize]) as i8),
-            -(u8::eq(&a[11usize], &b[11usize]) as i8),
-            -(u8::eq(&a[12usize], &b[12usize]) as i8),
-            -(u8::eq(&a[13usize], &b[13usize]) as i8),
-            -(u8::eq(&a[14usize], &b[14usize]) as i8),
-            -(u8::eq(&a[15usize], &b[15usize]) as i8),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u8::eq(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        [
-            -(u8::lt(&a[0usize], &b[0usize]) as i8),
-            -(u8::lt(&a[1usize], &b[1usize]) as i8),
-            -(u8::lt(&a[2usize], &b[2usize]) as i8),
-            -(u8::lt(&a[3usize], &b[3usize]) as i8),
-            -(u8::lt(&a[4usize], &b[4usize]) as i8),
-            -(u8::lt(&a[5usize], &b[5usize]) as i8),
-            -(u8::lt(&a[6usize], &b[6usize]) as i8),
-            -(u8::lt(&a[7usize], &b[7usize]) as i8),
-            -(u8::lt(&a[8usize], &b[8usize]) as i8),
-            -(u8::lt(&a[9usize], &b[9usize]) as i8),
-            -(u8::lt(&a[10usize], &b[10usize]) as i8),
-            -(u8::lt(&a[11usize], &b[11usize]) as i8),
-            -(u8::lt(&a[12usize], &b[12usize]) as i8),
-            -(u8::lt(&a[13usize], &b[13usize]) as i8),
-            -(u8::lt(&a[14usize], &b[14usize]) as i8),
-            -(u8::lt(&a[15usize], &b[15usize]) as i8),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u8::lt(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        [
-            -(u8::le(&a[0usize], &b[0usize]) as i8),
-            -(u8::le(&a[1usize], &b[1usize]) as i8),
-            -(u8::le(&a[2usize], &b[2usize]) as i8),
-            -(u8::le(&a[3usize], &b[3usize]) as i8),
-            -(u8::le(&a[4usize], &b[4usize]) as i8),
-            -(u8::le(&a[5usize], &b[5usize]) as i8),
-            -(u8::le(&a[6usize], &b[6usize]) as i8),
-            -(u8::le(&a[7usize], &b[7usize]) as i8),
-            -(u8::le(&a[8usize], &b[8usize]) as i8),
-            -(u8::le(&a[9usize], &b[9usize]) as i8),
-            -(u8::le(&a[10usize], &b[10usize]) as i8),
-            -(u8::le(&a[11usize], &b[11usize]) as i8),
-            -(u8::le(&a[12usize], &b[12usize]) as i8),
-            -(u8::le(&a[13usize], &b[13usize]) as i8),
-            -(u8::le(&a[14usize], &b[14usize]) as i8),
-            -(u8::le(&a[15usize], &b[15usize]) as i8),
-        ]
-        .simd_into(self)
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u8::le(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -1981,6 +1905,25 @@ impl Simd for Fallback {
             b[13usize], b[15usize],
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn interleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
+        (self.zip_low_u8x16(a, b), self.zip_high_u8x16(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
+        (self.unzip_low_u8x16(a, b), self.unzip_high_u8x16(a, b))
+    }
+    #[inline(always)]
+    fn select_u8x16(self, a: mask8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
+        let mut out: [u8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x32<Self> {
@@ -2169,6 +2112,18 @@ impl Simd for Fallback {
         )
     }
     #[inline(always)]
+    fn widening_mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
+        let (a0, a1) = self.widen_u8x16(a);
+        let (b0, b1) = self.widen_u8x16(b);
+        (self.mul_u16x8(a0, b0), self.mul_u16x8(a1, b1))
+    }
+    #[inline(always)]
+    fn widening_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
+        let (a0, a1) = self.widen_u8x16(a);
+        let (b0, b1) = self.widen_u8x16(b);
+        (self.add_u16x8(a0, b0), self.add_u16x8(a1, b1))
+    }
+    #[inline(always)]
     fn pairwise_widening_add_u8x16(self, a: u8x16<Self>) -> u16x8<Self> {
         [
             (a[0usize] as u16) + (a[1usize] as u16),
@@ -2181,6 +2136,12 @@ impl Simd for Fallback {
             (a[14usize] as u16) + (a[15usize] as u16),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn pairwise_dot_product_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u16x8<Self> {
+        let (low, high) = self.widening_mul_u8x16(a, b);
+        let (even, odd) = self.deinterleave_u16x8(low, high);
+        self.add_u16x8(even, odd)
     }
     #[inline(always)]
     fn splat_mask8x16(self, val: bool) -> mask8x16<Self> {
@@ -2223,6 +2184,20 @@ impl Simd for Fallback {
         bits
     }
     #[inline(always)]
+    fn from_vector_mask8x16(self, vector: i8x16<Self>) -> mask8x16<Self> {
+        mask8x16 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask8x16(self, a: mask8x16<Self>) -> i8x16<Self> {
+        i8x16 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask8x16(self, a: &mut mask8x16<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 16usize,
@@ -2234,26 +2209,120 @@ impl Simd for Fallback {
         *a = lanes.simd_into(self);
     }
     #[inline(always)]
-    fn simd_eq_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
+    fn rotate_elements_left_mask8x16<const OFFSET: usize>(
+        self,
+        a: mask8x16<Self>,
+    ) -> mask8x16<Self> {
+        let int = i8x16 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask8x16<const OFFSET: usize>(
+        self,
+        a: mask8x16<Self>,
+    ) -> mask8x16<Self> {
+        let int = i8x16 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i8::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
         [
-            -(i8::eq(&a.val.0[0usize], &b.val.0[0usize]) as i8),
-            -(i8::eq(&a.val.0[1usize], &b.val.0[1usize]) as i8),
-            -(i8::eq(&a.val.0[2usize], &b.val.0[2usize]) as i8),
-            -(i8::eq(&a.val.0[3usize], &b.val.0[3usize]) as i8),
-            -(i8::eq(&a.val.0[4usize], &b.val.0[4usize]) as i8),
-            -(i8::eq(&a.val.0[5usize], &b.val.0[5usize]) as i8),
-            -(i8::eq(&a.val.0[6usize], &b.val.0[6usize]) as i8),
-            -(i8::eq(&a.val.0[7usize], &b.val.0[7usize]) as i8),
-            -(i8::eq(&a.val.0[8usize], &b.val.0[8usize]) as i8),
-            -(i8::eq(&a.val.0[9usize], &b.val.0[9usize]) as i8),
-            -(i8::eq(&a.val.0[10usize], &b.val.0[10usize]) as i8),
-            -(i8::eq(&a.val.0[11usize], &b.val.0[11usize]) as i8),
-            -(i8::eq(&a.val.0[12usize], &b.val.0[12usize]) as i8),
-            -(i8::eq(&a.val.0[13usize], &b.val.0[13usize]) as i8),
-            -(i8::eq(&a.val.0[14usize], &b.val.0[14usize]) as i8),
-            -(i8::eq(&a.val.0[15usize], &b.val.0[15usize]) as i8),
+            a.val.0[15usize],
+            a.val.0[14usize],
+            a.val.0[13usize],
+            a.val.0[12usize],
+            a.val.0[11usize],
+            a.val.0[10usize],
+            a.val.0[9usize],
+            a.val.0[8usize],
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn select_mask8x16(
+        self,
+        a: mask8x16<Self>,
+        b: mask8x16<Self>,
+        c: mask8x16<Self>,
+    ) -> mask8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            let c_lane = c.val.0[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn simd_eq_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
+        let mut out: [i8; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = -(i8::eq(&a_lane, &b_lane) as i8);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn any_true_mask8x16(self, a: mask8x16<Self>) -> bool {
@@ -2365,17 +2434,11 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_abs(a[0usize]),
-            i16::wrapping_abs(a[1usize]),
-            i16::wrapping_abs(a[2usize]),
-            i16::wrapping_abs(a[3usize]),
-            i16::wrapping_abs(a[4usize]),
-            i16::wrapping_abs(a[5usize]),
-            i16::wrapping_abs(a[6usize]),
-            i16::wrapping_abs(a[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i16::wrapping_abs(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn splat_i16x8(self, val: i16) -> i16x8<Self> {
@@ -2396,6 +2459,56 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i16x8(self, values: i16x8<Self>, mask: mask16x8<Self>) -> i16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i16x8(
+        self,
+        values: i16x8<Self>,
+        mask: mask16x8<Self>,
+        merge: i16x8<Self>,
+    ) -> i16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i16x8(self, values: i16x8<Self>, mask: mask16x8<Self>) -> i16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i16x8(
+        self,
+        values: i16x8<Self>,
+        mask: mask16x8<Self>,
+        merge: i16x8<Self>,
+    ) -> i16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         [
             i16::try_from(a[0usize].count_ones()).unwrap(),
@@ -2410,158 +2523,160 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swap_bytes_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+    fn count_zeros_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         [
-            i16::swap_bytes(a[0usize]),
-            i16::swap_bytes(a[1usize]),
-            i16::swap_bytes(a[2usize]),
-            i16::swap_bytes(a[3usize]),
-            i16::swap_bytes(a[4usize]),
-            i16::swap_bytes(a[5usize]),
-            i16::swap_bytes(a[6usize]),
-            i16::swap_bytes(a[7usize]),
+            i16::try_from(a[0usize].count_zeros()).unwrap(),
+            i16::try_from(a[1usize].count_zeros()).unwrap(),
+            i16::try_from(a[2usize].count_zeros()).unwrap(),
+            i16::try_from(a[3usize].count_zeros()).unwrap(),
+            i16::try_from(a[4usize].count_zeros()).unwrap(),
+            i16::try_from(a[5usize].count_zeros()).unwrap(),
+            i16::try_from(a[6usize].count_zeros()).unwrap(),
+            i16::try_from(a[7usize].count_zeros()).unwrap(),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i16::swap_bytes(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reverse_bits_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::reverse_bits(a[0usize]),
-            i16::reverse_bits(a[1usize]),
-            i16::reverse_bits(a[2usize]),
-            i16::reverse_bits(a[3usize]),
-            i16::reverse_bits(a[4usize]),
-            i16::reverse_bits(a[5usize]),
-            i16::reverse_bits(a[6usize]),
-            i16::reverse_bits(a[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i16::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_add(a[0usize], b[0usize]),
-            i16::wrapping_add(a[1usize], b[1usize]),
-            i16::wrapping_add(a[2usize], b[2usize]),
-            i16::wrapping_add(a[3usize], b[3usize]),
-            i16::wrapping_add(a[4usize], b[4usize]),
-            i16::wrapping_add(a[5usize], b[5usize]),
-            i16::wrapping_add(a[6usize], b[6usize]),
-            i16::wrapping_add(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::saturating_add(a[0usize], b[0usize]),
-            i16::saturating_add(a[1usize], b[1usize]),
-            i16::saturating_add(a[2usize], b[2usize]),
-            i16::saturating_add(a[3usize], b[3usize]),
-            i16::saturating_add(a[4usize], b[4usize]),
-            i16::saturating_add(a[5usize], b[5usize]),
-            i16::saturating_add(a[6usize], b[6usize]),
-            i16::saturating_add(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_sub(a[0usize], b[0usize]),
-            i16::wrapping_sub(a[1usize], b[1usize]),
-            i16::wrapping_sub(a[2usize], b[2usize]),
-            i16::wrapping_sub(a[3usize], b[3usize]),
-            i16::wrapping_sub(a[4usize], b[4usize]),
-            i16::wrapping_sub(a[5usize], b[5usize]),
-            i16::wrapping_sub(a[6usize], b[6usize]),
-            i16::wrapping_sub(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::saturating_sub(a[0usize], b[0usize]),
-            i16::saturating_sub(a[1usize], b[1usize]),
-            i16::saturating_sub(a[2usize], b[2usize]),
-            i16::saturating_sub(a[3usize], b[3usize]),
-            i16::saturating_sub(a[4usize], b[4usize]),
-            i16::saturating_sub(a[5usize], b[5usize]),
-            i16::saturating_sub(a[6usize], b[6usize]),
-            i16::saturating_sub(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_mul(a[0usize], b[0usize]),
-            i16::wrapping_mul(a[1usize], b[1usize]),
-            i16::wrapping_mul(a[2usize], b[2usize]),
-            i16::wrapping_mul(a[3usize], b[3usize]),
-            i16::wrapping_mul(a[4usize], b[4usize]),
-            i16::wrapping_mul(a[5usize], b[5usize]),
-            i16::wrapping_mul(a[6usize], b[6usize]),
-            i16::wrapping_mul(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i16::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        [
-            i16::wrapping_shl(a[0usize], shift),
-            i16::wrapping_shl(a[1usize], shift),
-            i16::wrapping_shl(a[2usize], shift),
-            i16::wrapping_shl(a[3usize], shift),
-            i16::wrapping_shl(a[4usize], shift),
-            i16::wrapping_shl(a[5usize], shift),
-            i16::wrapping_shl(a[6usize], shift),
-            i16::wrapping_shl(a[7usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            out[i] = i16::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_shl(a[0usize], b[0usize] as u32),
-            i16::wrapping_shl(a[1usize], b[1usize] as u32),
-            i16::wrapping_shl(a[2usize], b[2usize] as u32),
-            i16::wrapping_shl(a[3usize], b[3usize] as u32),
-            i16::wrapping_shl(a[4usize], b[4usize] as u32),
-            i16::wrapping_shl(a[5usize], b[5usize] as u32),
-            i16::wrapping_shl(a[6usize], b[6usize] as u32),
-            i16::wrapping_shl(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        [
-            i16::wrapping_shr(a[0usize], shift),
-            i16::wrapping_shr(a[1usize], shift),
-            i16::wrapping_shr(a[2usize], shift),
-            i16::wrapping_shr(a[3usize], shift),
-            i16::wrapping_shr(a[4usize], shift),
-            i16::wrapping_shr(a[5usize], shift),
-            i16::wrapping_shr(a[6usize], shift),
-            i16::wrapping_shr(a[7usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            out[i] = i16::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::wrapping_shr(a[0usize], b[0usize] as u32),
-            i16::wrapping_shr(a[1usize], b[1usize] as u32),
-            i16::wrapping_shr(a[2usize], b[2usize] as u32),
-            i16::wrapping_shr(a[3usize], b[3usize] as u32),
-            i16::wrapping_shr(a[4usize], b[4usize] as u32),
-            i16::wrapping_shr(a[5usize], b[5usize] as u32),
-            i16::wrapping_shr(a[6usize], b[6usize] as u32),
-            i16::wrapping_shr(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i16x8(self, a: i16x8<Self>) -> i16 {
@@ -2625,73 +2740,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::max(a[0usize], b[0usize]),
-            i16::max(a[1usize], b[1usize]),
-            i16::max(a[2usize], b[2usize]),
-            i16::max(a[3usize], b[3usize]),
-            i16::max(a[4usize], b[4usize]),
-            i16::max(a[5usize], b[5usize]),
-            i16::max(a[6usize], b[6usize]),
-            i16::max(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        [
-            i16::min(a[0usize], b[0usize]),
-            i16::min(a[1usize], b[1usize]),
-            i16::min(a[2usize], b[2usize]),
-            i16::min(a[3usize], b[3usize]),
-            i16::min(a[4usize], b[4usize]),
-            i16::min(a[5usize], b[5usize]),
-            i16::min(a[6usize], b[6usize]),
-            i16::min(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i16x8(self, a: i16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i16::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        [
-            -(i16::eq(&a[0usize], &b[0usize]) as i16),
-            -(i16::eq(&a[1usize], &b[1usize]) as i16),
-            -(i16::eq(&a[2usize], &b[2usize]) as i16),
-            -(i16::eq(&a[3usize], &b[3usize]) as i16),
-            -(i16::eq(&a[4usize], &b[4usize]) as i16),
-            -(i16::eq(&a[5usize], &b[5usize]) as i16),
-            -(i16::eq(&a[6usize], &b[6usize]) as i16),
-            -(i16::eq(&a[7usize], &b[7usize]) as i16),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i16::eq(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        [
-            -(i16::lt(&a[0usize], &b[0usize]) as i16),
-            -(i16::lt(&a[1usize], &b[1usize]) as i16),
-            -(i16::lt(&a[2usize], &b[2usize]) as i16),
-            -(i16::lt(&a[3usize], &b[3usize]) as i16),
-            -(i16::lt(&a[4usize], &b[4usize]) as i16),
-            -(i16::lt(&a[5usize], &b[5usize]) as i16),
-            -(i16::lt(&a[6usize], &b[6usize]) as i16),
-            -(i16::lt(&a[7usize], &b[7usize]) as i16),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i16::lt(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        [
-            -(i16::le(&a[0usize], &b[0usize]) as i16),
-            -(i16::le(&a[1usize], &b[1usize]) as i16),
-            -(i16::le(&a[2usize], &b[2usize]) as i16),
-            -(i16::le(&a[3usize], &b[3usize]) as i16),
-            -(i16::le(&a[4usize], &b[4usize]) as i16),
-            -(i16::le(&a[5usize], &b[5usize]) as i16),
-            -(i16::le(&a[6usize], &b[6usize]) as i16),
-            -(i16::le(&a[7usize], &b[7usize]) as i16),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i16::le(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
@@ -2722,10 +2828,37 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn interleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
+        (self.zip_low_i16x8(a, b), self.zip_high_i16x8(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
+        (self.unzip_low_i16x8(a, b), self.unzip_high_i16x8(a, b))
+    }
+    #[inline(always)]
+    fn select_i16x8(self, a: mask16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x16<Self> {
         let combined: [i16; 16usize] =
             crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
+    }
+    #[inline(always)]
+    fn neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i16::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn load_four_interleaved_i16x8(self, src: &[i16; 32usize]) -> [i16x8<Self>; 4usize] {
@@ -2837,6 +2970,18 @@ impl Simd for Fallback {
         )
     }
     #[inline(always)]
+    fn widening_mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
+        let (a0, a1) = self.widen_i16x8(a);
+        let (b0, b1) = self.widen_i16x8(b);
+        (self.mul_i32x4(a0, b0), self.mul_i32x4(a1, b1))
+    }
+    #[inline(always)]
+    fn widening_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
+        let (a0, a1) = self.widen_i16x8(a);
+        let (b0, b1) = self.widen_i16x8(b);
+        (self.add_i32x4(a0, b0), self.add_i32x4(a1, b1))
+    }
+    #[inline(always)]
     fn pairwise_widening_add_i16x8(self, a: i16x8<Self>) -> i32x4<Self> {
         [
             (a[0usize] as i32) + (a[1usize] as i32),
@@ -2845,6 +2990,12 @@ impl Simd for Fallback {
             (a[6usize] as i32) + (a[7usize] as i32),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn pairwise_dot_product_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i32x4<Self> {
+        let (low, high) = self.widening_mul_i16x8(a, b);
+        let (even, odd) = self.deinterleave_i32x4(low, high);
+        self.add_i32x4(even, odd)
     }
     #[inline(always)]
     fn narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
@@ -2920,6 +3071,56 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u16x8(
+        self,
+        values: u16x8<Self>,
+        mask: mask16x8<Self>,
+        merge: u16x8<Self>,
+    ) -> u16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u16x8(
+        self,
+        values: u16x8<Self>,
+        mask: mask16x8<Self>,
+        merge: u16x8<Self>,
+    ) -> u16x8<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
         [
             u16::try_from(a[0usize].count_ones()).unwrap(),
@@ -2934,158 +3135,160 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swap_bytes_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+    fn count_zeros_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
         [
-            u16::swap_bytes(a[0usize]),
-            u16::swap_bytes(a[1usize]),
-            u16::swap_bytes(a[2usize]),
-            u16::swap_bytes(a[3usize]),
-            u16::swap_bytes(a[4usize]),
-            u16::swap_bytes(a[5usize]),
-            u16::swap_bytes(a[6usize]),
-            u16::swap_bytes(a[7usize]),
+            u16::try_from(a[0usize].count_zeros()).unwrap(),
+            u16::try_from(a[1usize].count_zeros()).unwrap(),
+            u16::try_from(a[2usize].count_zeros()).unwrap(),
+            u16::try_from(a[3usize].count_zeros()).unwrap(),
+            u16::try_from(a[4usize].count_zeros()).unwrap(),
+            u16::try_from(a[5usize].count_zeros()).unwrap(),
+            u16::try_from(a[6usize].count_zeros()).unwrap(),
+            u16::try_from(a[7usize].count_zeros()).unwrap(),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = u16::swap_bytes(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reverse_bits_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::reverse_bits(a[0usize]),
-            u16::reverse_bits(a[1usize]),
-            u16::reverse_bits(a[2usize]),
-            u16::reverse_bits(a[3usize]),
-            u16::reverse_bits(a[4usize]),
-            u16::reverse_bits(a[5usize]),
-            u16::reverse_bits(a[6usize]),
-            u16::reverse_bits(a[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = u16::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_add(a[0usize], b[0usize]),
-            u16::wrapping_add(a[1usize], b[1usize]),
-            u16::wrapping_add(a[2usize], b[2usize]),
-            u16::wrapping_add(a[3usize], b[3usize]),
-            u16::wrapping_add(a[4usize], b[4usize]),
-            u16::wrapping_add(a[5usize], b[5usize]),
-            u16::wrapping_add(a[6usize], b[6usize]),
-            u16::wrapping_add(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::saturating_add(a[0usize], b[0usize]),
-            u16::saturating_add(a[1usize], b[1usize]),
-            u16::saturating_add(a[2usize], b[2usize]),
-            u16::saturating_add(a[3usize], b[3usize]),
-            u16::saturating_add(a[4usize], b[4usize]),
-            u16::saturating_add(a[5usize], b[5usize]),
-            u16::saturating_add(a[6usize], b[6usize]),
-            u16::saturating_add(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_sub(a[0usize], b[0usize]),
-            u16::wrapping_sub(a[1usize], b[1usize]),
-            u16::wrapping_sub(a[2usize], b[2usize]),
-            u16::wrapping_sub(a[3usize], b[3usize]),
-            u16::wrapping_sub(a[4usize], b[4usize]),
-            u16::wrapping_sub(a[5usize], b[5usize]),
-            u16::wrapping_sub(a[6usize], b[6usize]),
-            u16::wrapping_sub(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::saturating_sub(a[0usize], b[0usize]),
-            u16::saturating_sub(a[1usize], b[1usize]),
-            u16::saturating_sub(a[2usize], b[2usize]),
-            u16::saturating_sub(a[3usize], b[3usize]),
-            u16::saturating_sub(a[4usize], b[4usize]),
-            u16::saturating_sub(a[5usize], b[5usize]),
-            u16::saturating_sub(a[6usize], b[6usize]),
-            u16::saturating_sub(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_mul(a[0usize], b[0usize]),
-            u16::wrapping_mul(a[1usize], b[1usize]),
-            u16::wrapping_mul(a[2usize], b[2usize]),
-            u16::wrapping_mul(a[3usize], b[3usize]),
-            u16::wrapping_mul(a[4usize], b[4usize]),
-            u16::wrapping_mul(a[5usize], b[5usize]),
-            u16::wrapping_mul(a[6usize], b[6usize]),
-            u16::wrapping_mul(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = u16::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        [
-            u16::wrapping_shl(a[0usize], shift),
-            u16::wrapping_shl(a[1usize], shift),
-            u16::wrapping_shl(a[2usize], shift),
-            u16::wrapping_shl(a[3usize], shift),
-            u16::wrapping_shl(a[4usize], shift),
-            u16::wrapping_shl(a[5usize], shift),
-            u16::wrapping_shl(a[6usize], shift),
-            u16::wrapping_shl(a[7usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            out[i] = u16::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_shl(a[0usize], b[0usize] as u32),
-            u16::wrapping_shl(a[1usize], b[1usize] as u32),
-            u16::wrapping_shl(a[2usize], b[2usize] as u32),
-            u16::wrapping_shl(a[3usize], b[3usize] as u32),
-            u16::wrapping_shl(a[4usize], b[4usize] as u32),
-            u16::wrapping_shl(a[5usize], b[5usize] as u32),
-            u16::wrapping_shl(a[6usize], b[6usize] as u32),
-            u16::wrapping_shl(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        [
-            u16::wrapping_shr(a[0usize], shift),
-            u16::wrapping_shr(a[1usize], shift),
-            u16::wrapping_shr(a[2usize], shift),
-            u16::wrapping_shr(a[3usize], shift),
-            u16::wrapping_shr(a[4usize], shift),
-            u16::wrapping_shr(a[5usize], shift),
-            u16::wrapping_shr(a[6usize], shift),
-            u16::wrapping_shr(a[7usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            out[i] = u16::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::wrapping_shr(a[0usize], b[0usize] as u32),
-            u16::wrapping_shr(a[1usize], b[1usize] as u32),
-            u16::wrapping_shr(a[2usize], b[2usize] as u32),
-            u16::wrapping_shr(a[3usize], b[3usize] as u32),
-            u16::wrapping_shr(a[4usize], b[4usize] as u32),
-            u16::wrapping_shr(a[5usize], b[5usize] as u32),
-            u16::wrapping_shr(a[6usize], b[6usize] as u32),
-            u16::wrapping_shr(a[7usize], b[7usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u16::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u16x8(self, a: u16x8<Self>) -> u16 {
@@ -3149,73 +3352,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::max(a[0usize], b[0usize]),
-            u16::max(a[1usize], b[1usize]),
-            u16::max(a[2usize], b[2usize]),
-            u16::max(a[3usize], b[3usize]),
-            u16::max(a[4usize], b[4usize]),
-            u16::max(a[5usize], b[5usize]),
-            u16::max(a[6usize], b[6usize]),
-            u16::max(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        [
-            u16::min(a[0usize], b[0usize]),
-            u16::min(a[1usize], b[1usize]),
-            u16::min(a[2usize], b[2usize]),
-            u16::min(a[3usize], b[3usize]),
-            u16::min(a[4usize], b[4usize]),
-            u16::min(a[5usize], b[5usize]),
-            u16::min(a[6usize], b[6usize]),
-            u16::min(a[7usize], b[7usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u16x8(self, a: u16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u16::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        [
-            -(u16::eq(&a[0usize], &b[0usize]) as i16),
-            -(u16::eq(&a[1usize], &b[1usize]) as i16),
-            -(u16::eq(&a[2usize], &b[2usize]) as i16),
-            -(u16::eq(&a[3usize], &b[3usize]) as i16),
-            -(u16::eq(&a[4usize], &b[4usize]) as i16),
-            -(u16::eq(&a[5usize], &b[5usize]) as i16),
-            -(u16::eq(&a[6usize], &b[6usize]) as i16),
-            -(u16::eq(&a[7usize], &b[7usize]) as i16),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u16::eq(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        [
-            -(u16::lt(&a[0usize], &b[0usize]) as i16),
-            -(u16::lt(&a[1usize], &b[1usize]) as i16),
-            -(u16::lt(&a[2usize], &b[2usize]) as i16),
-            -(u16::lt(&a[3usize], &b[3usize]) as i16),
-            -(u16::lt(&a[4usize], &b[4usize]) as i16),
-            -(u16::lt(&a[5usize], &b[5usize]) as i16),
-            -(u16::lt(&a[6usize], &b[6usize]) as i16),
-            -(u16::lt(&a[7usize], &b[7usize]) as i16),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u16::lt(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        [
-            -(u16::le(&a[0usize], &b[0usize]) as i16),
-            -(u16::le(&a[1usize], &b[1usize]) as i16),
-            -(u16::le(&a[2usize], &b[2usize]) as i16),
-            -(u16::le(&a[3usize], &b[3usize]) as i16),
-            -(u16::le(&a[4usize], &b[4usize]) as i16),
-            -(u16::le(&a[5usize], &b[5usize]) as i16),
-            -(u16::le(&a[6usize], &b[6usize]) as i16),
-            -(u16::le(&a[7usize], &b[7usize]) as i16),
-        ]
-        .simd_into(self)
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u16::le(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -3244,6 +3438,25 @@ impl Simd for Fallback {
             a[1usize], a[3usize], a[5usize], a[7usize], b[1usize], b[3usize], b[5usize], b[7usize],
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn interleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
+        (self.zip_low_u16x8(a, b), self.zip_high_u16x8(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
+        (self.unzip_low_u16x8(a, b), self.unzip_high_u16x8(a, b))
+    }
+    #[inline(always)]
+    fn select_u16x8(self, a: mask16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
+        let mut out: [u16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x16<Self> {
@@ -3361,6 +3574,18 @@ impl Simd for Fallback {
         )
     }
     #[inline(always)]
+    fn widening_mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
+        let (a0, a1) = self.widen_u16x8(a);
+        let (b0, b1) = self.widen_u16x8(b);
+        (self.mul_u32x4(a0, b0), self.mul_u32x4(a1, b1))
+    }
+    #[inline(always)]
+    fn widening_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
+        let (a0, a1) = self.widen_u16x8(a);
+        let (b0, b1) = self.widen_u16x8(b);
+        (self.add_u32x4(a0, b0), self.add_u32x4(a1, b1))
+    }
+    #[inline(always)]
     fn pairwise_widening_add_u16x8(self, a: u16x8<Self>) -> u32x4<Self> {
         [
             (a[0usize] as u32) + (a[1usize] as u32),
@@ -3369,6 +3594,12 @@ impl Simd for Fallback {
             (a[6usize] as u32) + (a[7usize] as u32),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn pairwise_dot_product_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u32x4<Self> {
+        let (low, high) = self.widening_mul_u16x8(a, b);
+        let (even, odd) = self.deinterleave_u32x4(low, high);
+        self.add_u32x4(even, odd)
     }
     #[inline(always)]
     fn narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
@@ -3458,6 +3689,20 @@ impl Simd for Fallback {
         bits
     }
     #[inline(always)]
+    fn from_vector_mask16x8(self, vector: i16x8<Self>) -> mask16x8<Self> {
+        mask16x8 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask16x8(self, a: mask16x8<Self>) -> i16x8<Self> {
+        i16x8 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask16x8(self, a: &mut mask16x8<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 8usize,
@@ -3469,18 +3714,112 @@ impl Simd for Fallback {
         *a = lanes.simd_into(self);
     }
     #[inline(always)]
-    fn simd_eq_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
+    fn rotate_elements_left_mask16x8<const OFFSET: usize>(
+        self,
+        a: mask16x8<Self>,
+    ) -> mask16x8<Self> {
+        let int = i16x8 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask16x8 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask16x8<const OFFSET: usize>(
+        self,
+        a: mask16x8<Self>,
+    ) -> mask16x8<Self> {
+        let int = i16x8 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask16x8 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i16::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
         [
-            -(i16::eq(&a.val.0[0usize], &b.val.0[0usize]) as i16),
-            -(i16::eq(&a.val.0[1usize], &b.val.0[1usize]) as i16),
-            -(i16::eq(&a.val.0[2usize], &b.val.0[2usize]) as i16),
-            -(i16::eq(&a.val.0[3usize], &b.val.0[3usize]) as i16),
-            -(i16::eq(&a.val.0[4usize], &b.val.0[4usize]) as i16),
-            -(i16::eq(&a.val.0[5usize], &b.val.0[5usize]) as i16),
-            -(i16::eq(&a.val.0[6usize], &b.val.0[6usize]) as i16),
-            -(i16::eq(&a.val.0[7usize], &b.val.0[7usize]) as i16),
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn select_mask16x8(
+        self,
+        a: mask16x8<Self>,
+        b: mask16x8<Self>,
+        c: mask16x8<Self>,
+    ) -> mask16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            let c_lane = c.val.0[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn simd_eq_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
+        let mut out: [i16; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = -(i16::eq(&a_lane, &b_lane) as i16);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn any_true_mask16x8(self, a: mask16x8<Self>) -> bool {
@@ -3575,13 +3914,11 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_abs(a[0usize]),
-            i32::wrapping_abs(a[1usize]),
-            i32::wrapping_abs(a[2usize]),
-            i32::wrapping_abs(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i32::wrapping_abs(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn splat_i32x4(self, val: i32) -> i32x4<Self> {
@@ -3599,6 +3936,56 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i32x4(self, values: i32x4<Self>, mask: mask32x4<Self>) -> i32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i32x4(
+        self,
+        values: i32x4<Self>,
+        mask: mask32x4<Self>,
+        merge: i32x4<Self>,
+    ) -> i32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i32x4(self, values: i32x4<Self>, mask: mask32x4<Self>) -> i32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i32x4(
+        self,
+        values: i32x4<Self>,
+        mask: mask32x4<Self>,
+        merge: i32x4<Self>,
+    ) -> i32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         [
             a[0usize].count_ones().cast_signed(),
@@ -3609,114 +3996,156 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swap_bytes_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+    fn count_zeros_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         [
-            i32::swap_bytes(a[0usize]),
-            i32::swap_bytes(a[1usize]),
-            i32::swap_bytes(a[2usize]),
-            i32::swap_bytes(a[3usize]),
+            a[0usize].count_zeros().cast_signed(),
+            a[1usize].count_zeros().cast_signed(),
+            a[2usize].count_zeros().cast_signed(),
+            a[3usize].count_zeros().cast_signed(),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i32::swap_bytes(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reverse_bits_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::reverse_bits(a[0usize]),
-            i32::reverse_bits(a[1usize]),
-            i32::reverse_bits(a[2usize]),
-            i32::reverse_bits(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i32::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_add(a[0usize], b[0usize]),
-            i32::wrapping_add(a[1usize], b[1usize]),
-            i32::wrapping_add(a[2usize], b[2usize]),
-            i32::wrapping_add(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::saturating_add(a[0usize], b[0usize]),
-            i32::saturating_add(a[1usize], b[1usize]),
-            i32::saturating_add(a[2usize], b[2usize]),
-            i32::saturating_add(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_sub(a[0usize], b[0usize]),
-            i32::wrapping_sub(a[1usize], b[1usize]),
-            i32::wrapping_sub(a[2usize], b[2usize]),
-            i32::wrapping_sub(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::saturating_sub(a[0usize], b[0usize]),
-            i32::saturating_sub(a[1usize], b[1usize]),
-            i32::saturating_sub(a[2usize], b[2usize]),
-            i32::saturating_sub(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_mul(a[0usize], b[0usize]),
-            i32::wrapping_mul(a[1usize], b[1usize]),
-            i32::wrapping_mul(a[2usize], b[2usize]),
-            i32::wrapping_mul(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i32::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        [
-            i32::wrapping_shl(a[0usize], shift),
-            i32::wrapping_shl(a[1usize], shift),
-            i32::wrapping_shl(a[2usize], shift),
-            i32::wrapping_shl(a[3usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            out[i] = i32::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_shl(a[0usize], b[0usize] as u32),
-            i32::wrapping_shl(a[1usize], b[1usize] as u32),
-            i32::wrapping_shl(a[2usize], b[2usize] as u32),
-            i32::wrapping_shl(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i32::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        [
-            i32::wrapping_shr(a[0usize], shift),
-            i32::wrapping_shr(a[1usize], shift),
-            i32::wrapping_shr(a[2usize], shift),
-            i32::wrapping_shr(a[3usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            out[i] = i32::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::wrapping_shr(a[0usize], b[0usize] as u32),
-            i32::wrapping_shr(a[1usize], b[1usize] as u32),
-            i32::wrapping_shr(a[2usize], b[2usize] as u32),
-            i32::wrapping_shr(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i32::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i32x4(self, a: i32x4<Self>) -> i32 {
@@ -3756,53 +4185,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::max(a[0usize], b[0usize]),
-            i32::max(a[1usize], b[1usize]),
-            i32::max(a[2usize], b[2usize]),
-            i32::max(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        [
-            i32::min(a[0usize], b[0usize]),
-            i32::min(a[1usize], b[1usize]),
-            i32::min(a[2usize], b[2usize]),
-            i32::min(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i32x4(self, a: i32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        [
-            -(i32::eq(&a[0usize], &b[0usize]) as i32),
-            -(i32::eq(&a[1usize], &b[1usize]) as i32),
-            -(i32::eq(&a[2usize], &b[2usize]) as i32),
-            -(i32::eq(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i32::eq(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        [
-            -(i32::lt(&a[0usize], &b[0usize]) as i32),
-            -(i32::lt(&a[1usize], &b[1usize]) as i32),
-            -(i32::lt(&a[2usize], &b[2usize]) as i32),
-            -(i32::lt(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i32::lt(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        [
-            -(i32::le(&a[0usize], &b[0usize]) as i32),
-            -(i32::le(&a[1usize], &b[1usize]) as i32),
-            -(i32::le(&a[2usize], &b[2usize]) as i32),
-            -(i32::le(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i32::le(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
@@ -3821,9 +4261,36 @@ impl Simd for Fallback {
         [a[1usize], a[3usize], b[1usize], b[3usize]].simd_into(self)
     }
     #[inline(always)]
+    fn interleave_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i32x4<Self>, i32x4<Self>) {
+        (self.zip_low_i32x4(a, b), self.zip_high_i32x4(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i32x4<Self>, i32x4<Self>) {
+        (self.unzip_low_i32x4(a, b), self.unzip_high_i32x4(a, b))
+    }
+    #[inline(always)]
+    fn select_i32x4(self, a: mask32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x8<Self> {
         let combined: [i32; 8usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
+    }
+    #[inline(always)]
+    fn neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i32::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn load_four_interleaved_i32x4(self, src: &[i32; 16usize]) -> [i32x4<Self>; 4usize] {
@@ -3867,12 +4334,30 @@ impl Simd for Fallback {
         )
     }
     #[inline(always)]
+    fn widening_mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
+        let (a0, a1) = self.widen_i32x4(a);
+        let (b0, b1) = self.widen_i32x4(b);
+        (self.mul_i64x2(a0, b0), self.mul_i64x2(a1, b1))
+    }
+    #[inline(always)]
+    fn widening_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
+        let (a0, a1) = self.widen_i32x4(a);
+        let (b0, b1) = self.widen_i32x4(b);
+        (self.add_i64x2(a0, b0), self.add_i64x2(a1, b1))
+    }
+    #[inline(always)]
     fn pairwise_widening_add_i32x4(self, a: i32x4<Self>) -> i64x2<Self> {
         [
             (a[0usize] as i64) + (a[1usize] as i64),
             (a[2usize] as i64) + (a[3usize] as i64),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn pairwise_dot_product_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i64x2<Self> {
+        let (low, high) = self.widening_mul_i32x4(a, b);
+        let (even, odd) = self.deinterleave_i64x2(low, high);
+        self.add_i64x2(even, odd)
     }
     #[inline(always)]
     fn narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
@@ -3939,6 +4424,56 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u32x4(
+        self,
+        values: u32x4<Self>,
+        mask: mask32x4<Self>,
+        merge: u32x4<Self>,
+    ) -> u32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u32x4(
+        self,
+        values: u32x4<Self>,
+        mask: mask32x4<Self>,
+        merge: u32x4<Self>,
+    ) -> u32x4<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
         [
             a[0usize].count_ones(),
@@ -3949,114 +4484,156 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swap_bytes_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+    fn count_zeros_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
         [
-            u32::swap_bytes(a[0usize]),
-            u32::swap_bytes(a[1usize]),
-            u32::swap_bytes(a[2usize]),
-            u32::swap_bytes(a[3usize]),
+            a[0usize].count_zeros(),
+            a[1usize].count_zeros(),
+            a[2usize].count_zeros(),
+            a[3usize].count_zeros(),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = u32::swap_bytes(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reverse_bits_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::reverse_bits(a[0usize]),
-            u32::reverse_bits(a[1usize]),
-            u32::reverse_bits(a[2usize]),
-            u32::reverse_bits(a[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = u32::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_add(a[0usize], b[0usize]),
-            u32::wrapping_add(a[1usize], b[1usize]),
-            u32::wrapping_add(a[2usize], b[2usize]),
-            u32::wrapping_add(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::saturating_add(a[0usize], b[0usize]),
-            u32::saturating_add(a[1usize], b[1usize]),
-            u32::saturating_add(a[2usize], b[2usize]),
-            u32::saturating_add(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_sub(a[0usize], b[0usize]),
-            u32::wrapping_sub(a[1usize], b[1usize]),
-            u32::wrapping_sub(a[2usize], b[2usize]),
-            u32::wrapping_sub(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::saturating_sub(a[0usize], b[0usize]),
-            u32::saturating_sub(a[1usize], b[1usize]),
-            u32::saturating_sub(a[2usize], b[2usize]),
-            u32::saturating_sub(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_mul(a[0usize], b[0usize]),
-            u32::wrapping_mul(a[1usize], b[1usize]),
-            u32::wrapping_mul(a[2usize], b[2usize]),
-            u32::wrapping_mul(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = u32::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        [
-            u32::wrapping_shl(a[0usize], shift),
-            u32::wrapping_shl(a[1usize], shift),
-            u32::wrapping_shl(a[2usize], shift),
-            u32::wrapping_shl(a[3usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            out[i] = u32::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_shl(a[0usize], b[0usize] as u32),
-            u32::wrapping_shl(a[1usize], b[1usize] as u32),
-            u32::wrapping_shl(a[2usize], b[2usize] as u32),
-            u32::wrapping_shl(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u32::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        [
-            u32::wrapping_shr(a[0usize], shift),
-            u32::wrapping_shr(a[1usize], shift),
-            u32::wrapping_shr(a[2usize], shift),
-            u32::wrapping_shr(a[3usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            out[i] = u32::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::wrapping_shr(a[0usize], b[0usize] as u32),
-            u32::wrapping_shr(a[1usize], b[1usize] as u32),
-            u32::wrapping_shr(a[2usize], b[2usize] as u32),
-            u32::wrapping_shr(a[3usize], b[3usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u32::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u32x4(self, a: u32x4<Self>) -> u32 {
@@ -4096,53 +4673,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::max(a[0usize], b[0usize]),
-            u32::max(a[1usize], b[1usize]),
-            u32::max(a[2usize], b[2usize]),
-            u32::max(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        [
-            u32::min(a[0usize], b[0usize]),
-            u32::min(a[1usize], b[1usize]),
-            u32::min(a[2usize], b[2usize]),
-            u32::min(a[3usize], b[3usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u32x4(self, a: u32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        [
-            -(u32::eq(&a[0usize], &b[0usize]) as i32),
-            -(u32::eq(&a[1usize], &b[1usize]) as i32),
-            -(u32::eq(&a[2usize], &b[2usize]) as i32),
-            -(u32::eq(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u32::eq(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        [
-            -(u32::lt(&a[0usize], &b[0usize]) as i32),
-            -(u32::lt(&a[1usize], &b[1usize]) as i32),
-            -(u32::lt(&a[2usize], &b[2usize]) as i32),
-            -(u32::lt(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u32::lt(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        [
-            -(u32::le(&a[0usize], &b[0usize]) as i32),
-            -(u32::le(&a[1usize], &b[1usize]) as i32),
-            -(u32::le(&a[2usize], &b[2usize]) as i32),
-            -(u32::le(&a[3usize], &b[3usize]) as i32),
-        ]
-        .simd_into(self)
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u32::le(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -4159,6 +4747,25 @@ impl Simd for Fallback {
     #[inline(always)]
     fn unzip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
         [a[1usize], a[3usize], b[1usize], b[3usize]].simd_into(self)
+    }
+    #[inline(always)]
+    fn interleave_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u32x4<Self>, u32x4<Self>) {
+        (self.zip_low_u32x4(a, b), self.zip_high_u32x4(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u32x4<Self>, u32x4<Self>) {
+        (self.unzip_low_u32x4(a, b), self.unzip_high_u32x4(a, b))
+    }
+    #[inline(always)]
+    fn select_u32x4(self, a: mask32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
+        let mut out: [u32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x8<Self> {
@@ -4207,12 +4814,30 @@ impl Simd for Fallback {
         )
     }
     #[inline(always)]
+    fn widening_mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
+        let (a0, a1) = self.widen_u32x4(a);
+        let (b0, b1) = self.widen_u32x4(b);
+        (self.mul_u64x2(a0, b0), self.mul_u64x2(a1, b1))
+    }
+    #[inline(always)]
+    fn widening_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
+        let (a0, a1) = self.widen_u32x4(a);
+        let (b0, b1) = self.widen_u32x4(b);
+        (self.add_u64x2(a0, b0), self.add_u64x2(a1, b1))
+    }
+    #[inline(always)]
     fn pairwise_widening_add_u32x4(self, a: u32x4<Self>) -> u64x2<Self> {
         [
             (a[0usize] as u64) + (a[1usize] as u64),
             (a[2usize] as u64) + (a[3usize] as u64),
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn pairwise_dot_product_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u64x2<Self> {
+        let (low, high) = self.widening_mul_u32x4(a, b);
+        let (even, odd) = self.deinterleave_u64x2(low, high);
+        self.add_u64x2(even, odd)
     }
     #[inline(always)]
     fn narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
@@ -4292,6 +4917,20 @@ impl Simd for Fallback {
         bits
     }
     #[inline(always)]
+    fn from_vector_mask32x4(self, vector: i32x4<Self>) -> mask32x4<Self> {
+        mask32x4 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask32x4(self, a: mask32x4<Self>) -> i32x4<Self> {
+        i32x4 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask32x4(self, a: &mut mask32x4<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 4usize,
@@ -4303,14 +4942,108 @@ impl Simd for Fallback {
         *a = lanes.simd_into(self);
     }
     #[inline(always)]
-    fn simd_eq_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
+    fn rotate_elements_left_mask32x4<const OFFSET: usize>(
+        self,
+        a: mask32x4<Self>,
+    ) -> mask32x4<Self> {
+        let int = i32x4 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask32x4 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask32x4<const OFFSET: usize>(
+        self,
+        a: mask32x4<Self>,
+    ) -> mask32x4<Self> {
+        let int = i32x4 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask32x4 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i32::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
         [
-            -(i32::eq(&a.val.0[0usize], &b.val.0[0usize]) as i32),
-            -(i32::eq(&a.val.0[1usize], &b.val.0[1usize]) as i32),
-            -(i32::eq(&a.val.0[2usize], &b.val.0[2usize]) as i32),
-            -(i32::eq(&a.val.0[3usize], &b.val.0[3usize]) as i32),
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
         ]
         .simd_into(self)
+    }
+    #[inline(always)]
+    fn select_mask32x4(
+        self,
+        a: mask32x4<Self>,
+        b: mask32x4<Self>,
+        c: mask32x4<Self>,
+    ) -> mask32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            let c_lane = c.val.0[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn simd_eq_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
+        let mut out: [i32; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = -(i32::eq(&a_lane, &b_lane) as i32);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn any_true_mask32x4(self, a: mask32x4<Self>) -> bool {
@@ -4356,7 +5089,11 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn abs_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::abs(a[0usize]), f64::abs(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::abs(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn splat_f64x2(self, val: f64) -> f64x2<Self> {
@@ -4374,12 +5111,70 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_f64x2(self, values: f64x2<Self>, mask: mask64x2<Self>) -> f64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_f64x2(
+        self,
+        values: f64x2<Self>,
+        mask: mask64x2<Self>,
+        merge: f64x2<Self>,
+    ) -> f64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_f64x2(self, values: f64x2<Self>, mask: mask64x2<Self>) -> f64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_f64x2(
+        self,
+        values: f64x2<Self>,
+        mask: mask64x2<Self>,
+        merge: f64x2<Self>,
+    ) -> f64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::neg(a[0usize]), f64::neg(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::sqrt(a[0usize]), f64::sqrt(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::sqrt(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn approximate_recip_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -4387,43 +5182,53 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::add(a[0usize], &b[0usize]),
-            f64::add(a[1usize], &b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::add(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::sub(a[0usize], &b[0usize]),
-            f64::sub(a[1usize], &b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::sub(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::mul(a[0usize], &b[0usize]),
-            f64::mul(a[1usize], &b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::mul(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn div_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::div(a[0usize], &b[0usize]),
-            f64::div(a[1usize], &b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::div(a_lane, &b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn copysign_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::copysign(a[0usize], b[0usize]),
-            f64::copysign(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::copysign(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_f64x2(self, a: f64x2<Self>) -> f64 {
@@ -4457,67 +5262,84 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::max(a[0usize], b[0usize]),
-            f64::max(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::min(a[0usize], b[0usize]),
-            f64::min(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn max_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::max(a[0usize], b[0usize]),
-            f64::max(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::min(a[0usize], b[0usize]),
-            f64::min(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = f64::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn clamp_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::clamp_debug(a[0usize], b[0usize], c[0usize]),
-            f64::clamp_debug(a[1usize], b[1usize], c[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = f64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        [
-            -(f64::eq(&a[0usize], &b[0usize]) as i64),
-            -(f64::eq(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(f64::eq(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        [
-            -(f64::lt(&a[0usize], &b[0usize]) as i64),
-            -(f64::lt(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(f64::lt(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        [
-            -(f64::le(&a[0usize], &b[0usize]) as i64),
-            -(f64::le(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(f64::le(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
@@ -4534,6 +5356,14 @@ impl Simd for Fallback {
     #[inline(always)]
     fn unzip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
         [a[1usize], b[1usize]].simd_into(self)
+    }
+    #[inline(always)]
+    fn interleave_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> (f64x2<Self>, f64x2<Self>) {
+        (self.zip_low_f64x2(a, b), self.zip_high_f64x2(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> (f64x2<Self>, f64x2<Self>) {
+        (self.unzip_low_f64x2(a, b), self.unzip_high_f64x2(a, b))
     }
     #[inline(always)]
     fn mul_add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
@@ -4553,39 +5383,110 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::floor(a[0usize]), f64::floor(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::floor(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::ceil(a[0usize]), f64::ceil(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::ceil(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [
-            f64::round_ties_even(a[0usize]),
-            f64::round_ties_even(a[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::round_ties_even(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn round_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::round(a[0usize]), f64::round(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::round(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn fract_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::fract(a[0usize]), f64::fract(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::fract(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::trunc(a[0usize]), f64::trunc(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::trunc(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn to_degrees_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::to_degrees(a[0usize]), f64::to_degrees(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::to_degrees(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn to_radians_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        [f64::to_radians(a[0usize]), f64::to_radians(a[1usize])].simd_into(self)
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            out[i] = f64::to_radians(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn is_nan_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        a.simd_ne(a)
+    }
+    #[inline(always)]
+    fn is_infinite_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        a.abs().simd_eq(f64::INFINITY)
+    }
+    #[inline(always)]
+    fn is_finite_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        a.abs().simd_lt(f64::INFINITY)
+    }
+    #[inline(always)]
+    fn is_subnormal_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        let i: i64x2<Self> = a.bitcast();
+        (i & 0x7FF0_0000_0000_0000_i64).simd_eq(0) & (i & 0x000F_FFFF_FFFF_FFFF_i64).simd_ne(0)
+    }
+    #[inline(always)]
+    fn is_normal_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        let i: i64x2<Self> = a.bitcast();
+        let exp = i & 0x7FF0_0000_0000_0000_i64;
+        exp.simd_ne(0) & exp.simd_ne(0x7FF0_0000_0000_0000_i64)
+    }
+    #[inline(always)]
+    fn is_sign_positive_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        let i: i64x2<Self> = a.bitcast();
+        (i & i64::MIN).simd_eq(0)
+    }
+    #[inline(always)]
+    fn is_sign_negative_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
+        !a.is_sign_positive()
+    }
+    #[inline(always)]
+    fn select_f64x2(self, a: mask64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
+        let mut out: [f64; 2usize] = [0.0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x4<Self> {
@@ -4660,7 +5561,11 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        [i64::wrapping_abs(a[0usize]), i64::wrapping_abs(a[1usize])].simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = i64::wrapping_abs(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn splat_i64x2(self, val: i64) -> i64x2<Self> {
@@ -4678,6 +5583,56 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i64x2(self, values: i64x2<Self>, mask: mask64x2<Self>) -> i64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i64x2(
+        self,
+        values: i64x2<Self>,
+        mask: mask64x2<Self>,
+        merge: i64x2<Self>,
+    ) -> i64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i64x2(self, values: i64x2<Self>, mask: mask64x2<Self>) -> i64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i64x2(
+        self,
+        values: i64x2<Self>,
+        mask: mask64x2<Self>,
+        merge: i64x2<Self>,
+    ) -> i64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
         [
             i64::from(a[0usize].count_ones()),
@@ -4686,84 +5641,154 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn count_zeros_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        [
+            i64::from(a[0usize].count_zeros()),
+            i64::from(a[1usize].count_zeros()),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn swap_bytes_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        [i64::swap_bytes(a[0usize]), i64::swap_bytes(a[1usize])].simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = i64::swap_bytes(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reverse_bits_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        [i64::reverse_bits(a[0usize]), i64::reverse_bits(a[1usize])].simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = i64::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_add(a[0usize], b[0usize]),
-            i64::wrapping_add(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::saturating_add(a[0usize], b[0usize]),
-            i64::saturating_add(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_sub(a[0usize], b[0usize]),
-            i64::wrapping_sub(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::saturating_sub(a[0usize], b[0usize]),
-            i64::saturating_sub(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_mul(a[0usize], b[0usize]),
-            i64::wrapping_mul(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = i64::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        [
-            i64::wrapping_shl(a[0usize], shift),
-            i64::wrapping_shl(a[1usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            out[i] = i64::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_shl(a[0usize], b[0usize] as u32),
-            i64::wrapping_shl(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i64::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        [
-            i64::wrapping_shr(a[0usize], shift),
-            i64::wrapping_shr(a[1usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            out[i] = i64::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::wrapping_shr(a[0usize], b[0usize] as u32),
-            i64::wrapping_shr(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = i64::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_i64x2(self, a: i64x2<Self>) -> i64 {
@@ -4787,43 +5812,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::max(a[0usize], b[0usize]),
-            i64::max(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        [
-            i64::min(a[0usize], b[0usize]),
-            i64::min(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i64x2(self, a: i64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        [
-            -(i64::eq(&a[0usize], &b[0usize]) as i64),
-            -(i64::eq(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i64::eq(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        [
-            -(i64::lt(&a[0usize], &b[0usize]) as i64),
-            -(i64::lt(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i64::lt(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        [
-            -(i64::le(&a[0usize], &b[0usize]) as i64),
-            -(i64::le(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(i64::le(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
@@ -4842,9 +5888,36 @@ impl Simd for Fallback {
         [a[1usize], b[1usize]].simd_into(self)
     }
     #[inline(always)]
+    fn interleave_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> (i64x2<Self>, i64x2<Self>) {
+        (self.zip_low_i64x2(a, b), self.zip_high_i64x2(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> (i64x2<Self>, i64x2<Self>) {
+        (self.unzip_low_i64x2(a, b), self.unzip_high_i64x2(a, b))
+    }
+    #[inline(always)]
+    fn select_i64x2(self, a: mask64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x4<Self> {
         let combined: [i64; 4usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
+    }
+    #[inline(always)]
+    fn neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = i64::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn load_four_interleaved_i64x2(self, src: &[i64; 8usize]) -> [i64x2<Self>; 4usize] {
@@ -4923,6 +5996,56 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u64x2(
+        self,
+        values: u64x2<Self>,
+        mask: mask64x2<Self>,
+        merge: u64x2<Self>,
+    ) -> u64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u64x2(
+        self,
+        values: u64x2<Self>,
+        mask: mask64x2<Self>,
+        merge: u64x2<Self>,
+    ) -> u64x2<Self> {
+        let mask = mask8x16 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x16(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
         [
             u64::from(a[0usize].count_ones()),
@@ -4931,84 +6054,154 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
+    fn count_zeros_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        [
+            u64::from(a[0usize].count_zeros()),
+            u64::from(a[1usize].count_zeros()),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
     fn swap_bytes_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        [u64::swap_bytes(a[0usize]), u64::swap_bytes(a[1usize])].simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = u64::swap_bytes(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reverse_bits_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        [u64::reverse_bits(a[0usize]), u64::reverse_bits(a[1usize])].simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = u64::reverse_bits(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_add(a[0usize], b[0usize]),
-            u64::wrapping_add(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::wrapping_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::saturating_add(a[0usize], b[0usize]),
-            u64::saturating_add(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::saturating_add(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_sub(a[0usize], b[0usize]),
-            u64::wrapping_sub(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::wrapping_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn saturating_sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::saturating_sub(a[0usize], b[0usize]),
-            u64::saturating_sub(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::saturating_sub(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_mul(a[0usize], b[0usize]),
-            u64::wrapping_mul(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::wrapping_mul(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = u64::not(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shl_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        [
-            u64::wrapping_shl(a[0usize], shift),
-            u64::wrapping_shl(a[1usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            out[i] = u64::wrapping_shl(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shlv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_shl(a[0usize], b[0usize] as u32),
-            u64::wrapping_shl(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u64::wrapping_shl(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shr_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        [
-            u64::wrapping_shr(a[0usize], shift),
-            u64::wrapping_shr(a[1usize], shift),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            out[i] = u64::wrapping_shr(a_lane, shift);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn shrv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::wrapping_shr(a[0usize], b[0usize] as u32),
-            u64::wrapping_shr(a[1usize], b[1usize] as u32),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i] as u32;
+            out[i] = u64::wrapping_shr(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn reduce_max_u64x2(self, a: u64x2<Self>) -> u64 {
@@ -5032,43 +6225,64 @@ impl Simd for Fallback {
     }
     #[inline(always)]
     fn max_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::max(a[0usize], b[0usize]),
-            u64::max(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::max(a_lane, b_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn min_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        [
-            u64::min(a[0usize], b[0usize]),
-            u64::min(a[1usize], b[1usize]),
-        ]
-        .simd_into(self)
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::min(a_lane, b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u64x2(self, a: u64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_eq_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        [
-            -(u64::eq(&a[0usize], &b[0usize]) as i64),
-            -(u64::eq(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u64::eq(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_lt_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        [
-            -(u64::lt(&a[0usize], &b[0usize]) as i64),
-            -(u64::lt(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u64::lt(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn simd_le_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        [
-            -(u64::le(&a[0usize], &b[0usize]) as i64),
-            -(u64::le(&a[1usize], &b[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = -(u64::le(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn zip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
@@ -5085,6 +6299,25 @@ impl Simd for Fallback {
     #[inline(always)]
     fn unzip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
         [a[1usize], b[1usize]].simd_into(self)
+    }
+    #[inline(always)]
+    fn interleave_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> (u64x2<Self>, u64x2<Self>) {
+        (self.zip_low_u64x2(a, b), self.zip_high_u64x2(a, b))
+    }
+    #[inline(always)]
+    fn deinterleave_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> (u64x2<Self>, u64x2<Self>) {
+        (self.unzip_low_u64x2(a, b), self.unzip_high_u64x2(a, b))
+    }
+    #[inline(always)]
+    fn select_u64x2(self, a: mask64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
+        let mut out: [u64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x4<Self> {
@@ -5179,6 +6412,20 @@ impl Simd for Fallback {
         bits
     }
     #[inline(always)]
+    fn from_vector_mask64x2(self, vector: i64x2<Self>) -> mask64x2<Self> {
+        mask64x2 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask64x2(self, a: mask64x2<Self>) -> i64x2<Self> {
+        i64x2 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask64x2(self, a: &mut mask64x2<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 2usize,
@@ -5190,12 +6437,102 @@ impl Simd for Fallback {
         *a = lanes.simd_into(self);
     }
     #[inline(always)]
+    fn rotate_elements_left_mask64x2<const OFFSET: usize>(
+        self,
+        a: mask64x2<Self>,
+    ) -> mask64x2<Self> {
+        let int = i64x2 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask64x2 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask64x2<const OFFSET: usize>(
+        self,
+        a: mask64x2<Self>,
+    ) -> mask64x2<Self> {
+        let int = i64x2 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask64x2 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            out[i] = i64::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
+        [a.val.0[1usize], a.val.0[0usize]].simd_into(self)
+    }
+    #[inline(always)]
+    fn select_mask64x2(
+        self,
+        a: mask64x2<Self>,
+        b: mask64x2<Self>,
+        c: mask64x2<Self>,
+    ) -> mask64x2<Self> {
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            let c_lane = c.val.0[i];
+            out[i] = core::hint::select_unpredictable(a_lane != 0, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn simd_eq_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        [
-            -(i64::eq(&a.val.0[0usize], &b.val.0[0usize]) as i64),
-            -(i64::eq(&a.val.0[1usize], &b.val.0[1usize]) as i64),
-        ]
-        .simd_into(self)
+        let mut out: [i64; 2usize] = [0; 2usize];
+        for i in 0..2usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = -(i64::eq(&a_lane, &b_lane) as i64);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn any_true_mask64x2(self, a: mask64x2<Self>) -> bool {
@@ -5236,6 +6573,88 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_f32x8(self, values: f32x8<Self>, mask: mask32x8<Self>) -> f32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_f32x8(
+        self,
+        values: f32x8<Self>,
+        mask: mask32x8<Self>,
+        merge: f32x8<Self>,
+    ) -> f32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_f32x8(self, values: f32x8<Self>, mask: mask32x8<Self>) -> f32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_f32x8(
+        self,
+        values: f32x8<Self>,
+        mask: mask32x8<Self>,
+        merge: f32x8<Self>,
+    ) -> f32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn is_nan_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        a.simd_ne(a)
+    }
+    #[inline(always)]
+    fn is_infinite_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        a.abs().simd_eq(f32::INFINITY)
+    }
+    #[inline(always)]
+    fn is_finite_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        a.abs().simd_lt(f32::INFINITY)
+    }
+    #[inline(always)]
+    fn is_subnormal_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        let i: i32x8<Self> = a.bitcast();
+        (i & 0x7F80_0000_i32).simd_eq(0) & (i & 0x007F_FFFF_i32).simd_ne(0)
+    }
+    #[inline(always)]
+    fn is_normal_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        let i: i32x8<Self> = a.bitcast();
+        let exp = i & 0x7F80_0000_i32;
+        exp.simd_ne(0) & exp.simd_ne(0x7F80_0000_i32)
+    }
+    #[inline(always)]
+    fn is_sign_positive_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        let i: i32x8<Self> = a.bitcast();
+        (i & i32::MIN).simd_eq(0)
+    }
+    #[inline(always)]
+    fn is_sign_negative_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
+        !a.is_sign_positive()
+    }
+    #[inline(always)]
     fn combine_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x16<Self> {
         let combined: [f32; 16usize] =
             crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
@@ -5254,6 +6673,147 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i8x32(self, values: i8x32<Self>, mask: mask8x32<Self>) -> i8x32<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i8x32(
+        self,
+        values: i8x32<Self>,
+        mask: mask8x32<Self>,
+        merge: i8x32<Self>,
+    ) -> i8x32<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i8x32(self, values: i8x32<Self>, mask: mask8x32<Self>) -> i8x32<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i8x32(
+        self,
+        values: i8x32<Self>,
+        mask: mask8x32<Self>,
+        merge: i8x32<Self>,
+    ) -> i8x32<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        [
+            i8::try_from(a[0usize].count_zeros()).unwrap(),
+            i8::try_from(a[1usize].count_zeros()).unwrap(),
+            i8::try_from(a[2usize].count_zeros()).unwrap(),
+            i8::try_from(a[3usize].count_zeros()).unwrap(),
+            i8::try_from(a[4usize].count_zeros()).unwrap(),
+            i8::try_from(a[5usize].count_zeros()).unwrap(),
+            i8::try_from(a[6usize].count_zeros()).unwrap(),
+            i8::try_from(a[7usize].count_zeros()).unwrap(),
+            i8::try_from(a[8usize].count_zeros()).unwrap(),
+            i8::try_from(a[9usize].count_zeros()).unwrap(),
+            i8::try_from(a[10usize].count_zeros()).unwrap(),
+            i8::try_from(a[11usize].count_zeros()).unwrap(),
+            i8::try_from(a[12usize].count_zeros()).unwrap(),
+            i8::try_from(a[13usize].count_zeros()).unwrap(),
+            i8::try_from(a[14usize].count_zeros()).unwrap(),
+            i8::try_from(a[15usize].count_zeros()).unwrap(),
+            i8::try_from(a[16usize].count_zeros()).unwrap(),
+            i8::try_from(a[17usize].count_zeros()).unwrap(),
+            i8::try_from(a[18usize].count_zeros()).unwrap(),
+            i8::try_from(a[19usize].count_zeros()).unwrap(),
+            i8::try_from(a[20usize].count_zeros()).unwrap(),
+            i8::try_from(a[21usize].count_zeros()).unwrap(),
+            i8::try_from(a[22usize].count_zeros()).unwrap(),
+            i8::try_from(a[23usize].count_zeros()).unwrap(),
+            i8::try_from(a[24usize].count_zeros()).unwrap(),
+            i8::try_from(a[25usize].count_zeros()).unwrap(),
+            i8::try_from(a[26usize].count_zeros()).unwrap(),
+            i8::try_from(a[27usize].count_zeros()).unwrap(),
+            i8::try_from(a[28usize].count_zeros()).unwrap(),
+            i8::try_from(a[29usize].count_zeros()).unwrap(),
+            i8::try_from(a[30usize].count_zeros()).unwrap(),
+            i8::try_from(a[31usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        a
+    }
+    #[inline(always)]
+    fn and_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = i8::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i8x32(self, a: i8x32<Self>, b: i8x32<Self>, c: i8x32<Self>) -> i8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i8::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x64<Self> {
         let combined: [i8; 64usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
@@ -5262,6 +6822,14 @@ impl Simd for Fallback {
     fn split_i8x32(self, a: i8x32<Self>) -> (i8x16<Self>, i8x16<Self>) {
         let [low, high]: [[i8; 16usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn neg_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = i8::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn slide_u8x32<const SHIFT: usize>(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
@@ -5338,6 +6906,114 @@ impl Simd for Fallback {
         Bytes::from_bytes(result)
     }
     #[inline(always)]
+    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+        self.compress_merge_u8x32(values, mask, u8x32::splat(self, 0))
+    }
+    #[inline(always)]
+    fn compress_merge_u8x32(
+        self,
+        values: u8x32<Self>,
+        mask: mask8x32<Self>,
+        merge: u8x32<Self>,
+    ) -> u8x32<Self> {
+        let mask = self.to_bitmask_mask8x32(mask);
+        let mut merge_padded = [0u8; 32 + 1];
+        merge_padded[..32].copy_from_slice(&*merge);
+        let mut compacted = merge_padded;
+        let mut output_lane = 0;
+        for input_lane in 0..32 {
+            compacted[output_lane] = values[input_lane];
+            output_lane += ((mask >> input_lane) & 1) as usize;
+        }
+        compacted[output_lane] = merge_padded[output_lane];
+        let mut result = merge;
+        result.copy_from_slice(&compacted[..32]);
+        result
+    }
+    #[inline(always)]
+    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+        self.expand_merge_u8x32(values, mask, u8x32::splat(self, 0))
+    }
+    #[inline(always)]
+    fn expand_merge_u8x32(
+        self,
+        values: u8x32<Self>,
+        mask: mask8x32<Self>,
+        merge: u8x32<Self>,
+    ) -> u8x32<Self> {
+        let mask = self.to_bitmask_mask8x32(mask);
+        let mut result = merge;
+        let mut input_lane = 0;
+        for output_lane in 0..32 {
+            let bit = ((mask >> output_lane) & 1) as u8;
+            let keep = 0u8.wrapping_sub(bit);
+            result[output_lane] = (values[input_lane] & keep) | (result[output_lane] & !keep);
+            input_lane += usize::from(bit);
+        }
+        result
+    }
+    #[inline(always)]
+    fn count_zeros_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
+        [
+            u8::try_from(a[0usize].count_zeros()).unwrap(),
+            u8::try_from(a[1usize].count_zeros()).unwrap(),
+            u8::try_from(a[2usize].count_zeros()).unwrap(),
+            u8::try_from(a[3usize].count_zeros()).unwrap(),
+            u8::try_from(a[4usize].count_zeros()).unwrap(),
+            u8::try_from(a[5usize].count_zeros()).unwrap(),
+            u8::try_from(a[6usize].count_zeros()).unwrap(),
+            u8::try_from(a[7usize].count_zeros()).unwrap(),
+            u8::try_from(a[8usize].count_zeros()).unwrap(),
+            u8::try_from(a[9usize].count_zeros()).unwrap(),
+            u8::try_from(a[10usize].count_zeros()).unwrap(),
+            u8::try_from(a[11usize].count_zeros()).unwrap(),
+            u8::try_from(a[12usize].count_zeros()).unwrap(),
+            u8::try_from(a[13usize].count_zeros()).unwrap(),
+            u8::try_from(a[14usize].count_zeros()).unwrap(),
+            u8::try_from(a[15usize].count_zeros()).unwrap(),
+            u8::try_from(a[16usize].count_zeros()).unwrap(),
+            u8::try_from(a[17usize].count_zeros()).unwrap(),
+            u8::try_from(a[18usize].count_zeros()).unwrap(),
+            u8::try_from(a[19usize].count_zeros()).unwrap(),
+            u8::try_from(a[20usize].count_zeros()).unwrap(),
+            u8::try_from(a[21usize].count_zeros()).unwrap(),
+            u8::try_from(a[22usize].count_zeros()).unwrap(),
+            u8::try_from(a[23usize].count_zeros()).unwrap(),
+            u8::try_from(a[24usize].count_zeros()).unwrap(),
+            u8::try_from(a[25usize].count_zeros()).unwrap(),
+            u8::try_from(a[26usize].count_zeros()).unwrap(),
+            u8::try_from(a[27usize].count_zeros()).unwrap(),
+            u8::try_from(a[28usize].count_zeros()).unwrap(),
+            u8::try_from(a[29usize].count_zeros()).unwrap(),
+            u8::try_from(a[30usize].count_zeros()).unwrap(),
+            u8::try_from(a[31usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
+        a
+    }
+    #[inline(always)]
+    fn not_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
+        let mut out: [u8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = u8::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u8x32(self, a: u8x32<Self>, b: u8x32<Self>, c: u8x32<Self>) -> u8x32<Self> {
+        let mut out: [u8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u8::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x64<Self> {
         let combined: [u8; 64usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
@@ -5346,6 +7022,20 @@ impl Simd for Fallback {
     fn split_u8x32(self, a: u8x32<Self>) -> (u8x16<Self>, u8x16<Self>) {
         let [low, high]: [[u8; 16usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn from_vector_mask8x32(self, vector: i8x32<Self>) -> mask8x32<Self> {
+        mask8x32 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask8x32(self, a: mask8x32<Self>) -> i8x32<Self> {
+        i8x32 {
+            val: a.val,
+            simd: self,
+        }
     }
     #[inline(always)]
     fn set_mask8x32(self, a: &mut mask8x32<Self>, index: usize, value: bool) -> () {
@@ -5357,6 +7047,112 @@ impl Simd for Fallback {
         let mut lanes: [i8; 32usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask8x32<const OFFSET: usize>(
+        self,
+        a: mask8x32<Self>,
+    ) -> mask8x32<Self> {
+        let int = i8x32 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask8x32<const OFFSET: usize>(
+        self,
+        a: mask8x32<Self>,
+    ) -> mask8x32<Self> {
+        let int = i8x32 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask8x32(self, a: mask8x32<Self>) -> mask8x32<Self> {
+        let mut out: [i8; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = i8::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask8x32(self, a: mask8x32<Self>) -> mask8x32<Self> {
+        [
+            a.val.0[31usize],
+            a.val.0[30usize],
+            a.val.0[29usize],
+            a.val.0[28usize],
+            a.val.0[27usize],
+            a.val.0[26usize],
+            a.val.0[25usize],
+            a.val.0[24usize],
+            a.val.0[23usize],
+            a.val.0[22usize],
+            a.val.0[21usize],
+            a.val.0[20usize],
+            a.val.0[19usize],
+            a.val.0[18usize],
+            a.val.0[17usize],
+            a.val.0[16usize],
+            a.val.0[15usize],
+            a.val.0[14usize],
+            a.val.0[13usize],
+            a.val.0[12usize],
+            a.val.0[11usize],
+            a.val.0[10usize],
+            a.val.0[9usize],
+            a.val.0[8usize],
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn combine_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x64<Self> {
@@ -5376,6 +7172,127 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i16x16(self, values: i16x16<Self>, mask: mask16x16<Self>) -> i16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i16x16(
+        self,
+        values: i16x16<Self>,
+        mask: mask16x16<Self>,
+        merge: i16x16<Self>,
+    ) -> i16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i16x16(self, values: i16x16<Self>, mask: mask16x16<Self>) -> i16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i16x16(
+        self,
+        values: i16x16<Self>,
+        mask: mask16x16<Self>,
+        merge: i16x16<Self>,
+    ) -> i16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        [
+            i16::try_from(a[0usize].count_zeros()).unwrap(),
+            i16::try_from(a[1usize].count_zeros()).unwrap(),
+            i16::try_from(a[2usize].count_zeros()).unwrap(),
+            i16::try_from(a[3usize].count_zeros()).unwrap(),
+            i16::try_from(a[4usize].count_zeros()).unwrap(),
+            i16::try_from(a[5usize].count_zeros()).unwrap(),
+            i16::try_from(a[6usize].count_zeros()).unwrap(),
+            i16::try_from(a[7usize].count_zeros()).unwrap(),
+            i16::try_from(a[8usize].count_zeros()).unwrap(),
+            i16::try_from(a[9usize].count_zeros()).unwrap(),
+            i16::try_from(a[10usize].count_zeros()).unwrap(),
+            i16::try_from(a[11usize].count_zeros()).unwrap(),
+            i16::try_from(a[12usize].count_zeros()).unwrap(),
+            i16::try_from(a[13usize].count_zeros()).unwrap(),
+            i16::try_from(a[14usize].count_zeros()).unwrap(),
+            i16::try_from(a[15usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i16::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i16x16(self, a: i16x16<Self>, b: i16x16<Self>, c: i16x16<Self>) -> i16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i16::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x32<Self> {
         let combined: [i16; 32usize] =
             crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
@@ -5387,11 +7304,140 @@ impl Simd for Fallback {
         (low.simd_into(self), high.simd_into(self))
     }
     #[inline(always)]
+    fn neg_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i16::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn slide_u16x16<const SHIFT: usize>(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
         let mut dest = [Default::default(); 16usize];
         dest[..16usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[16usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn compress_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u16x16(
+        self,
+        values: u16x16<Self>,
+        mask: mask16x16<Self>,
+        merge: u16x16<Self>,
+    ) -> u16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u16x16(
+        self,
+        values: u16x16<Self>,
+        mask: mask16x16<Self>,
+        merge: u16x16<Self>,
+    ) -> u16x16<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
+        [
+            u16::try_from(a[0usize].count_zeros()).unwrap(),
+            u16::try_from(a[1usize].count_zeros()).unwrap(),
+            u16::try_from(a[2usize].count_zeros()).unwrap(),
+            u16::try_from(a[3usize].count_zeros()).unwrap(),
+            u16::try_from(a[4usize].count_zeros()).unwrap(),
+            u16::try_from(a[5usize].count_zeros()).unwrap(),
+            u16::try_from(a[6usize].count_zeros()).unwrap(),
+            u16::try_from(a[7usize].count_zeros()).unwrap(),
+            u16::try_from(a[8usize].count_zeros()).unwrap(),
+            u16::try_from(a[9usize].count_zeros()).unwrap(),
+            u16::try_from(a[10usize].count_zeros()).unwrap(),
+            u16::try_from(a[11usize].count_zeros()).unwrap(),
+            u16::try_from(a[12usize].count_zeros()).unwrap(),
+            u16::try_from(a[13usize].count_zeros()).unwrap(),
+            u16::try_from(a[14usize].count_zeros()).unwrap(),
+            u16::try_from(a[15usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = u16::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u16x16(self, a: u16x16<Self>, b: u16x16<Self>, c: u16x16<Self>) -> u16x16<Self> {
+        let mut out: [u16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u16::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x32<Self> {
@@ -5405,6 +7451,20 @@ impl Simd for Fallback {
         (low.simd_into(self), high.simd_into(self))
     }
     #[inline(always)]
+    fn from_vector_mask16x16(self, vector: i16x16<Self>) -> mask16x16<Self> {
+        mask16x16 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask16x16(self, a: mask16x16<Self>) -> i16x16<Self> {
+        i16x16 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask16x16(self, a: &mut mask16x16<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 16usize,
@@ -5414,6 +7474,96 @@ impl Simd for Fallback {
         let mut lanes: [i16; 16usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask16x16<const OFFSET: usize>(
+        self,
+        a: mask16x16<Self>,
+    ) -> mask16x16<Self> {
+        let int = i16x16 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask16x16 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask16x16<const OFFSET: usize>(
+        self,
+        a: mask16x16<Self>,
+    ) -> mask16x16<Self> {
+        let int = i16x16 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask16x16 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask16x16(self, a: mask16x16<Self>) -> mask16x16<Self> {
+        let mut out: [i16; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i16::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask16x16(self, a: mask16x16<Self>) -> mask16x16<Self> {
+        [
+            a.val.0[15usize],
+            a.val.0[14usize],
+            a.val.0[13usize],
+            a.val.0[12usize],
+            a.val.0[11usize],
+            a.val.0[10usize],
+            a.val.0[9usize],
+            a.val.0[8usize],
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn combine_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x32<Self> {
@@ -5434,6 +7584,119 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i32x8(self, values: i32x8<Self>, mask: mask32x8<Self>) -> i32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i32x8(
+        self,
+        values: i32x8<Self>,
+        mask: mask32x8<Self>,
+        merge: i32x8<Self>,
+    ) -> i32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i32x8(self, values: i32x8<Self>, mask: mask32x8<Self>) -> i32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i32x8(
+        self,
+        values: i32x8<Self>,
+        mask: mask32x8<Self>,
+        merge: i32x8<Self>,
+    ) -> i32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        [
+            a[0usize].count_zeros().cast_signed(),
+            a[1usize].count_zeros().cast_signed(),
+            a[2usize].count_zeros().cast_signed(),
+            a[3usize].count_zeros().cast_signed(),
+            a[4usize].count_zeros().cast_signed(),
+            a[5usize].count_zeros().cast_signed(),
+            a[6usize].count_zeros().cast_signed(),
+            a[7usize].count_zeros().cast_signed(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i32::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i32x8(self, a: i32x8<Self>, b: i32x8<Self>, c: i32x8<Self>) -> i32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x16<Self> {
         let combined: [i32; 16usize] =
             crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
@@ -5445,11 +7708,132 @@ impl Simd for Fallback {
         (low.simd_into(self), high.simd_into(self))
     }
     #[inline(always)]
+    fn neg_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i32::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn slide_u32x8<const SHIFT: usize>(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
         let mut dest = [Default::default(); 8usize];
         dest[..8usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[8usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn compress_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u32x8(
+        self,
+        values: u32x8<Self>,
+        mask: mask32x8<Self>,
+        merge: u32x8<Self>,
+    ) -> u32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u32x8(
+        self,
+        values: u32x8<Self>,
+        mask: mask32x8<Self>,
+        merge: u32x8<Self>,
+    ) -> u32x8<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
+        [
+            a[0usize].count_zeros(),
+            a[1usize].count_zeros(),
+            a[2usize].count_zeros(),
+            a[3usize].count_zeros(),
+            a[4usize].count_zeros(),
+            a[5usize].count_zeros(),
+            a[6usize].count_zeros(),
+            a[7usize].count_zeros(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
+        let mut out: [u32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
+        let mut out: [u32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
+        let mut out: [u32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
+        let mut out: [u32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = u32::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u32x8(self, a: u32x8<Self>, b: u32x8<Self>, c: u32x8<Self>) -> u32x8<Self> {
+        let mut out: [u32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x16<Self> {
@@ -5463,6 +7847,20 @@ impl Simd for Fallback {
         (low.simd_into(self), high.simd_into(self))
     }
     #[inline(always)]
+    fn from_vector_mask32x8(self, vector: i32x8<Self>) -> mask32x8<Self> {
+        mask32x8 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask32x8(self, a: mask32x8<Self>) -> i32x8<Self> {
+        i32x8 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask32x8(self, a: &mut mask32x8<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 8usize,
@@ -5472,6 +7870,88 @@ impl Simd for Fallback {
         let mut lanes: [i32; 8usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask32x8<const OFFSET: usize>(
+        self,
+        a: mask32x8<Self>,
+    ) -> mask32x8<Self> {
+        let int = i32x8 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask32x8 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask32x8<const OFFSET: usize>(
+        self,
+        a: mask32x8<Self>,
+    ) -> mask32x8<Self> {
+        let int = i32x8 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask32x8 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask32x8(self, a: mask32x8<Self>) -> mask32x8<Self> {
+        let mut out: [i32; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i32::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask32x8(self, a: mask32x8<Self>) -> mask32x8<Self> {
+        [
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn combine_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x16<Self> {
@@ -5492,6 +7972,88 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_f64x4(self, values: f64x4<Self>, mask: mask64x4<Self>) -> f64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_f64x4(
+        self,
+        values: f64x4<Self>,
+        mask: mask64x4<Self>,
+        merge: f64x4<Self>,
+    ) -> f64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_f64x4(self, values: f64x4<Self>, mask: mask64x4<Self>) -> f64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_f64x4(
+        self,
+        values: f64x4<Self>,
+        mask: mask64x4<Self>,
+        merge: f64x4<Self>,
+    ) -> f64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn is_nan_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        a.simd_ne(a)
+    }
+    #[inline(always)]
+    fn is_infinite_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        a.abs().simd_eq(f64::INFINITY)
+    }
+    #[inline(always)]
+    fn is_finite_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        a.abs().simd_lt(f64::INFINITY)
+    }
+    #[inline(always)]
+    fn is_subnormal_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        let i: i64x4<Self> = a.bitcast();
+        (i & 0x7FF0_0000_0000_0000_i64).simd_eq(0) & (i & 0x000F_FFFF_FFFF_FFFF_i64).simd_ne(0)
+    }
+    #[inline(always)]
+    fn is_normal_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        let i: i64x4<Self> = a.bitcast();
+        let exp = i & 0x7FF0_0000_0000_0000_i64;
+        exp.simd_ne(0) & exp.simd_ne(0x7FF0_0000_0000_0000_i64)
+    }
+    #[inline(always)]
+    fn is_sign_positive_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        let i: i64x4<Self> = a.bitcast();
+        (i & i64::MIN).simd_eq(0)
+    }
+    #[inline(always)]
+    fn is_sign_negative_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
+        !a.is_sign_positive()
+    }
+    #[inline(always)]
     fn combine_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x8<Self> {
         let combined: [f64; 8usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
@@ -5509,6 +8071,115 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i64x4(self, values: i64x4<Self>, mask: mask64x4<Self>) -> i64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i64x4(
+        self,
+        values: i64x4<Self>,
+        mask: mask64x4<Self>,
+        merge: i64x4<Self>,
+    ) -> i64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i64x4(self, values: i64x4<Self>, mask: mask64x4<Self>) -> i64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i64x4(
+        self,
+        values: i64x4<Self>,
+        mask: mask64x4<Self>,
+        merge: i64x4<Self>,
+    ) -> i64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        [
+            i64::from(a[0usize].count_zeros()),
+            i64::from(a[1usize].count_zeros()),
+            i64::from(a[2usize].count_zeros()),
+            i64::from(a[3usize].count_zeros()),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i64::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i64x4(self, a: i64x4<Self>, b: i64x4<Self>, c: i64x4<Self>) -> i64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x8<Self> {
         let combined: [i64; 8usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
@@ -5519,11 +8190,128 @@ impl Simd for Fallback {
         (low.simd_into(self), high.simd_into(self))
     }
     #[inline(always)]
+    fn neg_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i64::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn slide_u64x4<const SHIFT: usize>(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
         let mut dest = [Default::default(); 4usize];
         dest[..4usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[4usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn compress_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u64x4(
+        self,
+        values: u64x4<Self>,
+        mask: mask64x4<Self>,
+        merge: u64x4<Self>,
+    ) -> u64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u64x4(
+        self,
+        values: u64x4<Self>,
+        mask: mask64x4<Self>,
+        merge: u64x4<Self>,
+    ) -> u64x4<Self> {
+        let mask = mask8x32 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x32(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
+        [
+            u64::from(a[0usize].count_zeros()),
+            u64::from(a[1usize].count_zeros()),
+            u64::from(a[2usize].count_zeros()),
+            u64::from(a[3usize].count_zeros()),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
+        let mut out: [u64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
+        let mut out: [u64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
+        let mut out: [u64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
+        let mut out: [u64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = u64::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u64x4(self, a: u64x4<Self>, b: u64x4<Self>, c: u64x4<Self>) -> u64x4<Self> {
+        let mut out: [u64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn combine_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x8<Self> {
@@ -5536,6 +8324,20 @@ impl Simd for Fallback {
         (low.simd_into(self), high.simd_into(self))
     }
     #[inline(always)]
+    fn from_vector_mask64x4(self, vector: i64x4<Self>) -> mask64x4<Self> {
+        mask64x4 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask64x4(self, a: mask64x4<Self>) -> i64x4<Self> {
+        i64x4 {
+            val: a.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn set_mask64x4(self, a: &mut mask64x4<Self>, index: usize, value: bool) -> () {
         assert!(
             index < 4usize,
@@ -5545,6 +8347,84 @@ impl Simd for Fallback {
         let mut lanes: [i64; 4usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask64x4<const OFFSET: usize>(
+        self,
+        a: mask64x4<Self>,
+    ) -> mask64x4<Self> {
+        let int = i64x4 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask64x4 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask64x4<const OFFSET: usize>(
+        self,
+        a: mask64x4<Self>,
+    ) -> mask64x4<Self> {
+        let int = i64x4 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask64x4 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask64x4(self, a: mask64x4<Self>) -> mask64x4<Self> {
+        let mut out: [i64; 4usize] = [0; 4usize];
+        for i in 0..4usize {
+            out[i] = i64::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask64x4(self, a: mask64x4<Self>) -> mask64x4<Self> {
+        [
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn combine_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x8<Self> {
@@ -5564,6 +8444,88 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_f32x16(
+        self,
+        values: f32x16<Self>,
+        mask: mask32x16<Self>,
+        merge: f32x16<Self>,
+    ) -> f32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_f32x16(
+        self,
+        values: f32x16<Self>,
+        mask: mask32x16<Self>,
+        merge: f32x16<Self>,
+    ) -> f32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn is_nan_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        a.simd_ne(a)
+    }
+    #[inline(always)]
+    fn is_infinite_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        a.abs().simd_eq(f32::INFINITY)
+    }
+    #[inline(always)]
+    fn is_finite_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        a.abs().simd_lt(f32::INFINITY)
+    }
+    #[inline(always)]
+    fn is_subnormal_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        let i: i32x16<Self> = a.bitcast();
+        (i & 0x7F80_0000_i32).simd_eq(0) & (i & 0x007F_FFFF_i32).simd_ne(0)
+    }
+    #[inline(always)]
+    fn is_normal_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        let i: i32x16<Self> = a.bitcast();
+        let exp = i & 0x7F80_0000_i32;
+        exp.simd_ne(0) & exp.simd_ne(0x7F80_0000_i32)
+    }
+    #[inline(always)]
+    fn is_sign_positive_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        let i: i32x16<Self> = a.bitcast();
+        (i & i32::MIN).simd_eq(0)
+    }
+    #[inline(always)]
+    fn is_sign_negative_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
+        !a.is_sign_positive()
+    }
+    #[inline(always)]
     fn split_f32x16(self, a: f32x16<Self>) -> (f32x8<Self>, f32x8<Self>) {
         let [low, high]: [[f32; 8usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
@@ -5576,9 +8538,190 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i8x64(self, values: i8x64<Self>, mask: mask8x64<Self>) -> i8x64<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i8x64(
+        self,
+        values: i8x64<Self>,
+        mask: mask8x64<Self>,
+        merge: i8x64<Self>,
+    ) -> i8x64<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i8x64(self, values: i8x64<Self>, mask: mask8x64<Self>) -> i8x64<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i8x64(
+        self,
+        values: i8x64<Self>,
+        mask: mask8x64<Self>,
+        merge: i8x64<Self>,
+    ) -> i8x64<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        [
+            i8::try_from(a[0usize].count_zeros()).unwrap(),
+            i8::try_from(a[1usize].count_zeros()).unwrap(),
+            i8::try_from(a[2usize].count_zeros()).unwrap(),
+            i8::try_from(a[3usize].count_zeros()).unwrap(),
+            i8::try_from(a[4usize].count_zeros()).unwrap(),
+            i8::try_from(a[5usize].count_zeros()).unwrap(),
+            i8::try_from(a[6usize].count_zeros()).unwrap(),
+            i8::try_from(a[7usize].count_zeros()).unwrap(),
+            i8::try_from(a[8usize].count_zeros()).unwrap(),
+            i8::try_from(a[9usize].count_zeros()).unwrap(),
+            i8::try_from(a[10usize].count_zeros()).unwrap(),
+            i8::try_from(a[11usize].count_zeros()).unwrap(),
+            i8::try_from(a[12usize].count_zeros()).unwrap(),
+            i8::try_from(a[13usize].count_zeros()).unwrap(),
+            i8::try_from(a[14usize].count_zeros()).unwrap(),
+            i8::try_from(a[15usize].count_zeros()).unwrap(),
+            i8::try_from(a[16usize].count_zeros()).unwrap(),
+            i8::try_from(a[17usize].count_zeros()).unwrap(),
+            i8::try_from(a[18usize].count_zeros()).unwrap(),
+            i8::try_from(a[19usize].count_zeros()).unwrap(),
+            i8::try_from(a[20usize].count_zeros()).unwrap(),
+            i8::try_from(a[21usize].count_zeros()).unwrap(),
+            i8::try_from(a[22usize].count_zeros()).unwrap(),
+            i8::try_from(a[23usize].count_zeros()).unwrap(),
+            i8::try_from(a[24usize].count_zeros()).unwrap(),
+            i8::try_from(a[25usize].count_zeros()).unwrap(),
+            i8::try_from(a[26usize].count_zeros()).unwrap(),
+            i8::try_from(a[27usize].count_zeros()).unwrap(),
+            i8::try_from(a[28usize].count_zeros()).unwrap(),
+            i8::try_from(a[29usize].count_zeros()).unwrap(),
+            i8::try_from(a[30usize].count_zeros()).unwrap(),
+            i8::try_from(a[31usize].count_zeros()).unwrap(),
+            i8::try_from(a[32usize].count_zeros()).unwrap(),
+            i8::try_from(a[33usize].count_zeros()).unwrap(),
+            i8::try_from(a[34usize].count_zeros()).unwrap(),
+            i8::try_from(a[35usize].count_zeros()).unwrap(),
+            i8::try_from(a[36usize].count_zeros()).unwrap(),
+            i8::try_from(a[37usize].count_zeros()).unwrap(),
+            i8::try_from(a[38usize].count_zeros()).unwrap(),
+            i8::try_from(a[39usize].count_zeros()).unwrap(),
+            i8::try_from(a[40usize].count_zeros()).unwrap(),
+            i8::try_from(a[41usize].count_zeros()).unwrap(),
+            i8::try_from(a[42usize].count_zeros()).unwrap(),
+            i8::try_from(a[43usize].count_zeros()).unwrap(),
+            i8::try_from(a[44usize].count_zeros()).unwrap(),
+            i8::try_from(a[45usize].count_zeros()).unwrap(),
+            i8::try_from(a[46usize].count_zeros()).unwrap(),
+            i8::try_from(a[47usize].count_zeros()).unwrap(),
+            i8::try_from(a[48usize].count_zeros()).unwrap(),
+            i8::try_from(a[49usize].count_zeros()).unwrap(),
+            i8::try_from(a[50usize].count_zeros()).unwrap(),
+            i8::try_from(a[51usize].count_zeros()).unwrap(),
+            i8::try_from(a[52usize].count_zeros()).unwrap(),
+            i8::try_from(a[53usize].count_zeros()).unwrap(),
+            i8::try_from(a[54usize].count_zeros()).unwrap(),
+            i8::try_from(a[55usize].count_zeros()).unwrap(),
+            i8::try_from(a[56usize].count_zeros()).unwrap(),
+            i8::try_from(a[57usize].count_zeros()).unwrap(),
+            i8::try_from(a[58usize].count_zeros()).unwrap(),
+            i8::try_from(a[59usize].count_zeros()).unwrap(),
+            i8::try_from(a[60usize].count_zeros()).unwrap(),
+            i8::try_from(a[61usize].count_zeros()).unwrap(),
+            i8::try_from(a[62usize].count_zeros()).unwrap(),
+            i8::try_from(a[63usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        a
+    }
+    #[inline(always)]
+    fn and_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            out[i] = i8::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i8x64(self, a: i8x64<Self>, b: i8x64<Self>, c: i8x64<Self>) -> i8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i8::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i8x64(self, a: i8x64<Self>) -> (i8x32<Self>, i8x32<Self>) {
         let [low, high]: [[i8; 32usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn neg_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            out[i] = i8::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn slide_u8x64<const SHIFT: usize>(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
@@ -5655,9 +8798,163 @@ impl Simd for Fallback {
         Bytes::from_bytes(result)
     }
     #[inline(always)]
+    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+        self.compress_merge_u8x64(values, mask, u8x64::splat(self, 0))
+    }
+    #[inline(always)]
+    fn compress_merge_u8x64(
+        self,
+        values: u8x64<Self>,
+        mask: mask8x64<Self>,
+        merge: u8x64<Self>,
+    ) -> u8x64<Self> {
+        let mask = self.to_bitmask_mask8x64(mask);
+        let mut merge_padded = [0u8; 64 + 1];
+        merge_padded[..64].copy_from_slice(&*merge);
+        let mut compacted = merge_padded;
+        let mut output_lane = 0;
+        for input_lane in 0..64 {
+            compacted[output_lane] = values[input_lane];
+            output_lane += ((mask >> input_lane) & 1) as usize;
+        }
+        compacted[output_lane] = merge_padded[output_lane];
+        let mut result = merge;
+        result.copy_from_slice(&compacted[..64]);
+        result
+    }
+    #[inline(always)]
+    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+        self.expand_merge_u8x64(values, mask, u8x64::splat(self, 0))
+    }
+    #[inline(always)]
+    fn expand_merge_u8x64(
+        self,
+        values: u8x64<Self>,
+        mask: mask8x64<Self>,
+        merge: u8x64<Self>,
+    ) -> u8x64<Self> {
+        let mask = self.to_bitmask_mask8x64(mask);
+        let mut result = merge;
+        let mut input_lane = 0;
+        for output_lane in 0..64 {
+            let bit = ((mask >> output_lane) & 1) as u8;
+            let keep = 0u8.wrapping_sub(bit);
+            result[output_lane] = (values[input_lane] & keep) | (result[output_lane] & !keep);
+            input_lane += usize::from(bit);
+        }
+        result
+    }
+    #[inline(always)]
+    fn count_zeros_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
+        [
+            u8::try_from(a[0usize].count_zeros()).unwrap(),
+            u8::try_from(a[1usize].count_zeros()).unwrap(),
+            u8::try_from(a[2usize].count_zeros()).unwrap(),
+            u8::try_from(a[3usize].count_zeros()).unwrap(),
+            u8::try_from(a[4usize].count_zeros()).unwrap(),
+            u8::try_from(a[5usize].count_zeros()).unwrap(),
+            u8::try_from(a[6usize].count_zeros()).unwrap(),
+            u8::try_from(a[7usize].count_zeros()).unwrap(),
+            u8::try_from(a[8usize].count_zeros()).unwrap(),
+            u8::try_from(a[9usize].count_zeros()).unwrap(),
+            u8::try_from(a[10usize].count_zeros()).unwrap(),
+            u8::try_from(a[11usize].count_zeros()).unwrap(),
+            u8::try_from(a[12usize].count_zeros()).unwrap(),
+            u8::try_from(a[13usize].count_zeros()).unwrap(),
+            u8::try_from(a[14usize].count_zeros()).unwrap(),
+            u8::try_from(a[15usize].count_zeros()).unwrap(),
+            u8::try_from(a[16usize].count_zeros()).unwrap(),
+            u8::try_from(a[17usize].count_zeros()).unwrap(),
+            u8::try_from(a[18usize].count_zeros()).unwrap(),
+            u8::try_from(a[19usize].count_zeros()).unwrap(),
+            u8::try_from(a[20usize].count_zeros()).unwrap(),
+            u8::try_from(a[21usize].count_zeros()).unwrap(),
+            u8::try_from(a[22usize].count_zeros()).unwrap(),
+            u8::try_from(a[23usize].count_zeros()).unwrap(),
+            u8::try_from(a[24usize].count_zeros()).unwrap(),
+            u8::try_from(a[25usize].count_zeros()).unwrap(),
+            u8::try_from(a[26usize].count_zeros()).unwrap(),
+            u8::try_from(a[27usize].count_zeros()).unwrap(),
+            u8::try_from(a[28usize].count_zeros()).unwrap(),
+            u8::try_from(a[29usize].count_zeros()).unwrap(),
+            u8::try_from(a[30usize].count_zeros()).unwrap(),
+            u8::try_from(a[31usize].count_zeros()).unwrap(),
+            u8::try_from(a[32usize].count_zeros()).unwrap(),
+            u8::try_from(a[33usize].count_zeros()).unwrap(),
+            u8::try_from(a[34usize].count_zeros()).unwrap(),
+            u8::try_from(a[35usize].count_zeros()).unwrap(),
+            u8::try_from(a[36usize].count_zeros()).unwrap(),
+            u8::try_from(a[37usize].count_zeros()).unwrap(),
+            u8::try_from(a[38usize].count_zeros()).unwrap(),
+            u8::try_from(a[39usize].count_zeros()).unwrap(),
+            u8::try_from(a[40usize].count_zeros()).unwrap(),
+            u8::try_from(a[41usize].count_zeros()).unwrap(),
+            u8::try_from(a[42usize].count_zeros()).unwrap(),
+            u8::try_from(a[43usize].count_zeros()).unwrap(),
+            u8::try_from(a[44usize].count_zeros()).unwrap(),
+            u8::try_from(a[45usize].count_zeros()).unwrap(),
+            u8::try_from(a[46usize].count_zeros()).unwrap(),
+            u8::try_from(a[47usize].count_zeros()).unwrap(),
+            u8::try_from(a[48usize].count_zeros()).unwrap(),
+            u8::try_from(a[49usize].count_zeros()).unwrap(),
+            u8::try_from(a[50usize].count_zeros()).unwrap(),
+            u8::try_from(a[51usize].count_zeros()).unwrap(),
+            u8::try_from(a[52usize].count_zeros()).unwrap(),
+            u8::try_from(a[53usize].count_zeros()).unwrap(),
+            u8::try_from(a[54usize].count_zeros()).unwrap(),
+            u8::try_from(a[55usize].count_zeros()).unwrap(),
+            u8::try_from(a[56usize].count_zeros()).unwrap(),
+            u8::try_from(a[57usize].count_zeros()).unwrap(),
+            u8::try_from(a[58usize].count_zeros()).unwrap(),
+            u8::try_from(a[59usize].count_zeros()).unwrap(),
+            u8::try_from(a[60usize].count_zeros()).unwrap(),
+            u8::try_from(a[61usize].count_zeros()).unwrap(),
+            u8::try_from(a[62usize].count_zeros()).unwrap(),
+            u8::try_from(a[63usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn swap_bytes_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
+        a
+    }
+    #[inline(always)]
+    fn not_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
+        let mut out: [u8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            out[i] = u8::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u8x64(self, a: u8x64<Self>, b: u8x64<Self>, c: u8x64<Self>) -> u8x64<Self> {
+        let mut out: [u8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u8::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_u8x64(self, a: u8x64<Self>) -> (u8x32<Self>, u8x32<Self>) {
         let [low, high]: [[u8; 32usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn from_vector_mask8x64(self, vector: i8x64<Self>) -> mask8x64<Self> {
+        mask8x64 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask8x64(self, a: mask8x64<Self>) -> i8x64<Self> {
+        i8x64 {
+            val: a.val,
+            simd: self,
+        }
     }
     #[inline(always)]
     fn set_mask8x64(self, a: &mut mask8x64<Self>, index: usize, value: bool) -> () {
@@ -5669,6 +8966,144 @@ impl Simd for Fallback {
         let mut lanes: [i8; 64usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask8x64<const OFFSET: usize>(
+        self,
+        a: mask8x64<Self>,
+    ) -> mask8x64<Self> {
+        let int = i8x64 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask8x64<const OFFSET: usize>(
+        self,
+        a: mask8x64<Self>,
+    ) -> mask8x64<Self> {
+        let int = i8x64 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask8x64(self, a: mask8x64<Self>, b: mask8x64<Self>) -> mask8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask8x64(self, a: mask8x64<Self>, b: mask8x64<Self>) -> mask8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask8x64(self, a: mask8x64<Self>, b: mask8x64<Self>) -> mask8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i8::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask8x64(self, a: mask8x64<Self>) -> mask8x64<Self> {
+        let mut out: [i8; 64usize] = [0; 64usize];
+        for i in 0..64usize {
+            out[i] = i8::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask8x64(self, a: mask8x64<Self>) -> mask8x64<Self> {
+        [
+            a.val.0[63usize],
+            a.val.0[62usize],
+            a.val.0[61usize],
+            a.val.0[60usize],
+            a.val.0[59usize],
+            a.val.0[58usize],
+            a.val.0[57usize],
+            a.val.0[56usize],
+            a.val.0[55usize],
+            a.val.0[54usize],
+            a.val.0[53usize],
+            a.val.0[52usize],
+            a.val.0[51usize],
+            a.val.0[50usize],
+            a.val.0[49usize],
+            a.val.0[48usize],
+            a.val.0[47usize],
+            a.val.0[46usize],
+            a.val.0[45usize],
+            a.val.0[44usize],
+            a.val.0[43usize],
+            a.val.0[42usize],
+            a.val.0[41usize],
+            a.val.0[40usize],
+            a.val.0[39usize],
+            a.val.0[38usize],
+            a.val.0[37usize],
+            a.val.0[36usize],
+            a.val.0[35usize],
+            a.val.0[34usize],
+            a.val.0[33usize],
+            a.val.0[32usize],
+            a.val.0[31usize],
+            a.val.0[30usize],
+            a.val.0[29usize],
+            a.val.0[28usize],
+            a.val.0[27usize],
+            a.val.0[26usize],
+            a.val.0[25usize],
+            a.val.0[24usize],
+            a.val.0[23usize],
+            a.val.0[22usize],
+            a.val.0[21usize],
+            a.val.0[20usize],
+            a.val.0[19usize],
+            a.val.0[18usize],
+            a.val.0[17usize],
+            a.val.0[16usize],
+            a.val.0[15usize],
+            a.val.0[14usize],
+            a.val.0[13usize],
+            a.val.0[12usize],
+            a.val.0[11usize],
+            a.val.0[10usize],
+            a.val.0[9usize],
+            a.val.0[8usize],
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn split_mask8x64(self, a: mask8x64<Self>) -> (mask8x32<Self>, mask8x32<Self>) {
@@ -5683,9 +9118,154 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i16x32(self, values: i16x32<Self>, mask: mask16x32<Self>) -> i16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i16x32(
+        self,
+        values: i16x32<Self>,
+        mask: mask16x32<Self>,
+        merge: i16x32<Self>,
+    ) -> i16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i16x32(self, values: i16x32<Self>, mask: mask16x32<Self>) -> i16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i16x32(
+        self,
+        values: i16x32<Self>,
+        mask: mask16x32<Self>,
+        merge: i16x32<Self>,
+    ) -> i16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
+        [
+            i16::try_from(a[0usize].count_zeros()).unwrap(),
+            i16::try_from(a[1usize].count_zeros()).unwrap(),
+            i16::try_from(a[2usize].count_zeros()).unwrap(),
+            i16::try_from(a[3usize].count_zeros()).unwrap(),
+            i16::try_from(a[4usize].count_zeros()).unwrap(),
+            i16::try_from(a[5usize].count_zeros()).unwrap(),
+            i16::try_from(a[6usize].count_zeros()).unwrap(),
+            i16::try_from(a[7usize].count_zeros()).unwrap(),
+            i16::try_from(a[8usize].count_zeros()).unwrap(),
+            i16::try_from(a[9usize].count_zeros()).unwrap(),
+            i16::try_from(a[10usize].count_zeros()).unwrap(),
+            i16::try_from(a[11usize].count_zeros()).unwrap(),
+            i16::try_from(a[12usize].count_zeros()).unwrap(),
+            i16::try_from(a[13usize].count_zeros()).unwrap(),
+            i16::try_from(a[14usize].count_zeros()).unwrap(),
+            i16::try_from(a[15usize].count_zeros()).unwrap(),
+            i16::try_from(a[16usize].count_zeros()).unwrap(),
+            i16::try_from(a[17usize].count_zeros()).unwrap(),
+            i16::try_from(a[18usize].count_zeros()).unwrap(),
+            i16::try_from(a[19usize].count_zeros()).unwrap(),
+            i16::try_from(a[20usize].count_zeros()).unwrap(),
+            i16::try_from(a[21usize].count_zeros()).unwrap(),
+            i16::try_from(a[22usize].count_zeros()).unwrap(),
+            i16::try_from(a[23usize].count_zeros()).unwrap(),
+            i16::try_from(a[24usize].count_zeros()).unwrap(),
+            i16::try_from(a[25usize].count_zeros()).unwrap(),
+            i16::try_from(a[26usize].count_zeros()).unwrap(),
+            i16::try_from(a[27usize].count_zeros()).unwrap(),
+            i16::try_from(a[28usize].count_zeros()).unwrap(),
+            i16::try_from(a[29usize].count_zeros()).unwrap(),
+            i16::try_from(a[30usize].count_zeros()).unwrap(),
+            i16::try_from(a[31usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = i16::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i16x32(self, a: i16x32<Self>, b: i16x32<Self>, c: i16x32<Self>) -> i16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i16::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i16x32(self, a: i16x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
         let [low, high]: [[i16; 16usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn neg_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = i16::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn slide_u16x32<const SHIFT: usize>(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
@@ -5695,9 +9275,160 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u16x32(
+        self,
+        values: u16x32<Self>,
+        mask: mask16x32<Self>,
+        merge: u16x32<Self>,
+    ) -> u16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u16x32(
+        self,
+        values: u16x32<Self>,
+        mask: mask16x32<Self>,
+        merge: u16x32<Self>,
+    ) -> u16x32<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
+        [
+            u16::try_from(a[0usize].count_zeros()).unwrap(),
+            u16::try_from(a[1usize].count_zeros()).unwrap(),
+            u16::try_from(a[2usize].count_zeros()).unwrap(),
+            u16::try_from(a[3usize].count_zeros()).unwrap(),
+            u16::try_from(a[4usize].count_zeros()).unwrap(),
+            u16::try_from(a[5usize].count_zeros()).unwrap(),
+            u16::try_from(a[6usize].count_zeros()).unwrap(),
+            u16::try_from(a[7usize].count_zeros()).unwrap(),
+            u16::try_from(a[8usize].count_zeros()).unwrap(),
+            u16::try_from(a[9usize].count_zeros()).unwrap(),
+            u16::try_from(a[10usize].count_zeros()).unwrap(),
+            u16::try_from(a[11usize].count_zeros()).unwrap(),
+            u16::try_from(a[12usize].count_zeros()).unwrap(),
+            u16::try_from(a[13usize].count_zeros()).unwrap(),
+            u16::try_from(a[14usize].count_zeros()).unwrap(),
+            u16::try_from(a[15usize].count_zeros()).unwrap(),
+            u16::try_from(a[16usize].count_zeros()).unwrap(),
+            u16::try_from(a[17usize].count_zeros()).unwrap(),
+            u16::try_from(a[18usize].count_zeros()).unwrap(),
+            u16::try_from(a[19usize].count_zeros()).unwrap(),
+            u16::try_from(a[20usize].count_zeros()).unwrap(),
+            u16::try_from(a[21usize].count_zeros()).unwrap(),
+            u16::try_from(a[22usize].count_zeros()).unwrap(),
+            u16::try_from(a[23usize].count_zeros()).unwrap(),
+            u16::try_from(a[24usize].count_zeros()).unwrap(),
+            u16::try_from(a[25usize].count_zeros()).unwrap(),
+            u16::try_from(a[26usize].count_zeros()).unwrap(),
+            u16::try_from(a[27usize].count_zeros()).unwrap(),
+            u16::try_from(a[28usize].count_zeros()).unwrap(),
+            u16::try_from(a[29usize].count_zeros()).unwrap(),
+            u16::try_from(a[30usize].count_zeros()).unwrap(),
+            u16::try_from(a[31usize].count_zeros()).unwrap(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
+        let mut out: [u16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
+        let mut out: [u16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
+        let mut out: [u16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
+        let mut out: [u16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = u16::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u16x32(self, a: u16x32<Self>, b: u16x32<Self>, c: u16x32<Self>) -> u16x32<Self> {
+        let mut out: [u16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u16::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
         let [low, high]: [[u16; 16usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn from_vector_mask16x32(self, vector: i16x32<Self>) -> mask16x32<Self> {
+        mask16x32 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask16x32(self, a: mask16x32<Self>) -> i16x32<Self> {
+        i16x32 {
+            val: a.val,
+            simd: self,
+        }
     }
     #[inline(always)]
     fn set_mask16x32(self, a: &mut mask16x32<Self>, index: usize, value: bool) -> () {
@@ -5709,6 +9440,112 @@ impl Simd for Fallback {
         let mut lanes: [i16; 32usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask16x32<const OFFSET: usize>(
+        self,
+        a: mask16x32<Self>,
+    ) -> mask16x32<Self> {
+        let int = i16x32 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask16x32 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask16x32<const OFFSET: usize>(
+        self,
+        a: mask16x32<Self>,
+    ) -> mask16x32<Self> {
+        let int = i16x32 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask16x32 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask16x32(self, a: mask16x32<Self>, b: mask16x32<Self>) -> mask16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask16x32(self, a: mask16x32<Self>, b: mask16x32<Self>) -> mask16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask16x32(self, a: mask16x32<Self>, b: mask16x32<Self>) -> mask16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i16::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask16x32(self, a: mask16x32<Self>) -> mask16x32<Self> {
+        let mut out: [i16; 32usize] = [0; 32usize];
+        for i in 0..32usize {
+            out[i] = i16::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask16x32(self, a: mask16x32<Self>) -> mask16x32<Self> {
+        [
+            a.val.0[31usize],
+            a.val.0[30usize],
+            a.val.0[29usize],
+            a.val.0[28usize],
+            a.val.0[27usize],
+            a.val.0[26usize],
+            a.val.0[25usize],
+            a.val.0[24usize],
+            a.val.0[23usize],
+            a.val.0[22usize],
+            a.val.0[21usize],
+            a.val.0[20usize],
+            a.val.0[19usize],
+            a.val.0[18usize],
+            a.val.0[17usize],
+            a.val.0[16usize],
+            a.val.0[15usize],
+            a.val.0[14usize],
+            a.val.0[13usize],
+            a.val.0[12usize],
+            a.val.0[11usize],
+            a.val.0[10usize],
+            a.val.0[9usize],
+            a.val.0[8usize],
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn split_mask16x32(self, a: mask16x32<Self>) -> (mask16x16<Self>, mask16x16<Self>) {
@@ -5723,9 +9560,138 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i32x16(self, values: i32x16<Self>, mask: mask32x16<Self>) -> i32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i32x16(
+        self,
+        values: i32x16<Self>,
+        mask: mask32x16<Self>,
+        merge: i32x16<Self>,
+    ) -> i32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i32x16(self, values: i32x16<Self>, mask: mask32x16<Self>) -> i32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i32x16(
+        self,
+        values: i32x16<Self>,
+        mask: mask32x16<Self>,
+        merge: i32x16<Self>,
+    ) -> i32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
+        [
+            a[0usize].count_zeros().cast_signed(),
+            a[1usize].count_zeros().cast_signed(),
+            a[2usize].count_zeros().cast_signed(),
+            a[3usize].count_zeros().cast_signed(),
+            a[4usize].count_zeros().cast_signed(),
+            a[5usize].count_zeros().cast_signed(),
+            a[6usize].count_zeros().cast_signed(),
+            a[7usize].count_zeros().cast_signed(),
+            a[8usize].count_zeros().cast_signed(),
+            a[9usize].count_zeros().cast_signed(),
+            a[10usize].count_zeros().cast_signed(),
+            a[11usize].count_zeros().cast_signed(),
+            a[12usize].count_zeros().cast_signed(),
+            a[13usize].count_zeros().cast_signed(),
+            a[14usize].count_zeros().cast_signed(),
+            a[15usize].count_zeros().cast_signed(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i32::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i32x16(self, a: i32x16<Self>, b: i32x16<Self>, c: i32x16<Self>) -> i32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i32x16(self, a: i32x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
         let [low, high]: [[i32; 8usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn neg_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i32::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn slide_u32x16<const SHIFT: usize>(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
@@ -5735,9 +9701,144 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u32x16(
+        self,
+        values: u32x16<Self>,
+        mask: mask32x16<Self>,
+        merge: u32x16<Self>,
+    ) -> u32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u32x16(
+        self,
+        values: u32x16<Self>,
+        mask: mask32x16<Self>,
+        merge: u32x16<Self>,
+    ) -> u32x16<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
+        [
+            a[0usize].count_zeros(),
+            a[1usize].count_zeros(),
+            a[2usize].count_zeros(),
+            a[3usize].count_zeros(),
+            a[4usize].count_zeros(),
+            a[5usize].count_zeros(),
+            a[6usize].count_zeros(),
+            a[7usize].count_zeros(),
+            a[8usize].count_zeros(),
+            a[9usize].count_zeros(),
+            a[10usize].count_zeros(),
+            a[11usize].count_zeros(),
+            a[12usize].count_zeros(),
+            a[13usize].count_zeros(),
+            a[14usize].count_zeros(),
+            a[15usize].count_zeros(),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
+        let mut out: [u32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
+        let mut out: [u32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
+        let mut out: [u32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
+        let mut out: [u32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = u32::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u32x16(self, a: u32x16<Self>, b: u32x16<Self>, c: u32x16<Self>) -> u32x16<Self> {
+        let mut out: [u32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u32::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_u32x16(self, a: u32x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
         let [low, high]: [[u32; 8usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn from_vector_mask32x16(self, vector: i32x16<Self>) -> mask32x16<Self> {
+        mask32x16 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask32x16(self, a: mask32x16<Self>) -> i32x16<Self> {
+        i32x16 {
+            val: a.val,
+            simd: self,
+        }
     }
     #[inline(always)]
     fn set_mask32x16(self, a: &mut mask32x16<Self>, index: usize, value: bool) -> () {
@@ -5749,6 +9850,96 @@ impl Simd for Fallback {
         let mut lanes: [i32; 16usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask32x16<const OFFSET: usize>(
+        self,
+        a: mask32x16<Self>,
+    ) -> mask32x16<Self> {
+        let int = i32x16 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask32x16 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask32x16<const OFFSET: usize>(
+        self,
+        a: mask32x16<Self>,
+    ) -> mask32x16<Self> {
+        let int = i32x16 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask32x16 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask32x16(self, a: mask32x16<Self>, b: mask32x16<Self>) -> mask32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask32x16(self, a: mask32x16<Self>, b: mask32x16<Self>) -> mask32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask32x16(self, a: mask32x16<Self>, b: mask32x16<Self>) -> mask32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i32::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask32x16(self, a: mask32x16<Self>) -> mask32x16<Self> {
+        let mut out: [i32; 16usize] = [0; 16usize];
+        for i in 0..16usize {
+            out[i] = i32::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask32x16(self, a: mask32x16<Self>) -> mask32x16<Self> {
+        [
+            a.val.0[15usize],
+            a.val.0[14usize],
+            a.val.0[13usize],
+            a.val.0[12usize],
+            a.val.0[11usize],
+            a.val.0[10usize],
+            a.val.0[9usize],
+            a.val.0[8usize],
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn split_mask32x16(self, a: mask32x16<Self>) -> (mask32x8<Self>, mask32x8<Self>) {
@@ -5763,6 +9954,88 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_f64x8(
+        self,
+        values: f64x8<Self>,
+        mask: mask64x8<Self>,
+        merge: f64x8<Self>,
+    ) -> f64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_f64x8(
+        self,
+        values: f64x8<Self>,
+        mask: mask64x8<Self>,
+        merge: f64x8<Self>,
+    ) -> f64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn is_nan_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        a.simd_ne(a)
+    }
+    #[inline(always)]
+    fn is_infinite_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        a.abs().simd_eq(f64::INFINITY)
+    }
+    #[inline(always)]
+    fn is_finite_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        a.abs().simd_lt(f64::INFINITY)
+    }
+    #[inline(always)]
+    fn is_subnormal_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        let i: i64x8<Self> = a.bitcast();
+        (i & 0x7FF0_0000_0000_0000_i64).simd_eq(0) & (i & 0x000F_FFFF_FFFF_FFFF_i64).simd_ne(0)
+    }
+    #[inline(always)]
+    fn is_normal_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        let i: i64x8<Self> = a.bitcast();
+        let exp = i & 0x7FF0_0000_0000_0000_i64;
+        exp.simd_ne(0) & exp.simd_ne(0x7FF0_0000_0000_0000_i64)
+    }
+    #[inline(always)]
+    fn is_sign_positive_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        let i: i64x8<Self> = a.bitcast();
+        (i & i64::MIN).simd_eq(0)
+    }
+    #[inline(always)]
+    fn is_sign_negative_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
+        !a.is_sign_positive()
+    }
+    #[inline(always)]
     fn split_f64x8(self, a: f64x8<Self>) -> (f64x4<Self>, f64x4<Self>) {
         let [low, high]: [[f64; 4usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
@@ -5775,9 +10048,130 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_i64x8(self, values: i64x8<Self>, mask: mask64x8<Self>) -> i64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_i64x8(
+        self,
+        values: i64x8<Self>,
+        mask: mask64x8<Self>,
+        merge: i64x8<Self>,
+    ) -> i64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_i64x8(self, values: i64x8<Self>, mask: mask64x8<Self>) -> i64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_i64x8(
+        self,
+        values: i64x8<Self>,
+        mask: mask64x8<Self>,
+        merge: i64x8<Self>,
+    ) -> i64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
+        [
+            i64::from(a[0usize].count_zeros()),
+            i64::from(a[1usize].count_zeros()),
+            i64::from(a[2usize].count_zeros()),
+            i64::from(a[3usize].count_zeros()),
+            i64::from(a[4usize].count_zeros()),
+            i64::from(a[5usize].count_zeros()),
+            i64::from(a[6usize].count_zeros()),
+            i64::from(a[7usize].count_zeros()),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = i64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i64::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_i64x8(self, a: i64x8<Self>, b: i64x8<Self>, c: i64x8<Self>) -> i64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = i64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i64x8(self, a: i64x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
         let [low, high]: [[i64; 4usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn neg_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i64::wrapping_neg(a[i]);
+        }
+        out.simd_into(self)
     }
     #[inline(always)]
     fn slide_u64x8<const SHIFT: usize>(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
@@ -5787,9 +10181,136 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn compress_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn compress_merge_u64x8(
+        self,
+        values: u64x8<Self>,
+        mask: mask64x8<Self>,
+        merge: u64x8<Self>,
+    ) -> u64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.compress_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn expand_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+    }
+    #[inline(always)]
+    fn expand_merge_u64x8(
+        self,
+        values: u64x8<Self>,
+        mask: mask64x8<Self>,
+        merge: u64x8<Self>,
+    ) -> u64x8<Self> {
+        let mask = mask8x64 {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.expand_merge_u8x64(
+            Bytes::to_bytes(values),
+            mask,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[inline(always)]
+    fn count_zeros_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
+        [
+            u64::from(a[0usize].count_zeros()),
+            u64::from(a[1usize].count_zeros()),
+            u64::from(a[2usize].count_zeros()),
+            u64::from(a[3usize].count_zeros()),
+            u64::from(a[4usize].count_zeros()),
+            u64::from(a[5usize].count_zeros()),
+            u64::from(a[6usize].count_zeros()),
+            u64::from(a[7usize].count_zeros()),
+        ]
+        .simd_into(self)
+    }
+    #[inline(always)]
+    fn and_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
+        let mut out: [u64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
+        let mut out: [u64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
+        let mut out: [u64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            out[i] = u64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
+        let mut out: [u64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = u64::not(a[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn clamp_u64x8(self, a: u64x8<Self>, b: u64x8<Self>, c: u64x8<Self>) -> u64x8<Self> {
+        let mut out: [u64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a[i];
+            let b_lane = b[i];
+            let c_lane = c[i];
+            out[i] = u64::clamp_debug(a_lane, b_lane, c_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
     fn split_u64x8(self, a: u64x8<Self>) -> (u64x4<Self>, u64x4<Self>) {
         let [low, high]: [[u64; 4usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
+    }
+    #[inline(always)]
+    fn from_vector_mask64x8(self, vector: i64x8<Self>) -> mask64x8<Self> {
+        mask64x8 {
+            val: vector.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn to_vector_mask64x8(self, a: mask64x8<Self>) -> i64x8<Self> {
+        i64x8 {
+            val: a.val,
+            simd: self,
+        }
     }
     #[inline(always)]
     fn set_mask64x8(self, a: &mut mask64x8<Self>, index: usize, value: bool) -> () {
@@ -5801,6 +10322,88 @@ impl Simd for Fallback {
         let mut lanes: [i64; 8usize] = (*a).into();
         lanes[index] = if value { !0 } else { 0 };
         *a = lanes.simd_into(self);
+    }
+    #[inline(always)]
+    fn rotate_elements_left_mask64x8<const OFFSET: usize>(
+        self,
+        a: mask64x8<Self>,
+    ) -> mask64x8<Self> {
+        let int = i64x8 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_left::<OFFSET>();
+        mask64x8 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn rotate_elements_right_mask64x8<const OFFSET: usize>(
+        self,
+        a: mask64x8<Self>,
+    ) -> mask64x8<Self> {
+        let int = i64x8 {
+            val: crate::transmute::checked_transmute_copy(&a.val),
+            simd: self,
+        };
+        let rotated = int.rotate_elements_right::<OFFSET>();
+        mask64x8 {
+            val: crate::transmute::checked_transmute_copy(&rotated.val),
+            simd: self,
+        }
+    }
+    #[inline(always)]
+    fn and_mask64x8(self, a: mask64x8<Self>, b: mask64x8<Self>) -> mask64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitand(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn or_mask64x8(self, a: mask64x8<Self>, b: mask64x8<Self>) -> mask64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn xor_mask64x8(self, a: mask64x8<Self>, b: mask64x8<Self>) -> mask64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            let a_lane = a.val.0[i];
+            let b_lane = b.val.0[i];
+            out[i] = i64::bitxor(a_lane, &b_lane);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn not_mask64x8(self, a: mask64x8<Self>) -> mask64x8<Self> {
+        let mut out: [i64; 8usize] = [0; 8usize];
+        for i in 0..8usize {
+            out[i] = i64::not(a.val.0[i]);
+        }
+        out.simd_into(self)
+    }
+    #[inline(always)]
+    fn reverse_mask64x8(self, a: mask64x8<Self>) -> mask64x8<Self> {
+        [
+            a.val.0[7usize],
+            a.val.0[6usize],
+            a.val.0[5usize],
+            a.val.0[4usize],
+            a.val.0[3usize],
+            a.val.0[2usize],
+            a.val.0[1usize],
+            a.val.0[0usize],
+        ]
+        .simd_into(self)
     }
     #[inline(always)]
     fn split_mask64x8(self, a: mask64x8<Self>) -> (mask64x4<Self>, mask64x4<Self>) {
