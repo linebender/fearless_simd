@@ -64,6 +64,15 @@ impl Level for Fallback {
         "Fallback"
     }
 
+    fn make_module_attrs(&self) -> TokenStream {
+        quote! {
+            #![allow(
+                clippy::needless_range_loop,
+                reason = "Fixed-size lane loops are indexed deliberately for code generation and autovectorization"
+            )]
+        }
+    }
+
     fn overrides_trait_default(&self, op: &Op, vec_ty: &VecType) -> bool {
         trait_default_op(op, vec_ty).is_some()
     }
