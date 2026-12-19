@@ -67,14 +67,11 @@ pub(crate) fn byte_swizzle_op(op: &Op, vec_ty: &VecType) -> TokenStream {
     }
 }
 
-/// Forward typed compression/expansion through bytes on vector-backed mask backends.
-///
-/// Each all-zero/all-one mask lane becomes a group of identical byte lanes, so entire
-/// elements move together. This must not be used with compact predicate masks (AVX-512).
-pub(crate) fn byte_compact_op(op: Op, vec_ty: &VecType) -> TokenStream {
+/// Body for forwarding typed compression/expansion through bytes on vector-backed mask
+/// backends. This must not be used with compact predicate masks (AVX-512).
+fn byte_compact_body(op: Op, vec_ty: &VecType) -> TokenStream {
     assert_ne!(*vec_ty, vec_ty.bytes_ty());
     assert_ne!(vec_ty.scalar, ScalarType::Mask);
-    let method_sig = op.simd_trait_method_sig(vec_ty);
     let byte_method = generic_op_name(op.method, &vec_ty.bytes_ty());
     let byte_mask = vec_ty.bytes_ty().mask_ty().rust();
     let merge_arg = match op.sig {
@@ -85,13 +82,88 @@ pub(crate) fn byte_compact_op(op: Op, vec_ty: &VecType) -> TokenStream {
         _ => unreachable!("only compact operations can be forwarded through bytes"),
     };
     quote! {
+        let mask = #byte_mask {
+            val: crate::transmute::checked_transmute_copy(&mask.val),
+            simd: self,
+        };
+        Bytes::from_bytes(self.#byte_method(Bytes::to_bytes(values), mask #merge_arg))
+    }
+}
+
+/// Portable default implementation for a compact operation in the `Simd` trait.
+///
+/// Byte vectors have native backend methods. Signed, unsigned, and floating-point vectors
+/// forward to their unsigned counterpart; unsigned vectors wider than a byte forward through
+/// their byte vector. Backends override this default only when they have a specialized
+/// implementation.
+pub(crate) fn compact_trait_default_body(op: Op, vec_ty: &VecType) -> Option<TokenStream> {
+    if !matches!(op.sig, OpSig::Compress { .. } | OpSig::Expand { .. }) {
+        return None;
+    }
+    if *vec_ty == vec_ty.bytes_ty() {
+        return None;
+    }
+    if matches!(vec_ty.scalar, ScalarType::Int | ScalarType::Float) {
+        let unsigned_method = generic_op_name(op.method, &vec_ty.cast(ScalarType::Unsigned));
+        let merge_arg = match op.sig {
+            OpSig::Compress { merge: true } | OpSig::Expand { merge: true } => {
+                quote! { , merge.bitcast() }
+            }
+            OpSig::Compress { merge: false } | OpSig::Expand { merge: false } => TokenStream::new(),
+            _ => unreachable!("only compact operations can be forwarded through unsigned"),
+        };
+        return Some(quote! {
+            self.#unsigned_method(values.bitcast(), mask #merge_arg).bitcast()
+        });
+    }
+    if is_compact_128_default_type(vec_ty) {
+        return Some(compact_128_body(op, vec_ty, None));
+    }
+    Some(byte_compact_body(op, vec_ty))
+}
+
+fn is_compact_128_default_type(vec_ty: &VecType) -> bool {
+    vec_ty.scalar == ScalarType::Unsigned
+        && vec_ty.n_bits() == 128
+        && matches!(vec_ty.scalar_bits, 16 | 32 | 64)
+}
+
+fn compact_128_is_trait_default(op: Op, vec_ty: &VecType) -> bool {
+    matches!(op.sig, OpSig::Compress { .. } | OpSig::Expand { .. })
+        && is_compact_128_default_type(vec_ty)
+}
+
+/// Compact backends emit methods only when they have a specialized implementation.
+/// All other compact operations use the default in the `Simd` trait.
+pub(crate) fn byte_compact_op(op: Op, vec_ty: &VecType) -> TokenStream {
+    assert!(
+        compact_trait_default_body(op, vec_ty).is_some(),
+        "byte compact operation must have a Simd trait default"
+    );
+    if !compact_128_is_trait_default(op, vec_ty) {
+        return TokenStream::new();
+    }
+    // This width uses the compact table in the trait default; backends with
+    // vector-backed masks can still use the cheaper byte forwarding path.
+    let method_sig = op.simd_trait_method_sig(vec_ty);
+    let body = byte_compact_body(op, vec_ty);
+    quote! {
         #method_sig {
-            let mask = #byte_mask {
-                val: crate::transmute::checked_transmute_copy(&mask.val),
-                simd: self,
-            };
-            Bytes::from_bytes(self.#byte_method(Bytes::to_bytes(values), mask #merge_arg))
+            #body
         }
+    }
+}
+
+/// Return true when a backend-specific compact implementation can be omitted in favor of
+/// the `Simd` trait default (a bitcast to the unsigned operation).
+pub(crate) fn compact_uses_unsigned_default(op: Op, ty: &VecType) -> bool {
+    if !matches!(op.sig, OpSig::Compress { .. } | OpSig::Expand { .. }) {
+        return false;
+    }
+    match ty.scalar {
+        ScalarType::Int => true,
+        ScalarType::Float => !matches!(op.sig, OpSig::Expand { merge: true }),
+        _ => false,
     }
 }
 
@@ -772,7 +844,7 @@ pub(crate) type CompactMergeSwizzle =
     fn(&VecType, &TokenStream, &TokenStream, &TokenStream) -> TokenStream;
 
 /// Compact whole elements with one table lookup and one native 128-bit byte shuffle.
-pub(crate) fn compact_128_op(
+fn compact_128_body(
     op: Op,
     ty: &VecType,
     merge_swizzle: Option<CompactMergeSwizzle>,
@@ -787,7 +859,6 @@ pub(crate) fn compact_128_op(
         OpSig::Expand { merge } => (true, merge),
         _ => unreachable!("compact tables only implement compress/expand"),
     };
-    let method_sig = op.simd_trait_method_sig(ty);
     let to_bitmask = generic_op_name("to_bitmask", &ty.mask_ty());
     let table = Ident::new(
         &format!(
@@ -830,10 +901,42 @@ pub(crate) fn compact_128_op(
     // Merge forms may use the imprecise shuffle: every out-of-range result is
     // replaced by a merge byte. Compression's 0xff controls also identify its tail.
     quote! {
+        let bits = self.#to_bitmask(mask) as usize & #lane_mask;
+        let control = u8x16::simd_from(self, crate::support::compact_128::#table[bits].0);
+        #finish
+    }
+}
+
+/// Compact whole elements with one table lookup and one native 128-bit byte shuffle.
+pub(crate) fn compact_128_op(
+    op: Op,
+    ty: &VecType,
+    merge_swizzle: Option<CompactMergeSwizzle>,
+) -> TokenStream {
+    assert_eq!(ty.n_bits(), 128, "compact tables cover one 128-bit vector");
+    assert!(
+        matches!(ty.scalar_bits, 16 | 32 | 64),
+        "compact tables require wider elements"
+    );
+    if compact_uses_unsigned_default(op, ty) {
+        assert!(compact_trait_default_body(op, ty).is_some());
+        return TokenStream::new();
+    }
+    if compact_128_is_trait_default(op, ty)
+        && (merge_swizzle.is_none()
+            || !matches!(
+                op.sig,
+                OpSig::Compress { merge: true } | OpSig::Expand { merge: true }
+            ))
+    {
+        assert!(compact_trait_default_body(op, ty).is_some());
+        return TokenStream::new();
+    }
+    let method_sig = op.simd_trait_method_sig(ty);
+    let body = compact_128_body(op, ty, merge_swizzle);
+    quote! {
         #method_sig {
-            let bits = self.#to_bitmask(mask) as usize & #lane_mask;
-            let control = u8x16::simd_from(self, crate::support::compact_128::#table[bits].0);
-            #finish
+            #body
         }
     }
 }
