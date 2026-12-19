@@ -1369,10 +1369,11 @@ impl X86 {
         } else {
             quote! { low_count * 2 }
         };
-        let split_mask = generic_op_name("split", &vec_ty.mask_ty());
+        let half_len = Literal::usize_unsuffixed(vec_ty.len / 2);
+        let half_bits = Literal::u64_unsuffixed((1_u64 << (vec_ty.len / 2)) - 1);
         self.kernel_method(op, vec_ty, |token| {
             let body = match op.sig {
-                OpSig::Compress { merge } => {
+                OpSig::Compress { merge, .. } => {
                     let empty = if merge {
                         quote! { merge }
                     } else if vec_ty.scalar == ScalarType::Float {
@@ -1392,7 +1393,7 @@ impl X86 {
                         let select = generic_op_name("select", vec_ty);
                         quote! {
                             let compressed = #compressed;
-                            let count = low_count + high_mask.to_bitmask().count_ones() as usize;
+                            let count = low_count + high_mask.count_ones() as usize;
                             let prefix = #mask_ty::from_bitmask(#token, (1u64 << count) - 1);
                             #token.#select(prefix, compressed, merge)
                         }
@@ -1400,11 +1401,14 @@ impl X86 {
                         compressed
                     };
                     quote! {
-                        let bits = mask.to_bitmask();
+                        let bits = bits & #all;
                         if bits == 0 { return #empty; }
                         if bits == #all { return values; }
-                        let low = low.compress(low_mask);
-                        let high = high.compress(high_mask);
+                        let low_mask = bits & #half_bits;
+                        let high_mask = bits >> #half_len;
+                        let low_count = low_mask.count_ones() as usize;
+                        let low = low.compress_bitmask(low_mask);
+                        let high = high.compress_bitmask(high_mask);
                         let control: __m256i = crate::transmute::checked_transmute_copy(
                             &crate::support::compact_256::SHIFTS[#low_dwords],
                         );
@@ -1419,15 +1423,17 @@ impl X86 {
                         #finish
                     }
                 }
-                OpSig::Expand { merge } => {
+                OpSig::Expand { merge, .. } => {
                     let finish = if merge {
                         quote! {
                             let (low_merge, high_merge) = merge.split();
-                            low.expand_merge(low_mask, low_merge)
-                                .combine(high.expand_merge(high_mask, high_merge))
+                            low.expand_merge_bitmask(low_mask, low_merge)
+                                .combine(high.expand_merge_bitmask(high_mask, high_merge))
                         }
                     } else {
-                        quote! { low.expand(low_mask).combine(high.expand(high_mask)) }
+                        quote! {
+                            low.expand_bitmask(low_mask).combine(high.expand_bitmask(high_mask))
+                        }
                     };
                     quote! {
                         // Assemble the packed window starting after the elements
@@ -1450,9 +1456,17 @@ impl X86 {
                 }
                 _ => unreachable!("only compact operations reuse the native halves"),
             };
+            let split_bits = if matches!(op.sig, OpSig::Compress { .. }) {
+                TokenStream::new()
+            } else {
+                quote! {
+                    let low_mask = bits & #half_bits;
+                    let high_mask = (bits >> #half_len) & #half_bits;
+                    let low_count = low_mask.count_ones() as usize;
+                }
+            };
             quote! {
-                let (low_mask, high_mask) = #token.#split_mask(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+                #split_bits
                 let (low, high) = values.split();
                 #body
             }
@@ -1471,8 +1485,8 @@ impl X86 {
             "requires dword/qword elements"
         );
         let (expand, merge) = match op.sig {
-            OpSig::Compress { merge } => (false, merge),
-            OpSig::Expand { merge } => (true, merge),
+            OpSig::Compress { merge, .. } => (false, merge),
+            OpSig::Expand { merge, .. } => (true, merge),
             _ => unreachable!("only compact operations use dword permutations"),
         };
         let table = format_ident!(
@@ -1480,7 +1494,7 @@ impl X86 {
             if expand { "EXPAND" } else { "COMPRESS" },
             vec_ty.scalar_bits,
         );
-        let to_bitmask = generic_op_name("to_bitmask", &vec_ty.mask_ty());
+        let from_bitmask = generic_op_name("from_bitmask", &vec_ty.mask_ty());
         let lane_mask = Literal::usize_unsuffixed((1 << vec_ty.len) - 1);
         let to_int = |value: TokenStream| {
             if vec_ty.scalar == ScalarType::Float {
@@ -1521,8 +1535,14 @@ impl X86 {
             quote! { result }
         };
         self.kernel_method(op, vec_ty, |token| {
+            let mask_setup = if expand {
+                quote! { let mask = #token.#from_bitmask(bits as u64); }
+            } else {
+                TokenStream::new()
+            };
             quote! {
-                let bits = #token.#to_bitmask(mask) as usize & #lane_mask;
+                let bits = bits as usize & #lane_mask;
+                #mask_setup
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::#table[bits],
                 );
@@ -1539,10 +1559,10 @@ impl X86 {
             "16-byte compact shuffles require SSE4.2 or AVX2"
         );
         assert_eq!(vec_ty.len, 16, "this handler is only for 16-byte vectors");
-        let to_bitmask = generic_op_name("to_bitmask", &vec_ty.mask_ty());
+        let from_bitmask = generic_op_name("from_bitmask", &vec_ty.mask_ty());
 
         self.kernel_method(op, vec_ty, |token| match op.sig {
-            OpSig::Compress { merge } => {
+            OpSig::Compress { merge, .. } => {
                 let (setup, control, low_count) =
                     compact_16_control(quote! { usize::from(mask_bits) }, "");
                 let finish = if merge {
@@ -1557,7 +1577,7 @@ impl X86 {
                     quote! { compressed.simd_into(#token) }
                 };
                 quote! {
-                    let mask_bits = #token.#to_bitmask(mask) as u16;
+                    let mask_bits = bits as u16;
                     #setup
                     let compacted = _mm_shuffle_epi8(values.into(), #control);
                     let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[#low_count];
@@ -1566,17 +1586,18 @@ impl X86 {
                     #finish
                 }
             }
-            OpSig::Expand { merge } => {
+            OpSig::Expand { merge, .. } => {
                 let setup = expand_16_control(quote! { usize::from(mask_bits) });
                 let finish = if merge {
                     quote! {
+                        let mask = #token.#from_bitmask(u64::from(mask_bits));
                         _mm_blendv_epi8(merge.into(), expanded, mask.into()).simd_into(#token)
                     }
                 } else {
                     quote! { expanded.simd_into(#token) }
                 };
                 quote! {
-                    let mask_bits = #token.#to_bitmask(mask) as u16;
+                    let mask_bits = bits as u16;
                     #setup
                     let expanded = _mm_shuffle_epi8(values.into(), control);
                     #finish
@@ -1598,7 +1619,13 @@ impl X86 {
         let vec = vec_ty.rust();
         let len = Literal::usize_unsuffixed(vec_ty.len);
         let block_count = vec_ty.len / 16;
-        let to_bitmask = generic_op_name("to_bitmask", &vec_ty.mask_ty());
+        let block_mask_ty = VecType {
+            scalar: ScalarType::Unsigned,
+            scalar_bits: 8,
+            len: 16,
+        }
+        .mask_ty();
+        let from_bitmask_block = generic_op_name("from_bitmask", &block_mask_ty);
         let block_value = |name: &str, block: usize| {
             let name = format_ident!("{name}");
             match (*self, vec_ty.len) {
@@ -1623,7 +1650,7 @@ impl X86 {
         };
 
         self.kernel_method(op, vec_ty, |token| match op.sig {
-            OpSig::Compress { merge } => {
+            OpSig::Compress { merge, .. } => {
                 let compact_blocks = (0..block_count).map(|block| {
                     let shifted_mask = shifted_mask_bits(block * 16);
                     let values = block_value("values", block);
@@ -1671,7 +1698,7 @@ impl X86 {
                     TokenStream::new()
                 };
                 quote! {
-                    let mask_bits = #token.#to_bitmask(mask);
+                    let mask_bits = bits;
                     let mut output = [0u8; #len];
                     let mut output_lane = 0;
                     #(#compact_blocks)*
@@ -1679,17 +1706,18 @@ impl X86 {
                     #vec::simd_from(#token, output)
                 }
             }
-            OpSig::Expand { merge } => {
+            OpSig::Expand { merge, .. } => {
                 let input = quote! { <[u8; #len]>::from(values) };
                 let expand_blocks = (0..block_count).map(|block| {
-                    // Each shuffle consumes one 128-bit mask. Extract it directly;
-                    // a wide movemask would require extra scalar shifts to split it.
-                    let mask = block_value("mask", block);
+                    let shifted_mask = shifted_mask_bits(block * 16);
                     let offset = Literal::usize_unsuffixed(block * 16);
                     let setup = expand_16_control(quote! { block_bits });
                     let result = if merge {
                         let merge = block_value("merge", block);
-                        quote! { _mm_blendv_epi8(#merge, expanded, #mask) }
+                        quote! {
+                            let mask = #token.#from_bitmask_block(block_bits as u64);
+                            _mm_blendv_epi8(#merge, expanded, mask.into())
+                        }
                     } else {
                         quote! { expanded }
                     };
@@ -1699,13 +1727,13 @@ impl X86 {
                         TokenStream::new()
                     };
                     quote! {
-                        let block_bits = _mm_movemask_epi8(#mask) as usize;
+                        let block_bits = (#shifted_mask & 0xffff) as usize;
                         #setup
                         let packed = crate::transmute::checked_transmute_copy(
                             input[input_lane..].first_chunk::<16>().unwrap(),
                         );
                         let expanded = _mm_shuffle_epi8(packed, control);
-                        let result = #result;
+                        let result = { #result };
                         crate::transmute::checked_transmute_store(
                             result,
                             output[#offset..].first_chunk_mut::<16>().unwrap(),
@@ -1714,6 +1742,7 @@ impl X86 {
                     }
                 });
                 quote! {
+                    let mask_bits = bits;
                     let input = #input;
                     let mut output = [0u8; #len];
                     let mut input_lane = 0;
@@ -1732,21 +1761,20 @@ impl X86 {
             "wide shuffle compact requires a 32- or 64-byte vector"
         );
         let pair_count = vec_ty.len / 32;
-        let to_bitmask = generic_op_name("to_bitmask", &vec_ty.mask_ty());
+        let all_bits = if vec_ty.len == 64 {
+            quote! { u64::MAX }
+        } else {
+            let all_bits = Literal::u64_unsuffixed((1_u64 << vec_ty.len) - 1);
+            quote! { #all_bits }
+        };
 
         self.kernel_method(op, vec_ty, |token| match op.sig {
-            OpSig::Compress { merge } => {
+            OpSig::Compress { merge, .. } => {
                 let vec = vec_ty.rust();
                 let empty = if merge {
                     quote! { merge }
                 } else {
                     quote! { #vec::splat(#token, 0) }
-                };
-                let all_bits = if vec_ty.len == 64 {
-                    quote! { u64::MAX }
-                } else {
-                    let all_bits = Literal::u64_unsuffixed((1_u64 << vec_ty.len) - 1);
-                    quote! { #all_bits }
                 };
                 // The 64-byte path has an additional cross-YMM stitching stage. Empty, full, and
                 // single-bit masks can bypass nearly all of it and are more than twice as fast in
@@ -1928,7 +1956,7 @@ impl X86 {
                     }
                 };
                 quote! {
-                    let mask_bits = #token.#to_bitmask(mask);
+                    let mask_bits = bits & #all_bits;
                     #edge_mask_fast_path
                     #single_lane_fast_path
                     #(#compact_pairs)*
@@ -1960,28 +1988,28 @@ impl X86 {
             _ => unreachable!("compact intrinsics require numeric vectors"),
         };
         let mask_ty = ScalarType::Unsigned.rust(avx512_mask_register_bits(vec_ty));
-        let mask_bits = avx512_mask_bits_expr(quote! { mask });
+        let mask_bits = quote! { bits };
 
         self.kernel_method(op, vec_ty, |token| match op.sig {
-            OpSig::Compress { merge: false } => {
+            OpSig::Compress { merge: false, .. } => {
                 let intrinsic = format_ident!("{prefix}_maskz_compress_{suffix}");
                 quote! {
                     #intrinsic(#mask_bits as #mask_ty, values.into()).simd_into(#token)
                 }
             }
-            OpSig::Compress { merge: true } => {
+            OpSig::Compress { merge: true, .. } => {
                 let intrinsic = format_ident!("{prefix}_mask_compress_{suffix}");
                 quote! {
                     #intrinsic(merge.into(), #mask_bits as #mask_ty, values.into()).simd_into(#token)
                 }
             }
-            OpSig::Expand { merge: false } => {
+            OpSig::Expand { merge: false, .. } => {
                 let intrinsic = format_ident!("{prefix}_maskz_expand_{suffix}");
                 quote! {
                     #intrinsic(#mask_bits as #mask_ty, values.into()).simd_into(#token)
                 }
             }
-            OpSig::Expand { merge: true } => {
+            OpSig::Expand { merge: true, .. } => {
                 let intrinsic = format_ident!("{prefix}_mask_expand_{suffix}");
                 quote! {
                     #intrinsic(merge.into(), #mask_bits as #mask_ty, values.into()).simd_into(#token)

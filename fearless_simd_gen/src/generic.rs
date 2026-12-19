@@ -73,53 +73,73 @@ fn byte_compact_body(op: Op, vec_ty: &VecType) -> TokenStream {
     assert_ne!(*vec_ty, vec_ty.bytes_ty());
     assert_ne!(vec_ty.scalar, ScalarType::Mask);
     let byte_method = generic_op_name(op.method, &vec_ty.bytes_ty());
-    let byte_mask = vec_ty.bytes_ty().mask_ty().rust();
+    let lane_count = Literal::usize_unsuffixed(vec_ty.len);
+    let lane_bytes = Literal::u32_unsuffixed(u32::try_from(vec_ty.scalar_bits / 8).unwrap());
     let merge_arg = match op.sig {
-        OpSig::Compress { merge: true } | OpSig::Expand { merge: true } => {
+        OpSig::Compress { merge: true, .. } | OpSig::Expand { merge: true, .. } => {
             quote! { , Bytes::to_bytes(merge) }
         }
-        OpSig::Compress { merge: false } | OpSig::Expand { merge: false } => TokenStream::new(),
+        OpSig::Compress { merge: false, .. } | OpSig::Expand { merge: false, .. } => {
+            TokenStream::new()
+        }
         _ => unreachable!("only compact operations can be forwarded through bytes"),
     };
     quote! {
-        let mask = #byte_mask {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.#byte_method(Bytes::to_bytes(values), mask #merge_arg))
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, #lane_bytes, #lane_count);
+        Bytes::from_bytes(self.#byte_method(Bytes::to_bytes(values), bits #merge_arg))
     }
 }
 
 /// Portable default implementation for a compact operation in the `Simd` trait.
 ///
-/// Byte vectors have native backend methods. Signed, unsigned, and floating-point vectors
-/// forward to their unsigned counterpart; unsigned vectors wider than a byte forward through
-/// their byte vector. Backends override this default only when they have a specialized
-/// implementation.
+/// Bitmask operations are canonical: byte vectors have native backend bitmask methods,
+/// signed/float vectors forward to their unsigned counterpart, and wider unsigned vectors
+/// forward through their byte equivalent. Native-mask operations call the corresponding
+/// bitmask form after converting the mask with `to_bitmask`.
 pub(crate) fn compact_trait_default_body(op: Op, vec_ty: &VecType) -> Option<TokenStream> {
-    if !matches!(op.sig, OpSig::Compress { .. } | OpSig::Expand { .. }) {
-        return None;
+    let (merge, bitmask) = match op.sig {
+        OpSig::Compress { merge, bitmask } | OpSig::Expand { merge, bitmask } => (merge, bitmask),
+        _ => return None,
+    };
+    if !bitmask {
+        let bitmask_method = generic_op_name(compact_bitmask_method_name(&op), vec_ty);
+        let merge_arg = if merge {
+            quote! { , merge }
+        } else {
+            TokenStream::new()
+        };
+        return Some(quote! {
+            self.#bitmask_method(values, mask.to_bitmask() #merge_arg)
+        });
     }
     if *vec_ty == vec_ty.bytes_ty() {
         return None;
     }
     if matches!(vec_ty.scalar, ScalarType::Int | ScalarType::Float) {
         let unsigned_method = generic_op_name(op.method, &vec_ty.cast(ScalarType::Unsigned));
-        let merge_arg = match op.sig {
-            OpSig::Compress { merge: true } | OpSig::Expand { merge: true } => {
-                quote! { , merge.bitcast() }
-            }
-            OpSig::Compress { merge: false } | OpSig::Expand { merge: false } => TokenStream::new(),
-            _ => unreachable!("only compact operations can be forwarded through unsigned"),
+        let merge_arg = if merge {
+            quote! { , merge.bitcast() }
+        } else {
+            TokenStream::new()
         };
         return Some(quote! {
-            self.#unsigned_method(values.bitcast(), mask #merge_arg).bitcast()
+            self.#unsigned_method(values.bitcast(), bits #merge_arg).bitcast()
         });
     }
     if is_compact_128_default_type(vec_ty) {
         return Some(compact_128_body(op, vec_ty, None));
     }
     Some(byte_compact_body(op, vec_ty))
+}
+
+fn compact_bitmask_method_name(op: &Op) -> &'static str {
+    match op.method {
+        "compress" => "compress_bitmask",
+        "compress_merge" => "compress_merge_bitmask",
+        "expand" => "expand_bitmask",
+        "expand_merge" => "expand_merge_bitmask",
+        _ => unreachable!("not a compact operation"),
+    }
 }
 
 fn is_compact_128_default_type(vec_ty: &VecType) -> bool {
@@ -136,6 +156,13 @@ fn compact_128_is_trait_default(op: Op, vec_ty: &VecType) -> bool {
 /// Compact backends emit methods only when they have a specialized implementation.
 /// All other compact operations use the default in the `Simd` trait.
 pub(crate) fn byte_compact_op(op: Op, vec_ty: &VecType) -> TokenStream {
+    assert!(
+        matches!(
+            op.sig,
+            OpSig::Compress { bitmask: true, .. } | OpSig::Expand { bitmask: true, .. }
+        ),
+        "only bitmask compact operations are emitted by backends"
+    );
     assert!(
         compact_trait_default_body(op, vec_ty).is_some(),
         "byte compact operation must have a Simd trait default"
@@ -162,7 +189,7 @@ pub(crate) fn compact_uses_unsigned_default(op: Op, ty: &VecType) -> bool {
     }
     match ty.scalar {
         ScalarType::Int => true,
-        ScalarType::Float => !matches!(op.sig, OpSig::Expand { merge: true }),
+        ScalarType::Float => !matches!(op.sig, OpSig::Expand { merge: true, .. }),
         _ => false,
     }
 }
@@ -493,24 +520,23 @@ pub(crate) fn generic_op(op: &Op, ty: &VecType) -> TokenStream {
         | OpSig::ConcatSwizzleDynPrecise => {
             panic!("whole-vector swizzles cannot be done via split/combine");
         }
-        OpSig::Compress { merge: false } => {
-            let merge_method = generic_op_name("compress_merge", ty);
+        OpSig::Compress { merge: false, .. } => {
+            let merge_method = generic_op_name("compress_merge_bitmask", ty);
             let ty = ty.rust();
             quote! {
                 #method_sig {
-                    self.#merge_method(values, mask, #ty::splat(self, 0))
+                    self.#merge_method(values, bits, #ty::splat(self, 0))
                 }
             }
         }
-        OpSig::Compress { merge: true } => {
+        OpSig::Compress { merge: true, .. } => {
             let len = Literal::usize_unsuffixed(ty.len);
-            let to_bitmask = generic_op_name("to_bitmask", &ty.mask_ty());
             quote! {
                 #method_sig {
                     // Branchless: every lane is written at the cursor, which only advances on
                     // selected lanes. The one slot past the selected lanes may be clobbered by an
                     // unselected lane, so it is restored from `merge` afterwards.
-                    let mask = self.#to_bitmask(mask);
+                    let mask = bits;
                     let mut merge_padded = [0u8; #len + 1];
                     merge_padded[..#len].copy_from_slice(&*merge);
                     let mut compacted = merge_padded;
@@ -526,23 +552,22 @@ pub(crate) fn generic_op(op: &Op, ty: &VecType) -> TokenStream {
                 }
             }
         }
-        OpSig::Expand { merge: false } => {
-            let merge_method = generic_op_name("expand_merge", ty);
+        OpSig::Expand { merge: false, .. } => {
+            let merge_method = generic_op_name("expand_merge_bitmask", ty);
             let ty = ty.rust();
             quote! {
                 #method_sig {
-                    self.#merge_method(values, mask, #ty::splat(self, 0))
+                    self.#merge_method(values, bits, #ty::splat(self, 0))
                 }
             }
         }
-        OpSig::Expand { merge: true } => {
+        OpSig::Expand { merge: true, .. } => {
             let len = Literal::usize_unsuffixed(ty.len);
-            let to_bitmask = generic_op_name("to_bitmask", &ty.mask_ty());
             quote! {
                 #method_sig {
                     // Branchless: the input cursor never passes the output lane, so the read is
                     // always in bounds and selected with a lane mask instead of a branch.
-                    let mask = self.#to_bitmask(mask);
+                    let mask = bits;
                     let mut result = merge;
                     let mut input_lane = 0;
                     for output_lane in 0..#len {
@@ -855,11 +880,11 @@ fn compact_128_body(
         "compact tables require wider elements"
     );
     let (expand, merge) = match op.sig {
-        OpSig::Compress { merge } => (false, merge),
-        OpSig::Expand { merge } => (true, merge),
+        OpSig::Compress { merge, .. } => (false, merge),
+        OpSig::Expand { merge, .. } => (true, merge),
         _ => unreachable!("compact tables only implement compress/expand"),
     };
-    let to_bitmask = generic_op_name("to_bitmask", &ty.mask_ty());
+    let from_bitmask = generic_op_name("from_bitmask", &ty.mask_ty());
     let table = Ident::new(
         &format!(
             "{}_{}",
@@ -887,6 +912,7 @@ fn compact_128_body(
             let expanded = Bytes::from_bytes(
                 self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control),
             );
+            let mask = self.#from_bitmask(bits as u64);
             self.#select(mask, expanded, merge)
         }
     } else {
@@ -901,7 +927,7 @@ fn compact_128_body(
     // Merge forms may use the imprecise shuffle: every out-of-range result is
     // replaced by a merge byte. Compression's 0xff controls also identify its tail.
     quote! {
-        let bits = self.#to_bitmask(mask) as usize & #lane_mask;
+        let bits = bits as usize & #lane_mask;
         let control = u8x16::simd_from(self, crate::support::compact_128::#table[bits].0);
         #finish
     }
@@ -926,7 +952,7 @@ pub(crate) fn compact_128_op(
         && (merge_swizzle.is_none()
             || !matches!(
                 op.sig,
-                OpSig::Compress { merge: true } | OpSig::Expand { merge: true }
+                OpSig::Compress { merge: true, .. } | OpSig::Expand { merge: true, .. }
             ))
     {
         assert!(compact_trait_default_body(op, ty).is_some());
@@ -966,7 +992,6 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
     let vec = ty.rust();
     let len = Literal::usize_unsuffixed(ty.len);
     let swizzle = generic_op_name("swizzle_dyn_precise", ty);
-    let to_bitmask = generic_op_name("to_bitmask", &ty.mask_ty());
     let from_bitmask = generic_op_name("from_bitmask", &ty.mask_ty());
     let select = generic_op_name("select", ty);
     let count_8 = |mask: TokenStream| {
@@ -994,7 +1019,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
         let block_swizzle = generic_op_name("swizzle_dyn_precise", &block_vec);
 
         return match op.sig {
-            OpSig::Compress { merge } => {
+            OpSig::Compress { merge, .. } => {
                 let low_count = count_8(quote! { low_mask });
                 let high_count = count_8(quote! { high_mask });
                 let finish = if merge {
@@ -1013,7 +1038,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 };
                 quote! {
                     #method_sig {
-                        let mask_bits = self.#to_bitmask(mask);
+                        let mask_bits = bits;
                         let mut output = [0u8; #len];
                         let mut output_lane = 0;
                         for block in 0..#len / 16 {
@@ -1046,12 +1071,13 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                     }
                 }
             }
-            OpSig::Expand { merge } => {
+            OpSig::Expand { merge, .. } => {
                 let low_count = count_8(quote! { low_mask });
                 let high_count = count_8(quote! { high_mask });
                 let finish = if merge {
                     quote! {
                         let expanded = #vec::simd_from(self, output);
+                        let mask = self.#from_bitmask(bits);
                         self.#select(mask, expanded, merge)
                     }
                 } else {
@@ -1059,7 +1085,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 };
                 quote! {
                     #method_sig {
-                        let mask_bits = self.#to_bitmask(mask);
+                        let mask_bits = bits;
                         let values: [u8; #len] = values.into();
                         let mut output = [0u8; #len];
                         let mut input_lane = 0;
@@ -1097,7 +1123,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
     }
 
     match op.sig {
-        OpSig::Compress { merge } => {
+        OpSig::Compress { merge, .. } => {
             let block_count = count_8(quote! { block_mask });
             let finish = if merge {
                 if let Some(merge_swizzle) = options.merge_swizzle {
@@ -1124,7 +1150,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
             };
             quote! {
                 #method_sig {
-                    let mask_bits = self.#to_bitmask(mask);
+                    let mask_bits = bits;
                     let mut control = [u8::MAX; #len];
                     let mut output_lane = 0;
                     for block in 0..#len / 8 {
@@ -1145,7 +1171,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 }
             }
         }
-        OpSig::Expand { merge } => {
+        OpSig::Expand { merge, .. } => {
             let block_count = count_8(quote! { block_mask });
             let finish = if merge {
                 if let Some(merge_swizzle) = options.merge_swizzle {
@@ -1158,6 +1184,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 } else {
                     quote! {
                         let expanded = self.#swizzle(values, control);
+                        let mask = self.#from_bitmask(bits);
                         self.#select(mask, expanded, merge)
                     }
                 }
@@ -1166,7 +1193,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
             };
             quote! {
                 #method_sig {
-                    let mask_bits = self.#to_bitmask(mask);
+                    let mask_bits = bits;
                     let mut control = [u8::MAX; #len];
                     let mut input_lane = 0;
                     for block in 0..#len / 8 {
