@@ -147,15 +147,16 @@ impl Simd for WasmSimd128 {
         })
     }
     #[inline(always)]
-    fn expand_merge_f32x4(
+    fn expand_merge_bitmask_f32x4(
         self,
         values: f32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: f32x4<Self>,
     ) -> f32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
+        let bits = bits as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
         let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask32x4(bits as u64);
         self.select_f32x4(mask, expanded, merge)
     }
     #[inline(always)]
@@ -1048,8 +1049,8 @@ impl Simd for WasmSimd128 {
         })
     }
     #[inline(always)]
-    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+    fn compress_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
+        let mask_bits = bits;
         let low_mask = (mask_bits & 0xff) as usize;
         let high_mask = ((mask_bits >> 8) & 0xff) as usize;
         let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
@@ -1063,13 +1064,13 @@ impl Simd for WasmSimd128 {
         self.swizzle_dyn_precise_u8x16(values, control)
     }
     #[inline(always)]
-    fn compress_merge_u8x16(
+    fn compress_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+        let mask_bits = bits;
         let low_mask = (mask_bits & 0xff) as usize;
         let high_mask = ((mask_bits >> 8) & 0xff) as usize;
         let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
@@ -1085,8 +1086,8 @@ impl Simd for WasmSimd128 {
         self.select_u8x16(inactive, merge, compressed)
     }
     #[inline(always)]
-    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+    fn expand_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
+        let mask_bits = bits;
         let mut control = [u8::MAX; 16];
         let mut input_lane = 0;
         for block in 0..16 / 8 {
@@ -1102,13 +1103,13 @@ impl Simd for WasmSimd128 {
         self.swizzle_dyn_precise_u8x16(values, control)
     }
     #[inline(always)]
-    fn expand_merge_u8x16(
+    fn expand_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+        let mask_bits = bits;
         let mut control = [u8::MAX; 16];
         let mut input_lane = 0;
         for block in 0..16 / 8 {
@@ -1122,6 +1123,7 @@ impl Simd for WasmSimd128 {
         }
         let control = u8x16::simd_from(self, control);
         let expanded = self.swizzle_dyn_precise_u8x16(values, control);
+        let mask = self.from_bitmask_mask8x16(bits);
         self.select_u8x16(mask, expanded, merge)
     }
     #[inline(always)]
@@ -3406,15 +3408,16 @@ impl Simd for WasmSimd128 {
         })
     }
     #[inline(always)]
-    fn expand_merge_f64x2(
+    fn expand_merge_bitmask_f64x2(
         self,
         values: f64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: f64x2<Self>,
     ) -> f64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
+        let bits = bits as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
         let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask64x2(bits as u64);
         self.select_f64x2(mask, expanded, merge)
     }
     #[inline(always)]
@@ -4766,8 +4769,8 @@ impl Simd for WasmSimd128 {
         })
     }
     #[inline(always)]
-    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+    fn compress_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
+        let mask_bits = bits;
         let mut output = [0u8; 32];
         let mut output_lane = 0;
         for block in 0..32 / 16 {
@@ -4791,13 +4794,13 @@ impl Simd for WasmSimd128 {
         u8x32::simd_from(self, output)
     }
     #[inline(always)]
-    fn compress_merge_u8x32(
+    fn compress_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+        let mask_bits = bits;
         let mut output = [0u8; 32];
         let mut output_lane = 0;
         for block in 0..32 / 16 {
@@ -4828,8 +4831,8 @@ impl Simd for WasmSimd128 {
         self.select_u8x32(prefix_mask, compressed, merge)
     }
     #[inline(always)]
-    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+    fn expand_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
+        let mask_bits = bits;
         let values: [u8; 32] = values.into();
         let mut output = [0u8; 32];
         let mut input_lane = 0;
@@ -4857,13 +4860,13 @@ impl Simd for WasmSimd128 {
         u8x32::simd_from(self, output)
     }
     #[inline(always)]
-    fn expand_merge_u8x32(
+    fn expand_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+        let mask_bits = bits;
         let values: [u8; 32] = values.into();
         let mut output = [0u8; 32];
         let mut input_lane = 0;
@@ -4889,6 +4892,7 @@ impl Simd for WasmSimd128 {
             input_lane += low_count + high_mask.count_ones() as usize;
         }
         let expanded = u8x32::simd_from(self, output);
+        let mask = self.from_bitmask_mask8x32(bits);
         self.select_u8x32(mask, expanded, merge)
     }
     #[inline(always)]
@@ -5716,8 +5720,8 @@ impl Simd for WasmSimd128 {
         Bytes::from_bytes(result_bytes)
     }
     #[inline(always)]
-    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+    fn compress_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
+        let mask_bits = bits;
         let mut output = [0u8; 64];
         let mut output_lane = 0;
         for block in 0..64 / 16 {
@@ -5741,13 +5745,13 @@ impl Simd for WasmSimd128 {
         u8x64::simd_from(self, output)
     }
     #[inline(always)]
-    fn compress_merge_u8x64(
+    fn compress_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+        let mask_bits = bits;
         let mut output = [0u8; 64];
         let mut output_lane = 0;
         for block in 0..64 / 16 {
@@ -5778,8 +5782,8 @@ impl Simd for WasmSimd128 {
         self.select_u8x64(prefix_mask, compressed, merge)
     }
     #[inline(always)]
-    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+    fn expand_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
+        let mask_bits = bits;
         let values: [u8; 64] = values.into();
         let mut output = [0u8; 64];
         let mut input_lane = 0;
@@ -5807,13 +5811,13 @@ impl Simd for WasmSimd128 {
         u8x64::simd_from(self, output)
     }
     #[inline(always)]
-    fn expand_merge_u8x64(
+    fn expand_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+        let mask_bits = bits;
         let values: [u8; 64] = values.into();
         let mut output = [0u8; 64];
         let mut input_lane = 0;
@@ -5839,6 +5843,7 @@ impl Simd for WasmSimd128 {
             input_lane += low_count + high_mask.count_ones() as usize;
         }
         let expanded = u8x64::simd_from(self, output);
+        let mask = self.from_bitmask_mask8x64(bits);
         self.select_u8x64(mask, expanded, merge)
     }
     #[inline(always)]

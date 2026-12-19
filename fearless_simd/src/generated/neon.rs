@@ -159,13 +159,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn expand_merge_f32x4(
+    fn expand_merge_bitmask_f32x4(
         self,
         values: f32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: f32x4<Self>,
     ) -> f32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
+        let bits = bits as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -1292,8 +1292,8 @@ impl Simd for Neon {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+    fn compress_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
+        let mask_bits = bits;
         let low_mask = (mask_bits & 0xff) as usize;
         let high_mask = ((mask_bits >> 8) & 0xff) as usize;
         let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
@@ -1307,13 +1307,13 @@ impl Simd for Neon {
         self.swizzle_dyn_precise_u8x16(values, control)
     }
     #[inline(always)]
-    fn compress_merge_u8x16(
+    fn compress_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+        let mask_bits = bits;
         let low_mask = (mask_bits & 0xff) as usize;
         let high_mask = ((mask_bits >> 8) & 0xff) as usize;
         let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
@@ -1347,8 +1347,8 @@ impl Simd for Neon {
         }
     }
     #[inline(always)]
-    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+    fn expand_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
+        let mask_bits = bits;
         let mut control = [u8::MAX; 16];
         let mut input_lane = 0;
         for block in 0..16 / 8 {
@@ -1364,13 +1364,13 @@ impl Simd for Neon {
         self.swizzle_dyn_precise_u8x16(values, control)
     }
     #[inline(always)]
-    fn expand_merge_u8x16(
+    fn expand_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
+        let mask_bits = bits;
         let mut control = [u8::MAX; 16];
         let mut input_lane = 0;
         for block in 0..16 / 8 {
@@ -2639,13 +2639,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn compress_merge_u16x8(
+    fn compress_merge_bitmask_u16x8(
         self,
         values: u16x8<Self>,
-        mask: mask16x8<Self>,
+        bits: u64,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
+        let bits = bits as usize & 255;
         let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_16[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -2675,13 +2675,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn expand_merge_u16x8(
+    fn expand_merge_bitmask_u16x8(
         self,
         values: u16x8<Self>,
-        mask: mask16x8<Self>,
+        bits: u64,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
+        let bits = bits as usize & 255;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_16[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -3996,13 +3996,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn compress_merge_u32x4(
+    fn compress_merge_bitmask_u32x4(
         self,
         values: u32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
+        let bits = bits as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_32[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -4032,13 +4032,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn expand_merge_u32x4(
+    fn expand_merge_bitmask_u32x4(
         self,
         values: u32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
+        let bits = bits as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -4826,13 +4826,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn expand_merge_f64x2(
+    fn expand_merge_bitmask_f64x2(
         self,
         values: f64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: f64x2<Self>,
     ) -> f64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
+        let bits = bits as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -5860,13 +5860,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn compress_merge_u64x2(
+    fn compress_merge_bitmask_u64x2(
         self,
         values: u64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
+        let bits = bits as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_64[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -5896,13 +5896,13 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
-    fn expand_merge_u64x2(
+    fn expand_merge_bitmask_u64x2(
         self,
         values: u64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
+        let bits = bits as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
         Bytes::from_bytes({
             crate::kernel!(
@@ -6799,8 +6799,8 @@ impl Simd for Neon {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+    fn compress_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
+        let mask_bits = bits;
         let mut control = [u8::MAX; 32];
         let mut output_lane = 0;
         for block in 0..32 / 8 {
@@ -6816,13 +6816,13 @@ impl Simd for Neon {
         self.swizzle_dyn_precise_u8x32(values, control)
     }
     #[inline(always)]
-    fn compress_merge_u8x32(
+    fn compress_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+        let mask_bits = bits;
         let mut control = [u8::MAX; 32];
         let mut output_lane = 0;
         for block in 0..32 / 8 {
@@ -6861,8 +6861,8 @@ impl Simd for Neon {
         }
     }
     #[inline(always)]
-    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+    fn expand_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
+        let mask_bits = bits;
         let mut control = [u8::MAX; 32];
         let mut input_lane = 0;
         for block in 0..32 / 8 {
@@ -6878,13 +6878,13 @@ impl Simd for Neon {
         self.swizzle_dyn_precise_u8x32(values, control)
     }
     #[inline(always)]
-    fn expand_merge_u8x32(
+    fn expand_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        let mask_bits = self.to_bitmask_mask8x32(mask);
+        let mask_bits = bits;
         let mut control = [u8::MAX; 32];
         let mut input_lane = 0;
         for block in 0..32 / 8 {
@@ -8055,8 +8055,8 @@ impl Simd for Neon {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+    fn compress_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
+        let mask_bits = bits;
         let mut control = [u8::MAX; 64];
         let mut output_lane = 0;
         for block in 0..64 / 8 {
@@ -8072,13 +8072,13 @@ impl Simd for Neon {
         self.swizzle_dyn_precise_u8x64(values, control)
     }
     #[inline(always)]
-    fn compress_merge_u8x64(
+    fn compress_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+        let mask_bits = bits;
         let mut control = [u8::MAX; 64];
         let mut output_lane = 0;
         for block in 0..64 / 8 {
@@ -8119,8 +8119,8 @@ impl Simd for Neon {
         }
     }
     #[inline(always)]
-    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+    fn expand_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
+        let mask_bits = bits;
         let mut control = [u8::MAX; 64];
         let mut input_lane = 0;
         for block in 0..64 / 8 {
@@ -8136,13 +8136,13 @@ impl Simd for Neon {
         self.swizzle_dyn_precise_u8x64(values, control)
     }
     #[inline(always)]
-    fn expand_merge_u8x64(
+    fn expand_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        let mask_bits = self.to_bitmask_mask8x64(mask);
+        let mask_bits = bits;
         let mut control = [u8::MAX; 64];
         let mut input_lane = 0;
         for block in 0..64 / 8 {
