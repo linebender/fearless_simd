@@ -151,6 +151,9 @@ pub(crate) trait Level {
         let mut methods = vec![];
         for vec_ty in SIMD_TYPES {
             for op in ops_for_type(vec_ty) {
+                if matches!(op.kind, crate::ops::OpKind::TraitDefaultMethod) {
+                    continue;
+                }
                 if op.method == "simd_ne" && self.has_native_simd_ne(vec_ty) {
                     // Recurse through native inequality for wide vectors, rather than
                     // inheriting the default that negates a (possibly wide) equality.

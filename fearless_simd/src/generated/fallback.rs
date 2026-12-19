@@ -1819,17 +1819,17 @@ impl Simd for Fallback {
         Bytes::from_bytes(result)
     }
     #[inline(always)]
-    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        self.compress_merge_u8x16(values, mask, u8x16::splat(self, 0))
+    fn compress_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
+        self.compress_merge_bitmask_u8x16(values, bits, u8x16::splat(self, 0))
     }
     #[inline(always)]
-    fn compress_merge_u8x16(
+    fn compress_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        let mask = self.to_bitmask_mask8x16(mask);
+        let mask = bits;
         let mut merge_padded = [0u8; 16 + 1];
         merge_padded[..16].copy_from_slice(&*merge);
         let mut compacted = merge_padded;
@@ -1844,17 +1844,17 @@ impl Simd for Fallback {
         result
     }
     #[inline(always)]
-    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        self.expand_merge_u8x16(values, mask, u8x16::splat(self, 0))
+    fn expand_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
+        self.expand_merge_bitmask_u8x16(values, bits, u8x16::splat(self, 0))
     }
     #[inline(always)]
-    fn expand_merge_u8x16(
+    fn expand_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        let mask = self.to_bitmask_mask8x16(mask);
+        let mask = bits;
         let mut result = merge;
         let mut input_lane = 0;
         for output_lane in 0..16 {
@@ -3981,52 +3981,40 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
-    fn compress_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    fn compress_bitmask_u16x8(self, values: u16x8<Self>, bits: u64) -> u16x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 8);
+        Bytes::from_bytes(self.compress_bitmask_u8x16(Bytes::to_bytes(values), bits))
     }
     #[inline(always)]
-    fn compress_merge_u16x8(
+    fn compress_merge_bitmask_u16x8(
         self,
         values: u16x8<Self>,
-        mask: mask16x8<Self>,
+        bits: u64,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x16(
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 8);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x16(
             Bytes::to_bytes(values),
-            mask,
+            bits,
             Bytes::to_bytes(merge),
         ))
     }
     #[inline(always)]
-    fn expand_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    fn expand_bitmask_u16x8(self, values: u16x8<Self>, bits: u64) -> u16x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 8);
+        Bytes::from_bytes(self.expand_bitmask_u8x16(Bytes::to_bytes(values), bits))
     }
     #[inline(always)]
-    fn expand_merge_u16x8(
+    fn expand_merge_bitmask_u16x8(
         self,
         values: u16x8<Self>,
-        mask: mask16x8<Self>,
+        bits: u64,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x16(
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 8);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x16(
             Bytes::to_bytes(values),
-            mask,
+            bits,
             Bytes::to_bytes(merge),
         ))
     }
@@ -5513,52 +5501,40 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
-    fn compress_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    fn compress_bitmask_u32x4(self, values: u32x4<Self>, bits: u64) -> u32x4<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 4);
+        Bytes::from_bytes(self.compress_bitmask_u8x16(Bytes::to_bytes(values), bits))
     }
     #[inline(always)]
-    fn compress_merge_u32x4(
+    fn compress_merge_bitmask_u32x4(
         self,
         values: u32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x16(
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 4);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x16(
             Bytes::to_bytes(values),
-            mask,
+            bits,
             Bytes::to_bytes(merge),
         ))
     }
     #[inline(always)]
-    fn expand_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    fn expand_bitmask_u32x4(self, values: u32x4<Self>, bits: u64) -> u32x4<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 4);
+        Bytes::from_bytes(self.expand_bitmask_u8x16(Bytes::to_bytes(values), bits))
     }
     #[inline(always)]
-    fn expand_merge_u32x4(
+    fn expand_merge_bitmask_u32x4(
         self,
         values: u32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x16(
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 4);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x16(
             Bytes::to_bytes(values),
-            mask,
+            bits,
             Bytes::to_bytes(merge),
         ))
     }
@@ -6937,52 +6913,40 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
-    fn compress_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x16(Bytes::to_bytes(values), mask))
+    fn compress_bitmask_u64x2(self, values: u64x2<Self>, bits: u64) -> u64x2<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 2);
+        Bytes::from_bytes(self.compress_bitmask_u8x16(Bytes::to_bytes(values), bits))
     }
     #[inline(always)]
-    fn compress_merge_u64x2(
+    fn compress_merge_bitmask_u64x2(
         self,
         values: u64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x16(
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 2);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x16(
             Bytes::to_bytes(values),
-            mask,
+            bits,
             Bytes::to_bytes(merge),
         ))
     }
     #[inline(always)]
-    fn expand_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x16(Bytes::to_bytes(values), mask))
+    fn expand_bitmask_u64x2(self, values: u64x2<Self>, bits: u64) -> u64x2<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 2);
+        Bytes::from_bytes(self.expand_bitmask_u8x16(Bytes::to_bytes(values), bits))
     }
     #[inline(always)]
-    fn expand_merge_u64x2(
+    fn expand_merge_bitmask_u64x2(
         self,
         values: u64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        let mask = mask8x16 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x16(
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 2);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x16(
             Bytes::to_bytes(values),
-            mask,
+            bits,
             Bytes::to_bytes(merge),
         ))
     }
@@ -7599,17 +7563,17 @@ impl Simd for Fallback {
         Bytes::from_bytes(result)
     }
     #[inline(always)]
-    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        self.compress_merge_u8x32(values, mask, u8x32::splat(self, 0))
+    fn compress_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
+        self.compress_merge_bitmask_u8x32(values, bits, u8x32::splat(self, 0))
     }
     #[inline(always)]
-    fn compress_merge_u8x32(
+    fn compress_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        let mask = self.to_bitmask_mask8x32(mask);
+        let mask = bits;
         let mut merge_padded = [0u8; 32 + 1];
         merge_padded[..32].copy_from_slice(&*merge);
         let mut compacted = merge_padded;
@@ -7624,17 +7588,17 @@ impl Simd for Fallback {
         result
     }
     #[inline(always)]
-    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        self.expand_merge_u8x32(values, mask, u8x32::splat(self, 0))
+    fn expand_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
+        self.expand_merge_bitmask_u8x32(values, bits, u8x32::splat(self, 0))
     }
     #[inline(always)]
-    fn expand_merge_u8x32(
+    fn expand_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        let mask = self.to_bitmask_mask8x32(mask);
+        let mask = bits;
         let mut result = merge;
         let mut input_lane = 0;
         for output_lane in 0..32 {
@@ -8203,17 +8167,17 @@ impl Simd for Fallback {
         Bytes::from_bytes(result)
     }
     #[inline(always)]
-    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        self.compress_merge_u8x64(values, mask, u8x64::splat(self, 0))
+    fn compress_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
+        self.compress_merge_bitmask_u8x64(values, bits, u8x64::splat(self, 0))
     }
     #[inline(always)]
-    fn compress_merge_u8x64(
+    fn compress_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        let mask = self.to_bitmask_mask8x64(mask);
+        let mask = bits;
         let mut merge_padded = [0u8; 64 + 1];
         merge_padded[..64].copy_from_slice(&*merge);
         let mut compacted = merge_padded;
@@ -8228,17 +8192,17 @@ impl Simd for Fallback {
         result
     }
     #[inline(always)]
-    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        self.expand_merge_u8x64(values, mask, u8x64::splat(self, 0))
+    fn expand_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
+        self.expand_merge_bitmask_u8x64(values, bits, u8x64::splat(self, 0))
     }
     #[inline(always)]
-    fn expand_merge_u8x64(
+    fn expand_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        let mask = self.to_bitmask_mask8x64(mask);
+        let mask = bits;
         let mut result = merge;
         let mut input_lane = 0;
         for output_lane in 0..64 {

@@ -1871,25 +1871,20 @@ impl Simd for Avx512 {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+    fn compress_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u8x16<Avx512>,
-                mask: mask8x16<Avx512>,
-            ) -> u8x16<Avx512> {
-                _mm_maskz_compress_epi8(u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u8x16<Avx512>, bits: u64) -> u8x16<Avx512> {
+                _mm_maskz_compress_epi8(bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u8x16(
+    fn compress_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
         crate::kernel!(
@@ -1897,34 +1892,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u8x16<Avx512>,
-                mask: mask8x16<Avx512>,
+                bits: u64,
                 merge: u8x16<Avx512>,
             ) -> u8x16<Avx512> {
-                _mm_mask_compress_epi8(merge.into(), u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+                _mm_mask_compress_epi8(merge.into(), bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+    fn expand_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u8x16<Avx512>,
-                mask: mask8x16<Avx512>,
-            ) -> u8x16<Avx512> {
-                _mm_maskz_expand_epi8(u64::from((mask).val) as u16, values.into()).simd_into(token)
+            fn kernel(token: Avx512, values: u8x16<Avx512>, bits: u64) -> u8x16<Avx512> {
+                _mm_maskz_expand_epi8(bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u8x16(
+    fn expand_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
         crate::kernel!(
@@ -1932,14 +1922,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u8x16<Avx512>,
-                mask: mask8x16<Avx512>,
+                bits: u64,
                 merge: u8x16<Avx512>,
             ) -> u8x16<Avx512> {
-                _mm_mask_expand_epi8(merge.into(), u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+                _mm_mask_expand_epi8(merge.into(), bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -3374,25 +3363,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
+    fn compress_bitmask_u16x8(self, values: u16x8<Self>, bits: u64) -> u16x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u16x8<Avx512>,
-                mask: mask16x8<Avx512>,
-            ) -> u16x8<Avx512> {
-                _mm_maskz_compress_epi16(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u16x8<Avx512>, bits: u64) -> u16x8<Avx512> {
+                _mm_maskz_compress_epi16(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u16x8(
+    fn compress_merge_bitmask_u16x8(
         self,
         values: u16x8<Self>,
-        mask: mask16x8<Self>,
+        bits: u64,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
         crate::kernel!(
@@ -3400,34 +3384,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u16x8<Avx512>,
-                mask: mask16x8<Avx512>,
+                bits: u64,
                 merge: u16x8<Avx512>,
             ) -> u16x8<Avx512> {
-                _mm_mask_compress_epi16(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm_mask_compress_epi16(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
+    fn expand_bitmask_u16x8(self, values: u16x8<Self>, bits: u64) -> u16x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u16x8<Avx512>,
-                mask: mask16x8<Avx512>,
-            ) -> u16x8<Avx512> {
-                _mm_maskz_expand_epi16(u64::from((mask).val) as u8, values.into()).simd_into(token)
+            fn kernel(token: Avx512, values: u16x8<Avx512>, bits: u64) -> u16x8<Avx512> {
+                _mm_maskz_expand_epi16(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u16x8(
+    fn expand_merge_bitmask_u16x8(
         self,
         values: u16x8<Self>,
-        mask: mask16x8<Self>,
+        bits: u64,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
         crate::kernel!(
@@ -3435,14 +3414,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u16x8<Avx512>,
-                mask: mask16x8<Avx512>,
+                bits: u64,
                 merge: u16x8<Avx512>,
             ) -> u16x8<Avx512> {
-                _mm_mask_expand_epi16(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm_mask_expand_epi16(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -4843,25 +4821,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
+    fn compress_bitmask_u32x4(self, values: u32x4<Self>, bits: u64) -> u32x4<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u32x4<Avx512>,
-                mask: mask32x4<Avx512>,
-            ) -> u32x4<Avx512> {
-                _mm_maskz_compress_epi32(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u32x4<Avx512>, bits: u64) -> u32x4<Avx512> {
+                _mm_maskz_compress_epi32(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u32x4(
+    fn compress_merge_bitmask_u32x4(
         self,
         values: u32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
         crate::kernel!(
@@ -4869,34 +4842,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u32x4<Avx512>,
-                mask: mask32x4<Avx512>,
+                bits: u64,
                 merge: u32x4<Avx512>,
             ) -> u32x4<Avx512> {
-                _mm_mask_compress_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm_mask_compress_epi32(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
+    fn expand_bitmask_u32x4(self, values: u32x4<Self>, bits: u64) -> u32x4<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u32x4<Avx512>,
-                mask: mask32x4<Avx512>,
-            ) -> u32x4<Avx512> {
-                _mm_maskz_expand_epi32(u64::from((mask).val) as u8, values.into()).simd_into(token)
+            fn kernel(token: Avx512, values: u32x4<Avx512>, bits: u64) -> u32x4<Avx512> {
+                _mm_maskz_expand_epi32(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u32x4(
+    fn expand_merge_bitmask_u32x4(
         self,
         values: u32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
         crate::kernel!(
@@ -4904,14 +4872,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u32x4<Avx512>,
-                mask: mask32x4<Avx512>,
+                bits: u64,
                 merge: u32x4<Avx512>,
             ) -> u32x4<Avx512> {
-                _mm_mask_expand_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm_mask_expand_epi32(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -6909,25 +6876,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
+    fn compress_bitmask_u64x2(self, values: u64x2<Self>, bits: u64) -> u64x2<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u64x2<Avx512>,
-                mask: mask64x2<Avx512>,
-            ) -> u64x2<Avx512> {
-                _mm_maskz_compress_epi64(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u64x2<Avx512>, bits: u64) -> u64x2<Avx512> {
+                _mm_maskz_compress_epi64(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u64x2(
+    fn compress_merge_bitmask_u64x2(
         self,
         values: u64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
         crate::kernel!(
@@ -6935,34 +6897,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u64x2<Avx512>,
-                mask: mask64x2<Avx512>,
+                bits: u64,
                 merge: u64x2<Avx512>,
             ) -> u64x2<Avx512> {
-                _mm_mask_compress_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm_mask_compress_epi64(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
+    fn expand_bitmask_u64x2(self, values: u64x2<Self>, bits: u64) -> u64x2<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u64x2<Avx512>,
-                mask: mask64x2<Avx512>,
-            ) -> u64x2<Avx512> {
-                _mm_maskz_expand_epi64(u64::from((mask).val) as u8, values.into()).simd_into(token)
+            fn kernel(token: Avx512, values: u64x2<Avx512>, bits: u64) -> u64x2<Avx512> {
+                _mm_maskz_expand_epi64(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u64x2(
+    fn expand_merge_bitmask_u64x2(
         self,
         values: u64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
         crate::kernel!(
@@ -6970,14 +6927,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u64x2<Avx512>,
-                mask: mask64x2<Avx512>,
+                bits: u64,
                 merge: u64x2<Avx512>,
             ) -> u64x2<Avx512> {
-                _mm_mask_expand_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm_mask_expand_epi64(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -9109,25 +9065,20 @@ impl Simd for Avx512 {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+    fn compress_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u8x32<Avx512>,
-                mask: mask8x32<Avx512>,
-            ) -> u8x32<Avx512> {
-                _mm256_maskz_compress_epi8(u64::from((mask).val) as u32, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u8x32<Avx512>, bits: u64) -> u8x32<Avx512> {
+                _mm256_maskz_compress_epi8(bits as u32, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u8x32(
+    fn compress_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
         crate::kernel!(
@@ -9135,35 +9086,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u8x32<Avx512>,
-                mask: mask8x32<Avx512>,
+                bits: u64,
                 merge: u8x32<Avx512>,
             ) -> u8x32<Avx512> {
-                _mm256_mask_compress_epi8(merge.into(), u64::from((mask).val) as u32, values.into())
-                    .simd_into(token)
+                _mm256_mask_compress_epi8(merge.into(), bits as u32, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+    fn expand_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u8x32<Avx512>,
-                mask: mask8x32<Avx512>,
-            ) -> u8x32<Avx512> {
-                _mm256_maskz_expand_epi8(u64::from((mask).val) as u32, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u8x32<Avx512>, bits: u64) -> u8x32<Avx512> {
+                _mm256_maskz_expand_epi8(bits as u32, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u8x32(
+    fn expand_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
         crate::kernel!(
@@ -9171,14 +9116,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u8x32<Avx512>,
-                mask: mask8x32<Avx512>,
+                bits: u64,
                 merge: u8x32<Avx512>,
             ) -> u8x32<Avx512> {
-                _mm256_mask_expand_epi8(merge.into(), u64::from((mask).val) as u32, values.into())
-                    .simd_into(token)
+                _mm256_mask_expand_epi8(merge.into(), bits as u32, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
@@ -10592,25 +10536,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
+    fn compress_bitmask_u16x16(self, values: u16x16<Self>, bits: u64) -> u16x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u16x16<Avx512>,
-                mask: mask16x16<Avx512>,
-            ) -> u16x16<Avx512> {
-                _mm256_maskz_compress_epi16(u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u16x16<Avx512>, bits: u64) -> u16x16<Avx512> {
+                _mm256_maskz_compress_epi16(bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u16x16(
+    fn compress_merge_bitmask_u16x16(
         self,
         values: u16x16<Self>,
-        mask: mask16x16<Self>,
+        bits: u64,
         merge: u16x16<Self>,
     ) -> u16x16<Self> {
         crate::kernel!(
@@ -10618,39 +10557,30 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u16x16<Avx512>,
-                mask: mask16x16<Avx512>,
+                bits: u64,
                 merge: u16x16<Avx512>,
             ) -> u16x16<Avx512> {
-                _mm256_mask_compress_epi16(
-                    merge.into(),
-                    u64::from((mask).val) as u16,
-                    values.into(),
-                )
-                .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
-    }
-    #[inline(always)]
-    fn expand_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u16x16<Avx512>,
-                mask: mask16x16<Avx512>,
-            ) -> u16x16<Avx512> {
-                _mm256_maskz_expand_epi16(u64::from((mask).val) as u16, values.into())
+                _mm256_mask_compress_epi16(merge.into(), bits as u16, values.into())
                     .simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_merge_u16x16(
+    fn expand_bitmask_u16x16(self, values: u16x16<Self>, bits: u64) -> u16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, values: u16x16<Avx512>, bits: u64) -> u16x16<Avx512> {
+                _mm256_maskz_expand_epi16(bits as u16, values.into()).simd_into(token)
+            }
+        );
+        kernel(self, values, bits)
+    }
+    #[inline(always)]
+    fn expand_merge_bitmask_u16x16(
         self,
         values: u16x16<Self>,
-        mask: mask16x16<Self>,
+        bits: u64,
         merge: u16x16<Self>,
     ) -> u16x16<Self> {
         crate::kernel!(
@@ -10658,14 +10588,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u16x16<Avx512>,
-                mask: mask16x16<Avx512>,
+                bits: u64,
                 merge: u16x16<Avx512>,
             ) -> u16x16<Avx512> {
-                _mm256_mask_expand_epi16(merge.into(), u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+                _mm256_mask_expand_epi16(merge.into(), bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
@@ -12056,25 +11985,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
+    fn compress_bitmask_u32x8(self, values: u32x8<Self>, bits: u64) -> u32x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u32x8<Avx512>,
-                mask: mask32x8<Avx512>,
-            ) -> u32x8<Avx512> {
-                _mm256_maskz_compress_epi32(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u32x8<Avx512>, bits: u64) -> u32x8<Avx512> {
+                _mm256_maskz_compress_epi32(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u32x8(
+    fn compress_merge_bitmask_u32x8(
         self,
         values: u32x8<Self>,
-        mask: mask32x8<Self>,
+        bits: u64,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
         crate::kernel!(
@@ -12082,35 +12006,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u32x8<Avx512>,
-                mask: mask32x8<Avx512>,
+                bits: u64,
                 merge: u32x8<Avx512>,
             ) -> u32x8<Avx512> {
-                _mm256_mask_compress_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm256_mask_compress_epi32(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
+    fn expand_bitmask_u32x8(self, values: u32x8<Self>, bits: u64) -> u32x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u32x8<Avx512>,
-                mask: mask32x8<Avx512>,
-            ) -> u32x8<Avx512> {
-                _mm256_maskz_expand_epi32(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u32x8<Avx512>, bits: u64) -> u32x8<Avx512> {
+                _mm256_maskz_expand_epi32(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u32x8(
+    fn expand_merge_bitmask_u32x8(
         self,
         values: u32x8<Self>,
-        mask: mask32x8<Self>,
+        bits: u64,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
         crate::kernel!(
@@ -12118,14 +12036,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u32x8<Avx512>,
-                mask: mask32x8<Avx512>,
+                bits: u64,
                 merge: u32x8<Avx512>,
             ) -> u32x8<Avx512> {
-                _mm256_mask_expand_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm256_mask_expand_epi32(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
@@ -14080,25 +13997,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
+    fn compress_bitmask_u64x4(self, values: u64x4<Self>, bits: u64) -> u64x4<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u64x4<Avx512>,
-                mask: mask64x4<Avx512>,
-            ) -> u64x4<Avx512> {
-                _mm256_maskz_compress_epi64(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u64x4<Avx512>, bits: u64) -> u64x4<Avx512> {
+                _mm256_maskz_compress_epi64(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u64x4(
+    fn compress_merge_bitmask_u64x4(
         self,
         values: u64x4<Self>,
-        mask: mask64x4<Self>,
+        bits: u64,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
         crate::kernel!(
@@ -14106,35 +14018,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u64x4<Avx512>,
-                mask: mask64x4<Avx512>,
+                bits: u64,
                 merge: u64x4<Avx512>,
             ) -> u64x4<Avx512> {
-                _mm256_mask_compress_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm256_mask_compress_epi64(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
+    fn expand_bitmask_u64x4(self, values: u64x4<Self>, bits: u64) -> u64x4<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u64x4<Avx512>,
-                mask: mask64x4<Avx512>,
-            ) -> u64x4<Avx512> {
-                _mm256_maskz_expand_epi64(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u64x4<Avx512>, bits: u64) -> u64x4<Avx512> {
+                _mm256_maskz_expand_epi64(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u64x4(
+    fn expand_merge_bitmask_u64x4(
         self,
         values: u64x4<Self>,
-        mask: mask64x4<Self>,
+        bits: u64,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
         crate::kernel!(
@@ -14142,14 +14048,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u64x4<Avx512>,
-                mask: mask64x4<Avx512>,
+                bits: u64,
                 merge: u64x4<Avx512>,
             ) -> u64x4<Avx512> {
-                _mm256_mask_expand_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm256_mask_expand_epi64(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
@@ -16264,25 +16169,20 @@ impl Simd for Avx512 {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+    fn compress_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u8x64<Avx512>,
-                mask: mask8x64<Avx512>,
-            ) -> u8x64<Avx512> {
-                _mm512_maskz_compress_epi8(u64::from((mask).val) as u64, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u8x64<Avx512>, bits: u64) -> u8x64<Avx512> {
+                _mm512_maskz_compress_epi8(bits as u64, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u8x64(
+    fn compress_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
         crate::kernel!(
@@ -16290,35 +16190,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u8x64<Avx512>,
-                mask: mask8x64<Avx512>,
+                bits: u64,
                 merge: u8x64<Avx512>,
             ) -> u8x64<Avx512> {
-                _mm512_mask_compress_epi8(merge.into(), u64::from((mask).val) as u64, values.into())
-                    .simd_into(token)
+                _mm512_mask_compress_epi8(merge.into(), bits as u64, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+    fn expand_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u8x64<Avx512>,
-                mask: mask8x64<Avx512>,
-            ) -> u8x64<Avx512> {
-                _mm512_maskz_expand_epi8(u64::from((mask).val) as u64, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u8x64<Avx512>, bits: u64) -> u8x64<Avx512> {
+                _mm512_maskz_expand_epi8(bits as u64, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u8x64(
+    fn expand_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
         crate::kernel!(
@@ -16326,14 +16220,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u8x64<Avx512>,
-                mask: mask8x64<Avx512>,
+                bits: u64,
                 merge: u8x64<Avx512>,
             ) -> u8x64<Avx512> {
-                _mm512_mask_expand_epi8(merge.into(), u64::from((mask).val) as u64, values.into())
-                    .simd_into(token)
+                _mm512_mask_expand_epi8(merge.into(), bits as u64, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
@@ -17732,25 +17625,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
+    fn compress_bitmask_u16x32(self, values: u16x32<Self>, bits: u64) -> u16x32<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u16x32<Avx512>,
-                mask: mask16x32<Avx512>,
-            ) -> u16x32<Avx512> {
-                _mm512_maskz_compress_epi16(u64::from((mask).val) as u32, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u16x32<Avx512>, bits: u64) -> u16x32<Avx512> {
+                _mm512_maskz_compress_epi16(bits as u32, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u16x32(
+    fn compress_merge_bitmask_u16x32(
         self,
         values: u16x32<Self>,
-        mask: mask16x32<Self>,
+        bits: u64,
         merge: u16x32<Self>,
     ) -> u16x32<Self> {
         crate::kernel!(
@@ -17758,39 +17646,30 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u16x32<Avx512>,
-                mask: mask16x32<Avx512>,
+                bits: u64,
                 merge: u16x32<Avx512>,
             ) -> u16x32<Avx512> {
-                _mm512_mask_compress_epi16(
-                    merge.into(),
-                    u64::from((mask).val) as u32,
-                    values.into(),
-                )
-                .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
-    }
-    #[inline(always)]
-    fn expand_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u16x32<Avx512>,
-                mask: mask16x32<Avx512>,
-            ) -> u16x32<Avx512> {
-                _mm512_maskz_expand_epi16(u64::from((mask).val) as u32, values.into())
+                _mm512_mask_compress_epi16(merge.into(), bits as u32, values.into())
                     .simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_merge_u16x32(
+    fn expand_bitmask_u16x32(self, values: u16x32<Self>, bits: u64) -> u16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, values: u16x32<Avx512>, bits: u64) -> u16x32<Avx512> {
+                _mm512_maskz_expand_epi16(bits as u32, values.into()).simd_into(token)
+            }
+        );
+        kernel(self, values, bits)
+    }
+    #[inline(always)]
+    fn expand_merge_bitmask_u16x32(
         self,
         values: u16x32<Self>,
-        mask: mask16x32<Self>,
+        bits: u64,
         merge: u16x32<Self>,
     ) -> u16x32<Self> {
         crate::kernel!(
@@ -17798,14 +17677,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u16x32<Avx512>,
-                mask: mask16x32<Avx512>,
+                bits: u64,
                 merge: u16x32<Avx512>,
             ) -> u16x32<Avx512> {
-                _mm512_mask_expand_epi16(merge.into(), u64::from((mask).val) as u32, values.into())
-                    .simd_into(token)
+                _mm512_mask_expand_epi16(merge.into(), bits as u32, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
@@ -19232,25 +19110,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
+    fn compress_bitmask_u32x16(self, values: u32x16<Self>, bits: u64) -> u32x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u32x16<Avx512>,
-                mask: mask32x16<Avx512>,
-            ) -> u32x16<Avx512> {
-                _mm512_maskz_compress_epi32(u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u32x16<Avx512>, bits: u64) -> u32x16<Avx512> {
+                _mm512_maskz_compress_epi32(bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u32x16(
+    fn compress_merge_bitmask_u32x16(
         self,
         values: u32x16<Self>,
-        mask: mask32x16<Self>,
+        bits: u64,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
         crate::kernel!(
@@ -19258,39 +19131,30 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u32x16<Avx512>,
-                mask: mask32x16<Avx512>,
+                bits: u64,
                 merge: u32x16<Avx512>,
             ) -> u32x16<Avx512> {
-                _mm512_mask_compress_epi32(
-                    merge.into(),
-                    u64::from((mask).val) as u16,
-                    values.into(),
-                )
-                .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
-    }
-    #[inline(always)]
-    fn expand_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u32x16<Avx512>,
-                mask: mask32x16<Avx512>,
-            ) -> u32x16<Avx512> {
-                _mm512_maskz_expand_epi32(u64::from((mask).val) as u16, values.into())
+                _mm512_mask_compress_epi32(merge.into(), bits as u16, values.into())
                     .simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_merge_u32x16(
+    fn expand_bitmask_u32x16(self, values: u32x16<Self>, bits: u64) -> u32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx512, values: u32x16<Avx512>, bits: u64) -> u32x16<Avx512> {
+                _mm512_maskz_expand_epi32(bits as u16, values.into()).simd_into(token)
+            }
+        );
+        kernel(self, values, bits)
+    }
+    #[inline(always)]
+    fn expand_merge_bitmask_u32x16(
         self,
         values: u32x16<Self>,
-        mask: mask32x16<Self>,
+        bits: u64,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
         crate::kernel!(
@@ -19298,14 +19162,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u32x16<Avx512>,
-                mask: mask32x16<Avx512>,
+                bits: u64,
                 merge: u32x16<Avx512>,
             ) -> u32x16<Avx512> {
-                _mm512_mask_expand_epi32(merge.into(), u64::from((mask).val) as u16, values.into())
-                    .simd_into(token)
+                _mm512_mask_expand_epi32(merge.into(), bits as u16, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
@@ -21293,25 +21156,20 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn compress_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
+    fn compress_bitmask_u64x8(self, values: u64x8<Self>, bits: u64) -> u64x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u64x8<Avx512>,
-                mask: mask64x8<Avx512>,
-            ) -> u64x8<Avx512> {
-                _mm512_maskz_compress_epi64(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u64x8<Avx512>, bits: u64) -> u64x8<Avx512> {
+                _mm512_maskz_compress_epi64(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u64x8(
+    fn compress_merge_bitmask_u64x8(
         self,
         values: u64x8<Self>,
-        mask: mask64x8<Self>,
+        bits: u64,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
         crate::kernel!(
@@ -21319,35 +21177,29 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u64x8<Avx512>,
-                mask: mask64x8<Avx512>,
+                bits: u64,
                 merge: u64x8<Avx512>,
             ) -> u64x8<Avx512> {
-                _mm512_mask_compress_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm512_mask_compress_epi64(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
+    fn expand_bitmask_u64x8(self, values: u64x8<Self>, bits: u64) -> u64x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(
-                token: Avx512,
-                values: u64x8<Avx512>,
-                mask: mask64x8<Avx512>,
-            ) -> u64x8<Avx512> {
-                _mm512_maskz_expand_epi64(u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+            fn kernel(token: Avx512, values: u64x8<Avx512>, bits: u64) -> u64x8<Avx512> {
+                _mm512_maskz_expand_epi64(bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u64x8(
+    fn expand_merge_bitmask_u64x8(
         self,
         values: u64x8<Self>,
-        mask: mask64x8<Self>,
+        bits: u64,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
         crate::kernel!(
@@ -21355,14 +21207,13 @@ impl Simd for Avx512 {
             fn kernel(
                 token: Avx512,
                 values: u64x8<Avx512>,
-                mask: mask64x8<Avx512>,
+                bits: u64,
                 merge: u64x8<Avx512>,
             ) -> u64x8<Avx512> {
-                _mm512_mask_expand_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
-                    .simd_into(token)
+                _mm512_mask_expand_epi64(merge.into(), bits as u8, values.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
