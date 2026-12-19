@@ -1352,6 +1352,8 @@ impl X86 {
     /// Reuse native dword/qword compaction, joining the halves with register permutations.
     fn handle_avx2_wide_dword_compact(&self, op: Op, vec_ty: &VecType) -> TokenStream {
         assert!(*self == Self::Avx2, "wide dword compaction requires AVX2");
+        // Use the trait default that routes through unsigned int implementation.
+        // Saves build time by not duplicating the complex implementation for every type.
         if vec_ty.scalar == ScalarType::Int {
             return TokenStream::new();
         }
@@ -1942,6 +1944,7 @@ impl X86 {
     fn handle_avx512_compact_op(&self, op: Op, vec_ty: &VecType) -> TokenStream {
         assert!(*self == Self::Avx512, "compact intrinsics require AVX-512");
         if matches!(vec_ty.scalar, ScalarType::Int | ScalarType::Float) {
+            // route through trait default to avoid duplicating the code for every type
             return TokenStream::new();
         }
         let prefix = match vec_ty.n_bits() {
