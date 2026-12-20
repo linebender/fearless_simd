@@ -6,9 +6,22 @@ Subheadings to categorize changes are `added, changed, deprecated, removed, fixe
 
 -->
 
-The latest published Fearless SIMD release is [1.3.0](#130-2026-11-24) which was released on 2026-11-24.
-You can find its changes [documented below](#130-2026-11-24).
+The latest published Fearless SIMD release is [1.4.0](#140-2026-12-22) which was released on 2026-12-22.
+You can find its changes [documented below](#140-2026-12-22).
 The latest `fearless_simd_macros` release is 0.1.0 which was released on 2026-09-21.
+
+## [1.4.0][] (2026-12-22)
+
+This release has an [MSRV][] of 1.89.
+
+### Added
+
+- Added `SimdInt::saturating_abs` and `SimdInt::saturating_neg` for all integer vectors, saturating at the numeric bounds instead of wrapping on overflow. ([#450][] by [@RunDevelopment][])
+- Added support for building `fearless_simd` with neither the `std` nor `libm` features enabled. In that configuration, only the floating-point operations that require scalar float math (`sqrt`, `floor`, `ceil`, `round`, `round_ties_even`, `trunc`, `fract`, `mul_add_precise`, and `mul_sub_precise`) are unavailable; all other operations remain available. ([#453][] by [@Dr-Emann][])
+
+### Changed
+
+- `compress` and `expand` now use shared default implementations on the `Simd` trait instead of duplicating them across backends, reducing compile times. ([#451][] by [@Shnatsel][])
 
 ## [1.3.0][] (2026-11-24)
 
@@ -515,7 +528,11 @@ No changelog was kept for this release.
 [#440]: https://github.com/linebender/fearless_simd/pull/440
 [#442]: https://github.com/linebender/fearless_simd/pull/442
 [#446]: https://github.com/linebender/fearless_simd/pull/446
+[#450]: https://github.com/linebender/fearless_simd/pull/450
+[#451]: https://github.com/linebender/fearless_simd/pull/451
+[#453]: https://github.com/linebender/fearless_simd/pull/453
 
+[1.4.0]: https://github.com/linebender/fearless_simd/compare/fearless_simd-v1.3.0...fearless_simd-v1.4.0
 [1.3.0]: https://github.com/linebender/fearless_simd/compare/fearless_simd-v1.2.0...fearless_simd-v1.3.0
 [1.2.0]: https://github.com/linebender/fearless_simd/compare/fearless_simd-v1.1.0...fearless_simd-v1.2.0
 [1.1.0]: https://github.com/linebender/fearless_simd/compare/v1.0.0...fearless_simd-v1.1.0
