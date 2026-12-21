@@ -166,15 +166,16 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn expand_merge_f32x4(
+    fn expand_merge_bitmask_f32x4(
         self,
         values: f32x4<Self>,
-        mask: mask32x4<Self>,
+        bits: u64,
         merge: f32x4<Self>,
     ) -> f32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
+        let bits = bits as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
         let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask32x4(bits as u64);
         self.select_f32x4(mask, expanded, merge)
     }
     #[inline(always)]
@@ -1580,11 +1581,11 @@ impl Simd for Avx2 {
         Bytes::from_bytes(result_bytes)
     }
     #[inline(always)]
-    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+    fn compress_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u8x16<Avx2>, mask: mask8x16<Avx2>) -> u8x16<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x16(mask) as u16;
+            fn kernel(token: Avx2, values: u8x16<Avx2>, bits: u64) -> u8x16<Avx2> {
+                let mask_bits = bits as u16;
                 let low_mask = (usize::from(mask_bits)) & 0xff;
                 let high_mask = (usize::from(mask_bits)) >> 8;
                 let low_control = crate::support::COMPRESS_8_CONTROLS[low_mask];
@@ -1599,13 +1600,13 @@ impl Simd for Avx2 {
                 compressed.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u8x16(
+    fn compress_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
         crate::kernel!(
@@ -1613,10 +1614,10 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u8x16<Avx2>,
-                mask: mask8x16<Avx2>,
+                bits: u64,
                 merge: u8x16<Avx2>,
             ) -> u8x16<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x16(mask) as u16;
+                let mask_bits = bits as u16;
                 let low_mask = (usize::from(mask_bits)) & 0xff;
                 let high_mask = (usize::from(mask_bits)) >> 8;
                 let low_control = crate::support::COMPRESS_8_CONTROLS[low_mask];
@@ -1635,14 +1636,14 @@ impl Simd for Avx2 {
                 _mm_blendv_epi8(merge.into(), compressed, prefix).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+    fn expand_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u8x16<Avx2>, mask: mask8x16<Avx2>) -> u8x16<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x16(mask) as u16;
+            fn kernel(token: Avx2, values: u8x16<Avx2>, bits: u64) -> u8x16<Avx2> {
+                let mask_bits = bits as u16;
                 let low_mask = (usize::from(mask_bits)) & 0xff;
                 let high_mask = (usize::from(mask_bits)) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -1655,13 +1656,13 @@ impl Simd for Avx2 {
                 expanded.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u8x16(
+    fn expand_merge_bitmask_u8x16(
         self,
         values: u8x16<Self>,
-        mask: mask8x16<Self>,
+        bits: u64,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
         crate::kernel!(
@@ -1669,10 +1670,10 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u8x16<Avx2>,
-                mask: mask8x16<Avx2>,
+                bits: u64,
                 merge: u8x16<Avx2>,
             ) -> u8x16<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x16(mask) as u16;
+                let mask_bits = bits as u16;
                 let low_mask = (usize::from(mask_bits)) & 0xff;
                 let high_mask = (usize::from(mask_bits)) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -1682,10 +1683,11 @@ impl Simd for Avx2 {
                 let high_control = high_control + high_base;
                 let control = _mm_set_epi64x(high_control.cast_signed(), low_control.cast_signed());
                 let expanded = _mm_shuffle_epi8(values.into(), control);
+                let mask = token.from_bitmask_mask8x16(u64::from(mask_bits));
                 _mm_blendv_epi8(merge.into(), expanded, mask.into()).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -5586,15 +5588,16 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn expand_merge_f64x2(
+    fn expand_merge_bitmask_f64x2(
         self,
         values: f64x2<Self>,
-        mask: mask64x2<Self>,
+        bits: u64,
         merge: f64x2<Self>,
     ) -> f64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
+        let bits = bits as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
         let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask64x2(bits as u64);
         self.select_f64x2(mask, expanded, merge)
     }
     #[inline(always)]
@@ -7704,10 +7707,10 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn expand_merge_f32x8(
+    fn expand_merge_bitmask_f32x8(
         self,
         values: f32x8<Self>,
-        mask: mask32x8<Self>,
+        bits: u64,
         merge: f32x8<Self>,
     ) -> f32x8<Self> {
         crate::kernel!(
@@ -7715,10 +7718,11 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: f32x8<Avx2>,
-                mask: mask32x8<Avx2>,
+                bits: u64,
                 merge: f32x8<Avx2>,
             ) -> f32x8<Avx2> {
-                let bits = token.to_bitmask_mask32x8(mask) as usize & 255;
+                let bits = bits as usize & 255;
+                let mask = token.from_bitmask_mask32x8(bits as u64);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::EXPAND_32[bits],
                 );
@@ -7729,7 +7733,7 @@ impl Simd for Avx2 {
                 _mm256_castsi256_ps(result).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn neg_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
@@ -9017,11 +9021,11 @@ impl Simd for Avx2 {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+    fn compress_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u8x32<Avx2>, mask: mask8x32<Avx2>) -> u8x32<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x32(mask);
+            fn kernel(token: Avx2, values: u8x32<Avx2>, bits: u64) -> u8x32<Avx2> {
+                let mask_bits = bits & 4294967295;
                 let block_bits_0 = (mask_bits & 0xffff) as usize;
                 let low_mask_0 = (block_bits_0) & 0xff;
                 let high_mask_0 = (block_bits_0) >> 8;
@@ -9059,13 +9063,13 @@ impl Simd for Avx2 {
                 result_0.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u8x32(
+    fn compress_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
         crate::kernel!(
@@ -9073,10 +9077,10 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u8x32<Avx2>,
-                mask: mask8x32<Avx2>,
+                bits: u64,
                 merge: u8x32<Avx2>,
             ) -> u8x32<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x32(mask);
+                let mask_bits = bits & 4294967295;
                 let block_bits_0 = (mask_bits & 0xffff) as usize;
                 let low_mask_0 = (block_bits_0) & 0xff;
                 let high_mask_0 = (block_bits_0) >> 8;
@@ -9118,17 +9122,18 @@ impl Simd for Avx2 {
                 result_0.simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+    fn expand_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u8x32<Avx2>, mask: mask8x32<Avx2>) -> u8x32<Avx2> {
+            fn kernel(token: Avx2, values: u8x32<Avx2>, bits: u64) -> u8x32<Avx2> {
+                let mask_bits = bits;
                 let input = <[u8; 32]>::from(values);
                 let mut output = [0u8; 32];
                 let mut input_lane = 0;
-                let block_bits = _mm_movemask_epi8(_mm256_castsi256_si128(mask.val.0)) as usize;
+                let block_bits = (mask_bits & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -9141,14 +9146,13 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = expanded;
+                let result = { expanded };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[0..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits =
-                    _mm_movemask_epi8(_mm256_extracti128_si256::<1>(mask.val.0)) as usize;
+                let block_bits = (mask_bits >> 16 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -9161,7 +9165,7 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = expanded;
+                let result = { expanded };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[16..].first_chunk_mut::<16>().unwrap(),
@@ -9169,13 +9173,13 @@ impl Simd for Avx2 {
                 u8x32::simd_from(token, output)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u8x32(
+    fn expand_merge_bitmask_u8x32(
         self,
         values: u8x32<Self>,
-        mask: mask8x32<Self>,
+        bits: u64,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
         crate::kernel!(
@@ -9183,13 +9187,14 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u8x32<Avx2>,
-                mask: mask8x32<Avx2>,
+                bits: u64,
                 merge: u8x32<Avx2>,
             ) -> u8x32<Avx2> {
+                let mask_bits = bits;
                 let input = <[u8; 32]>::from(values);
                 let mut output = [0u8; 32];
                 let mut input_lane = 0;
-                let block_bits = _mm_movemask_epi8(_mm256_castsi256_si128(mask.val.0)) as usize;
+                let block_bits = (mask_bits & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -9202,18 +9207,16 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = _mm_blendv_epi8(
-                    _mm256_castsi256_si128(merge.val.0),
-                    expanded,
-                    _mm256_castsi256_si128(mask.val.0),
-                );
+                let result = {
+                    let mask = token.from_bitmask_mask8x16(block_bits as u64);
+                    _mm_blendv_epi8(_mm256_castsi256_si128(merge.val.0), expanded, mask.into())
+                };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[0..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits =
-                    _mm_movemask_epi8(_mm256_extracti128_si256::<1>(mask.val.0)) as usize;
+                let block_bits = (mask_bits >> 16 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -9226,11 +9229,14 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = _mm_blendv_epi8(
-                    _mm256_extracti128_si256::<1>(merge.val.0),
-                    expanded,
-                    _mm256_extracti128_si256::<1>(mask.val.0),
-                );
+                let result = {
+                    let mask = token.from_bitmask_mask8x16(block_bits as u64);
+                    _mm_blendv_epi8(
+                        _mm256_extracti128_si256::<1>(merge.val.0),
+                        expanded,
+                        mask.into(),
+                    )
+                };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[16..].first_chunk_mut::<16>().unwrap(),
@@ -9238,7 +9244,7 @@ impl Simd for Avx2 {
                 u8x32::simd_from(token, output)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
@@ -12129,11 +12135,11 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
+    fn compress_bitmask_u32x8(self, values: u32x8<Self>, bits: u64) -> u32x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u32x8<Avx2>, mask: mask32x8<Avx2>) -> u32x8<Avx2> {
-                let bits = token.to_bitmask_mask32x8(mask) as usize & 255;
+            fn kernel(token: Avx2, values: u32x8<Avx2>, bits: u64) -> u32x8<Avx2> {
+                let bits = bits as usize & 255;
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::COMPRESS_32[bits],
                 );
@@ -12142,13 +12148,13 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u32x8(
+    fn compress_merge_bitmask_u32x8(
         self,
         values: u32x8<Self>,
-        mask: mask32x8<Self>,
+        bits: u64,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
         crate::kernel!(
@@ -12156,10 +12162,10 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u32x8<Avx2>,
-                mask: mask32x8<Avx2>,
+                bits: u64,
                 merge: u32x8<Avx2>,
             ) -> u32x8<Avx2> {
-                let bits = token.to_bitmask_mask32x8(mask) as usize & 255;
+                let bits = bits as usize & 255;
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::COMPRESS_32[bits],
                 );
@@ -12168,14 +12174,15 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
+    fn expand_bitmask_u32x8(self, values: u32x8<Self>, bits: u64) -> u32x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u32x8<Avx2>, mask: mask32x8<Avx2>) -> u32x8<Avx2> {
-                let bits = token.to_bitmask_mask32x8(mask) as usize & 255;
+            fn kernel(token: Avx2, values: u32x8<Avx2>, bits: u64) -> u32x8<Avx2> {
+                let bits = bits as usize & 255;
+                let mask = token.from_bitmask_mask32x8(bits as u64);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::EXPAND_32[bits],
                 );
@@ -12184,13 +12191,13 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u32x8(
+    fn expand_merge_bitmask_u32x8(
         self,
         values: u32x8<Self>,
-        mask: mask32x8<Self>,
+        bits: u64,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
         crate::kernel!(
@@ -12198,10 +12205,11 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u32x8<Avx2>,
-                mask: mask32x8<Avx2>,
+                bits: u64,
                 merge: u32x8<Avx2>,
             ) -> u32x8<Avx2> {
-                let bits = token.to_bitmask_mask32x8(mask) as usize & 255;
+                let bits = bits as usize & 255;
+                let mask = token.from_bitmask_mask32x8(bits as u64);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::EXPAND_32[bits],
                 );
@@ -12210,7 +12218,7 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
@@ -13040,10 +13048,10 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn expand_merge_f64x4(
+    fn expand_merge_bitmask_f64x4(
         self,
         values: f64x4<Self>,
-        mask: mask64x4<Self>,
+        bits: u64,
         merge: f64x4<Self>,
     ) -> f64x4<Self> {
         crate::kernel!(
@@ -13051,10 +13059,11 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: f64x4<Avx2>,
-                mask: mask64x4<Avx2>,
+                bits: u64,
                 merge: f64x4<Avx2>,
             ) -> f64x4<Avx2> {
-                let bits = token.to_bitmask_mask64x4(mask) as usize & 15;
+                let bits = bits as usize & 15;
+                let mask = token.from_bitmask_mask64x4(bits as u64);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::EXPAND_64[bits],
                 );
@@ -13065,7 +13074,7 @@ impl Simd for Avx2 {
                 _mm256_castsi256_pd(result).simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn neg_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
@@ -14243,11 +14252,11 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
+    fn compress_bitmask_u64x4(self, values: u64x4<Self>, bits: u64) -> u64x4<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u64x4<Avx2>, mask: mask64x4<Avx2>) -> u64x4<Avx2> {
-                let bits = token.to_bitmask_mask64x4(mask) as usize & 15;
+            fn kernel(token: Avx2, values: u64x4<Avx2>, bits: u64) -> u64x4<Avx2> {
+                let bits = bits as usize & 15;
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::COMPRESS_64[bits],
                 );
@@ -14256,13 +14265,13 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u64x4(
+    fn compress_merge_bitmask_u64x4(
         self,
         values: u64x4<Self>,
-        mask: mask64x4<Self>,
+        bits: u64,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
         crate::kernel!(
@@ -14270,10 +14279,10 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u64x4<Avx2>,
-                mask: mask64x4<Avx2>,
+                bits: u64,
                 merge: u64x4<Avx2>,
             ) -> u64x4<Avx2> {
-                let bits = token.to_bitmask_mask64x4(mask) as usize & 15;
+                let bits = bits as usize & 15;
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::COMPRESS_64[bits],
                 );
@@ -14282,14 +14291,15 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
+    fn expand_bitmask_u64x4(self, values: u64x4<Self>, bits: u64) -> u64x4<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u64x4<Avx2>, mask: mask64x4<Avx2>) -> u64x4<Avx2> {
-                let bits = token.to_bitmask_mask64x4(mask) as usize & 15;
+            fn kernel(token: Avx2, values: u64x4<Avx2>, bits: u64) -> u64x4<Avx2> {
+                let bits = bits as usize & 15;
+                let mask = token.from_bitmask_mask64x4(bits as u64);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::EXPAND_64[bits],
                 );
@@ -14298,13 +14308,13 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u64x4(
+    fn expand_merge_bitmask_u64x4(
         self,
         values: u64x4<Self>,
-        mask: mask64x4<Self>,
+        bits: u64,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
         crate::kernel!(
@@ -14312,10 +14322,11 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u64x4<Avx2>,
-                mask: mask64x4<Avx2>,
+                bits: u64,
                 merge: u64x4<Avx2>,
             ) -> u64x4<Avx2> {
-                let bits = token.to_bitmask_mask64x4(mask) as usize & 15;
+                let bits = bits as usize & 15;
+                let mask = token.from_bitmask_mask64x4(bits as u64);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::EXPAND_64[bits],
                 );
@@ -14324,7 +14335,7 @@ impl Simd for Avx2 {
                 result.simd_into(token)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn count_ones_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
@@ -15068,22 +15079,23 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
+    fn compress_bitmask_f32x16(self, values: f32x16<Self>, bits: u64) -> f32x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: f32x16<Avx2>, mask: mask32x16<Avx2>) -> f32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: f32x16<Avx2>, bits: u64) -> f32x16<Avx2> {
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 65535;
                 if bits == 0 {
                     return f32x16::splat(token, 0.0);
                 }
                 if bits == 65535 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 255;
+                let high_mask = bits >> 8;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count],
                 );
@@ -15098,13 +15110,13 @@ impl Simd for Avx2 {
                 }
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_f32x16(
+    fn compress_merge_bitmask_f32x16(
         self,
         values: f32x16<Self>,
-        mask: mask32x16<Self>,
+        bits: u64,
         merge: f32x16<Self>,
     ) -> f32x16<Self> {
         crate::kernel!(
@@ -15112,21 +15124,22 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: f32x16<Avx2>,
-                mask: mask32x16<Avx2>,
+                bits: u64,
                 merge: f32x16<Avx2>,
             ) -> f32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 65535;
                 if bits == 0 {
                     return merge;
                 }
                 if bits == 65535 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 255;
+                let high_mask = bits >> 8;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count],
                 );
@@ -15139,20 +15152,21 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&[result_low, result_high]),
                     simd: token,
                 };
-                let count = low_count + high_mask.to_bitmask().count_ones() as usize;
+                let count = low_count + high_mask.count_ones() as usize;
                 let prefix = mask32x16::from_bitmask(token, (1u64 << count) - 1);
                 token.select_f32x16(prefix, compressed, merge)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
+    fn expand_bitmask_f32x16(self, values: f32x16<Self>, bits: u64) -> f32x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: f32x16<Avx2>, mask: mask32x16<Avx2>) -> f32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: f32x16<Avx2>, bits: u64) -> f32x16<Avx2> {
+                let low_mask = bits & 255;
+                let high_mask = (bits >> 8) & 255;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count)],
@@ -15166,16 +15180,17 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&packed),
                     simd: token,
                 };
-                low.expand(low_mask).combine(high.expand(high_mask))
+                low.expand_bitmask(low_mask)
+                    .combine(high.expand_bitmask(high_mask))
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_f32x16(
+    fn expand_merge_bitmask_f32x16(
         self,
         values: f32x16<Self>,
-        mask: mask32x16<Self>,
+        bits: u64,
         merge: f32x16<Self>,
     ) -> f32x16<Self> {
         crate::kernel!(
@@ -15183,11 +15198,12 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: f32x16<Avx2>,
-                mask: mask32x16<Avx2>,
+                bits: u64,
                 merge: f32x16<Avx2>,
             ) -> f32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+                let low_mask = bits & 255;
+                let high_mask = (bits >> 8) & 255;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count)],
@@ -15202,11 +15218,11 @@ impl Simd for Avx2 {
                     simd: token,
                 };
                 let (low_merge, high_merge) = merge.split();
-                low.expand_merge(low_mask, low_merge)
-                    .combine(high.expand_merge(high_mask, high_merge))
+                low.expand_merge_bitmask(low_mask, low_merge)
+                    .combine(high.expand_merge_bitmask(high_mask, high_merge))
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn simd_ne_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> mask32x16<Self> {
@@ -15462,11 +15478,11 @@ impl Simd for Avx2 {
         kernel(self, a, b, indices)
     }
     #[inline(always)]
-    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+    fn compress_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u8x64<Avx2>, mask: mask8x64<Avx2>) -> u8x64<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x64(mask);
+            fn kernel(token: Avx2, values: u8x64<Avx2>, bits: u64) -> u8x64<Avx2> {
+                let mask_bits = bits & u64::MAX;
                 if mask_bits == 0 || mask_bits == u64::MAX {
                     return if mask_bits == 0 {
                         u8x64::splat(token, 0)
@@ -15575,13 +15591,13 @@ impl Simd for Avx2 {
                 }
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u8x64(
+    fn compress_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
         crate::kernel!(
@@ -15589,10 +15605,10 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u8x64<Avx2>,
-                mask: mask8x64<Avx2>,
+                bits: u64,
                 merge: u8x64<Avx2>,
             ) -> u8x64<Avx2> {
-                let mask_bits = token.to_bitmask_mask8x64(mask);
+                let mask_bits = bits & u64::MAX;
                 if mask_bits == 0 || mask_bits == u64::MAX {
                     return if mask_bits == 0 { merge } else { values };
                 }
@@ -15708,17 +15724,18 @@ impl Simd for Avx2 {
                 }
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+    fn expand_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u8x64<Avx2>, mask: mask8x64<Avx2>) -> u8x64<Avx2> {
+            fn kernel(token: Avx2, values: u8x64<Avx2>, bits: u64) -> u8x64<Avx2> {
+                let mask_bits = bits;
                 let input = <[u8; 64]>::from(values);
                 let mut output = [0u8; 64];
                 let mut input_lane = 0;
-                let block_bits = _mm_movemask_epi8(_mm256_castsi256_si128(mask.val.0[0])) as usize;
+                let block_bits = (mask_bits & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15731,14 +15748,13 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = expanded;
+                let result = { expanded };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[0..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits =
-                    _mm_movemask_epi8(_mm256_extracti128_si256::<1>(mask.val.0[0])) as usize;
+                let block_bits = (mask_bits >> 16 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15751,13 +15767,13 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = expanded;
+                let result = { expanded };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[16..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits = _mm_movemask_epi8(_mm256_castsi256_si128(mask.val.0[1])) as usize;
+                let block_bits = (mask_bits >> 32 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15770,14 +15786,13 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = expanded;
+                let result = { expanded };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[32..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits =
-                    _mm_movemask_epi8(_mm256_extracti128_si256::<1>(mask.val.0[1])) as usize;
+                let block_bits = (mask_bits >> 48 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15790,7 +15805,7 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = expanded;
+                let result = { expanded };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[48..].first_chunk_mut::<16>().unwrap(),
@@ -15798,13 +15813,13 @@ impl Simd for Avx2 {
                 u8x64::simd_from(token, output)
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u8x64(
+    fn expand_merge_bitmask_u8x64(
         self,
         values: u8x64<Self>,
-        mask: mask8x64<Self>,
+        bits: u64,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
         crate::kernel!(
@@ -15812,13 +15827,14 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u8x64<Avx2>,
-                mask: mask8x64<Avx2>,
+                bits: u64,
                 merge: u8x64<Avx2>,
             ) -> u8x64<Avx2> {
+                let mask_bits = bits;
                 let input = <[u8; 64]>::from(values);
                 let mut output = [0u8; 64];
                 let mut input_lane = 0;
-                let block_bits = _mm_movemask_epi8(_mm256_castsi256_si128(mask.val.0[0])) as usize;
+                let block_bits = (mask_bits & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15831,18 +15847,20 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = _mm_blendv_epi8(
-                    _mm256_castsi256_si128(merge.val.0[0]),
-                    expanded,
-                    _mm256_castsi256_si128(mask.val.0[0]),
-                );
+                let result = {
+                    let mask = token.from_bitmask_mask8x16(block_bits as u64);
+                    _mm_blendv_epi8(
+                        _mm256_castsi256_si128(merge.val.0[0]),
+                        expanded,
+                        mask.into(),
+                    )
+                };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[0..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits =
-                    _mm_movemask_epi8(_mm256_extracti128_si256::<1>(mask.val.0[0])) as usize;
+                let block_bits = (mask_bits >> 16 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15855,17 +15873,20 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = _mm_blendv_epi8(
-                    _mm256_extracti128_si256::<1>(merge.val.0[0]),
-                    expanded,
-                    _mm256_extracti128_si256::<1>(mask.val.0[0]),
-                );
+                let result = {
+                    let mask = token.from_bitmask_mask8x16(block_bits as u64);
+                    _mm_blendv_epi8(
+                        _mm256_extracti128_si256::<1>(merge.val.0[0]),
+                        expanded,
+                        mask.into(),
+                    )
+                };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[16..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits = _mm_movemask_epi8(_mm256_castsi256_si128(mask.val.0[1])) as usize;
+                let block_bits = (mask_bits >> 32 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15878,18 +15899,20 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = _mm_blendv_epi8(
-                    _mm256_castsi256_si128(merge.val.0[1]),
-                    expanded,
-                    _mm256_castsi256_si128(mask.val.0[1]),
-                );
+                let result = {
+                    let mask = token.from_bitmask_mask8x16(block_bits as u64);
+                    _mm_blendv_epi8(
+                        _mm256_castsi256_si128(merge.val.0[1]),
+                        expanded,
+                        mask.into(),
+                    )
+                };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[32..].first_chunk_mut::<16>().unwrap(),
                 );
                 input_lane += block_bits.count_ones() as usize;
-                let block_bits =
-                    _mm_movemask_epi8(_mm256_extracti128_si256::<1>(mask.val.0[1])) as usize;
+                let block_bits = (mask_bits >> 48 & 0xffff) as usize;
                 let low_mask = (block_bits) & 0xff;
                 let high_mask = (block_bits) >> 8;
                 let low_count = low_mask.count_ones() as u64;
@@ -15902,11 +15925,14 @@ impl Simd for Avx2 {
                     input[input_lane..].first_chunk::<16>().unwrap(),
                 );
                 let expanded = _mm_shuffle_epi8(packed, control);
-                let result = _mm_blendv_epi8(
-                    _mm256_extracti128_si256::<1>(merge.val.0[1]),
-                    expanded,
-                    _mm256_extracti128_si256::<1>(mask.val.0[1]),
-                );
+                let result = {
+                    let mask = token.from_bitmask_mask8x16(block_bits as u64);
+                    _mm_blendv_epi8(
+                        _mm256_extracti128_si256::<1>(merge.val.0[1]),
+                        expanded,
+                        mask.into(),
+                    )
+                };
                 crate::transmute::checked_transmute_store(
                     result,
                     output[48..].first_chunk_mut::<16>().unwrap(),
@@ -15914,7 +15940,7 @@ impl Simd for Avx2 {
                 u8x64::simd_from(token, output)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn split_u8x64(self, a: u8x64<Self>) -> (u8x32<Self>, u8x32<Self>) {
@@ -16226,22 +16252,23 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
+    fn compress_bitmask_u32x16(self, values: u32x16<Self>, bits: u64) -> u32x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u32x16<Avx2>, mask: mask32x16<Avx2>) -> u32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: u32x16<Avx2>, bits: u64) -> u32x16<Avx2> {
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 65535;
                 if bits == 0 {
                     return u32x16::splat(token, 0);
                 }
                 if bits == 65535 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 255;
+                let high_mask = bits >> 8;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count],
                 );
@@ -16256,13 +16283,13 @@ impl Simd for Avx2 {
                 }
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u32x16(
+    fn compress_merge_bitmask_u32x16(
         self,
         values: u32x16<Self>,
-        mask: mask32x16<Self>,
+        bits: u64,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
         crate::kernel!(
@@ -16270,21 +16297,22 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u32x16<Avx2>,
-                mask: mask32x16<Avx2>,
+                bits: u64,
                 merge: u32x16<Avx2>,
             ) -> u32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 65535;
                 if bits == 0 {
                     return merge;
                 }
                 if bits == 65535 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 255;
+                let high_mask = bits >> 8;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count],
                 );
@@ -16297,20 +16325,21 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&[result_low, result_high]),
                     simd: token,
                 };
-                let count = low_count + high_mask.to_bitmask().count_ones() as usize;
+                let count = low_count + high_mask.count_ones() as usize;
                 let prefix = mask32x16::from_bitmask(token, (1u64 << count) - 1);
                 token.select_u32x16(prefix, compressed, merge)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
+    fn expand_bitmask_u32x16(self, values: u32x16<Self>, bits: u64) -> u32x16<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u32x16<Avx2>, mask: mask32x16<Avx2>) -> u32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: u32x16<Avx2>, bits: u64) -> u32x16<Avx2> {
+                let low_mask = bits & 255;
+                let high_mask = (bits >> 8) & 255;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count)],
@@ -16324,16 +16353,17 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&packed),
                     simd: token,
                 };
-                low.expand(low_mask).combine(high.expand(high_mask))
+                low.expand_bitmask(low_mask)
+                    .combine(high.expand_bitmask(high_mask))
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u32x16(
+    fn expand_merge_bitmask_u32x16(
         self,
         values: u32x16<Self>,
-        mask: mask32x16<Self>,
+        bits: u64,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
         crate::kernel!(
@@ -16341,11 +16371,12 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u32x16<Avx2>,
-                mask: mask32x16<Avx2>,
+                bits: u64,
                 merge: u32x16<Avx2>,
             ) -> u32x16<Avx2> {
-                let (low_mask, high_mask) = token.split_mask32x16(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+                let low_mask = bits & 255;
+                let high_mask = (bits >> 8) & 255;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count)],
@@ -16360,11 +16391,11 @@ impl Simd for Avx2 {
                     simd: token,
                 };
                 let (low_merge, high_merge) = merge.split();
-                low.expand_merge(low_mask, low_merge)
-                    .combine(high.expand_merge(high_mask, high_merge))
+                low.expand_merge_bitmask(low_mask, low_merge)
+                    .combine(high.expand_merge_bitmask(high_mask, high_merge))
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn split_u32x16(self, a: u32x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
@@ -16491,22 +16522,23 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
+    fn compress_bitmask_f64x8(self, values: f64x8<Self>, bits: u64) -> f64x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: f64x8<Avx2>, mask: mask64x8<Avx2>) -> f64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: f64x8<Avx2>, bits: u64) -> f64x8<Avx2> {
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 255;
                 if bits == 0 {
                     return f64x8::splat(token, 0.0);
                 }
                 if bits == 255 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 15;
+                let high_mask = bits >> 4;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count * 2],
                 );
@@ -16521,13 +16553,13 @@ impl Simd for Avx2 {
                 }
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_f64x8(
+    fn compress_merge_bitmask_f64x8(
         self,
         values: f64x8<Self>,
-        mask: mask64x8<Self>,
+        bits: u64,
         merge: f64x8<Self>,
     ) -> f64x8<Self> {
         crate::kernel!(
@@ -16535,21 +16567,22 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: f64x8<Avx2>,
-                mask: mask64x8<Avx2>,
+                bits: u64,
                 merge: f64x8<Avx2>,
             ) -> f64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 255;
                 if bits == 0 {
                     return merge;
                 }
                 if bits == 255 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 15;
+                let high_mask = bits >> 4;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count * 2],
                 );
@@ -16562,20 +16595,21 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&[result_low, result_high]),
                     simd: token,
                 };
-                let count = low_count + high_mask.to_bitmask().count_ones() as usize;
+                let count = low_count + high_mask.count_ones() as usize;
                 let prefix = mask64x8::from_bitmask(token, (1u64 << count) - 1);
                 token.select_f64x8(prefix, compressed, merge)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
+    fn expand_bitmask_f64x8(self, values: f64x8<Self>, bits: u64) -> f64x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: f64x8<Avx2>, mask: mask64x8<Avx2>) -> f64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: f64x8<Avx2>, bits: u64) -> f64x8<Avx2> {
+                let low_mask = bits & 15;
+                let high_mask = (bits >> 4) & 15;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count * 2)],
@@ -16589,16 +16623,17 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&packed),
                     simd: token,
                 };
-                low.expand(low_mask).combine(high.expand(high_mask))
+                low.expand_bitmask(low_mask)
+                    .combine(high.expand_bitmask(high_mask))
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_f64x8(
+    fn expand_merge_bitmask_f64x8(
         self,
         values: f64x8<Self>,
-        mask: mask64x8<Self>,
+        bits: u64,
         merge: f64x8<Self>,
     ) -> f64x8<Self> {
         crate::kernel!(
@@ -16606,11 +16641,12 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: f64x8<Avx2>,
-                mask: mask64x8<Avx2>,
+                bits: u64,
                 merge: f64x8<Avx2>,
             ) -> f64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+                let low_mask = bits & 15;
+                let high_mask = (bits >> 4) & 15;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count * 2)],
@@ -16625,11 +16661,11 @@ impl Simd for Avx2 {
                     simd: token,
                 };
                 let (low_merge, high_merge) = merge.split();
-                low.expand_merge(low_mask, low_merge)
-                    .combine(high.expand_merge(high_mask, high_merge))
+                low.expand_merge_bitmask(low_mask, low_merge)
+                    .combine(high.expand_merge_bitmask(high_mask, high_merge))
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn simd_ne_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> mask64x8<Self> {
@@ -16728,22 +16764,23 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn compress_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
+    fn compress_bitmask_u64x8(self, values: u64x8<Self>, bits: u64) -> u64x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u64x8<Avx2>, mask: mask64x8<Avx2>) -> u64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: u64x8<Avx2>, bits: u64) -> u64x8<Avx2> {
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 255;
                 if bits == 0 {
                     return u64x8::splat(token, 0);
                 }
                 if bits == 255 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 15;
+                let high_mask = bits >> 4;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count * 2],
                 );
@@ -16758,13 +16795,13 @@ impl Simd for Avx2 {
                 }
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn compress_merge_u64x8(
+    fn compress_merge_bitmask_u64x8(
         self,
         values: u64x8<Self>,
-        mask: mask64x8<Self>,
+        bits: u64,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
         crate::kernel!(
@@ -16772,21 +16809,22 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u64x8<Avx2>,
-                mask: mask64x8<Avx2>,
+                bits: u64,
                 merge: u64x8<Avx2>,
             ) -> u64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
                 let (low, high) = values.split();
-                let bits = mask.to_bitmask();
+                let bits = bits & 255;
                 if bits == 0 {
                     return merge;
                 }
                 if bits == 255 {
                     return values;
                 }
-                let low = low.compress(low_mask);
-                let high = high.compress(high_mask);
+                let low_mask = bits & 15;
+                let high_mask = bits >> 4;
+                let low_count = low_mask.count_ones() as usize;
+                let low = low.compress_bitmask(low_mask);
+                let high = high.compress_bitmask(high_mask);
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[low_count * 2],
                 );
@@ -16799,20 +16837,21 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&[result_low, result_high]),
                     simd: token,
                 };
-                let count = low_count + high_mask.to_bitmask().count_ones() as usize;
+                let count = low_count + high_mask.count_ones() as usize;
                 let prefix = mask64x8::from_bitmask(token, (1u64 << count) - 1);
                 token.select_u64x8(prefix, compressed, merge)
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
-    fn expand_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
+    fn expand_bitmask_u64x8(self, values: u64x8<Self>, bits: u64) -> u64x8<Self> {
         crate::kernel!(
             #[inline(always)]
-            fn kernel(token: Avx2, values: u64x8<Avx2>, mask: mask64x8<Avx2>) -> u64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+            fn kernel(token: Avx2, values: u64x8<Avx2>, bits: u64) -> u64x8<Avx2> {
+                let low_mask = bits & 15;
+                let high_mask = (bits >> 4) & 15;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count * 2)],
@@ -16826,16 +16865,17 @@ impl Simd for Avx2 {
                     val: crate::transmute::checked_transmute_copy(&packed),
                     simd: token,
                 };
-                low.expand(low_mask).combine(high.expand(high_mask))
+                low.expand_bitmask(low_mask)
+                    .combine(high.expand_bitmask(high_mask))
             }
         );
-        kernel(self, values, mask)
+        kernel(self, values, bits)
     }
     #[inline(always)]
-    fn expand_merge_u64x8(
+    fn expand_merge_bitmask_u64x8(
         self,
         values: u64x8<Self>,
-        mask: mask64x8<Self>,
+        bits: u64,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
         crate::kernel!(
@@ -16843,11 +16883,12 @@ impl Simd for Avx2 {
             fn kernel(
                 token: Avx2,
                 values: u64x8<Avx2>,
-                mask: mask64x8<Avx2>,
+                bits: u64,
                 merge: u64x8<Avx2>,
             ) -> u64x8<Avx2> {
-                let (low_mask, high_mask) = token.split_mask64x8(mask);
-                let low_count = low_mask.to_bitmask().count_ones() as usize;
+                let low_mask = bits & 15;
+                let high_mask = (bits >> 4) & 15;
+                let low_count = low_mask.count_ones() as usize;
                 let (low, high) = values.split();
                 let control: __m256i = crate::transmute::checked_transmute_copy(
                     &crate::support::compact_256::SHIFTS[8 - (low_count * 2)],
@@ -16862,11 +16903,11 @@ impl Simd for Avx2 {
                     simd: token,
                 };
                 let (low_merge, high_merge) = merge.split();
-                low.expand_merge(low_mask, low_merge)
-                    .combine(high.expand_merge(high_mask, high_merge))
+                low.expand_merge_bitmask(low_mask, low_merge)
+                    .combine(high.expand_merge_bitmask(high_mask, high_merge))
             }
         );
-        kernel(self, values, mask, merge)
+        kernel(self, values, bits, merge)
     }
     #[inline(always)]
     fn split_u64x8(self, a: u64x8<Self>) -> (u64x4<Self>, u64x4<Self>) {

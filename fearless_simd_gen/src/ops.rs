@@ -108,10 +108,16 @@ pub(crate) enum OpSig {
     /// Takes two vectors and a same-width byte-index vector, and returns the original vector type with its bytes
     /// dynamically selected from the concatenation of both vectors. Out-of-range indices produce zero.
     ConcatSwizzleDynPrecise,
-    /// Takes a byte vector, a same-width byte-lane mask, and optionally a merge vector.
-    Compress { merge: bool },
-    /// Takes a byte vector, a same-width byte-lane mask, and optionally a merge vector.
-    Expand { merge: bool },
+    /// Takes a vector, a same-width lane selector, and optionally a merge vector.
+    ///
+    /// When `bitmask` is true the selector is a compact `u64` bitmask; otherwise it is the
+    /// native mask type.
+    Compress { merge: bool, bitmask: bool },
+    /// Takes a vector, a same-width lane selector, and optionally a merge vector.
+    ///
+    /// When `bitmask` is true the selector is a compact `u64` bitmask; otherwise it is the
+    /// native mask type.
+    Expand { merge: bool, bitmask: bool },
     /// Takes a single argument of the source vector type, and returns a vector type of the target scalar type and the
     /// same length.
     Cvt {
@@ -172,6 +178,9 @@ pub(crate) enum OpKind {
     Overloaded(CoreOpTrait),
     /// This operation is a method on the `SimdBase` type.
     BaseTraitMethod,
+    /// This operation is a method on `SimdBase` and `Simd`, implemented only as a default on
+    /// `Simd`. Backends inherit the default instead of emitting a method.
+    TraitDefaultMethod,
     /// This operation is a method on the `SimdInt`, `SimdFloat`, or `SimdMask` type.
     VecTraitMethod,
     /// This operation is a method on its own bespoke trait.
@@ -390,16 +399,37 @@ impl Op {
                     vec,
                 )
             }
-            OpSig::Compress { merge: false } | OpSig::Expand { merge: false } => {
-                let mask = vec_ty.mask_ty().rust();
-                (vec![vec.clone(), quote! { #mask<#simd_ty> }], vec)
+            OpSig::Compress {
+                merge: false,
+                bitmask,
             }
-            OpSig::Compress { merge: true } | OpSig::Expand { merge: true } => {
-                let mask = vec_ty.mask_ty().rust();
-                (
-                    vec![vec.clone(), quote! { #mask<#simd_ty> }, vec.clone()],
-                    vec,
-                )
+            | OpSig::Expand {
+                merge: false,
+                bitmask,
+            } => {
+                let mask = if *bitmask {
+                    quote! { u64 }
+                } else {
+                    let mask = vec_ty.mask_ty().rust();
+                    quote! { #mask<#simd_ty> }
+                };
+                (vec![vec.clone(), mask], vec)
+            }
+            OpSig::Compress {
+                merge: true,
+                bitmask,
+            }
+            | OpSig::Expand {
+                merge: true,
+                bitmask,
+            } => {
+                let mask = if *bitmask {
+                    quote! { u64 }
+                } else {
+                    let mask = vec_ty.mask_ty().rust();
+                    quote! { #mask<#simd_ty> }
+                };
+                (vec![vec.clone(), mask, vec.clone()], vec)
             }
             OpSig::Cvt {
                 target_ty,
@@ -493,11 +523,33 @@ impl Op {
             OpSig::LoadInterleaved { .. } | OpSig::StoreInterleaved { .. } => {
                 return None;
             }
-            OpSig::Compress { merge: false } | OpSig::Expand { merge: false } => {
-                quote! { (self, mask: Self::Mask) -> Self }
+            OpSig::Compress {
+                merge: false,
+                bitmask,
             }
-            OpSig::Compress { merge: true } | OpSig::Expand { merge: true } => {
-                quote! { (self, mask: Self::Mask, merge: impl SimdInto<Self, S>) -> Self }
+            | OpSig::Expand {
+                merge: false,
+                bitmask,
+            } => {
+                if *bitmask {
+                    quote! { (self, bits: u64) -> Self }
+                } else {
+                    quote! { (self, mask: Self::Mask) -> Self }
+                }
+            }
+            OpSig::Compress {
+                merge: true,
+                bitmask,
+            }
+            | OpSig::Expand {
+                merge: true,
+                bitmask,
+            } => {
+                if *bitmask {
+                    quote! { (self, bits: u64, merge: impl SimdInto<Self, S>) -> Self }
+                } else {
+                    quote! { (self, mask: Self::Mask, merge: impl SimdInto<Self, S>) -> Self }
+                }
             }
             OpSig::MaskFromBitmask
             | OpSig::MaskToBitmask
@@ -790,9 +842,47 @@ const BASE_OPS: &[Op] = &[
         The `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices produce zero.",
     ),
     Op::new(
-        "compress",
+        "compress_bitmask",
         OpKind::BaseTraitMethod,
-        OpSig::Compress { merge: false },
+        OpSig::Compress { merge: false, bitmask: true },
+        "Compact the elements selected by `{arg1}` into consecutive low lanes, preserving their order.\n\n\
+         Bit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\n\
+         Lanes above the number of selected elements are zero (positive zero for floats).\n\n\
+         Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n\
+         This is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector.",
+    ),
+    Op::new(
+        "compress_merge_bitmask",
+        OpKind::BaseTraitMethod,
+        OpSig::Compress { merge: true, bitmask: true },
+        "Compact the elements selected by `{arg1}` into consecutive low lanes, preserving their order.\n\n\
+         Bit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\n\
+         Lanes above the number of selected elements retain the corresponding values from `{arg2}`.\n\n\
+         Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.",
+    ),
+    Op::new(
+        "expand_bitmask",
+        OpKind::BaseTraitMethod,
+        OpSig::Expand { merge: false, bitmask: true },
+        "Expand consecutive low elements from `{arg0}` into the lanes selected by `{arg1}`, preserving their order.\n\n\
+         Bit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\n\
+         Unselected lanes are zero (positive zero for floats).\n\n\
+         Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n\
+         This is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector.",
+    ),
+    Op::new(
+        "expand_merge_bitmask",
+        OpKind::BaseTraitMethod,
+        OpSig::Expand { merge: true, bitmask: true },
+        "Expand consecutive low elements from `{arg0}` into the lanes selected by `{arg1}`, preserving their order.\n\n\
+         Bit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\n\
+         Unselected lanes retain the corresponding values from `{arg2}`.\n\n\
+         Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.",
+    ),
+    Op::new(
+        "compress",
+        OpKind::TraitDefaultMethod,
+        OpSig::Compress { merge: false, bitmask: false },
         "Compact the elements selected by `{arg1}` into consecutive low lanes, preserving their order.\n\n\
          Lanes above the number of selected elements are zero (positive zero for floats).\n\n\
          Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n\
@@ -800,8 +890,8 @@ const BASE_OPS: &[Op] = &[
     ),
     Op::new(
         "compress_merge",
-        OpKind::BaseTraitMethod,
-        OpSig::Compress { merge: true },
+        OpKind::TraitDefaultMethod,
+        OpSig::Compress { merge: true, bitmask: false },
         "Compact the elements selected by `{arg1}` into consecutive low lanes, preserving their order.\n\n\
          Lanes above the number of selected elements retain the corresponding values from `{arg2}`.\n\n\
          Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n\
@@ -820,17 +910,17 @@ return result;
     ),
     Op::new(
         "expand",
-        OpKind::BaseTraitMethod,
-        OpSig::Expand { merge: false },
+        OpKind::TraitDefaultMethod,
+        OpSig::Expand { merge: false, bitmask: false },
         "Expand consecutive low elements from `{arg0}` into the lanes selected by `{arg1}`, preserving their order.\n\n\
          Unselected lanes are zero (positive zero for floats).\n\n\
-         Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\n\
+         Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n\
          This is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector.",
     ),
     Op::new(
         "expand_merge",
-        OpKind::BaseTraitMethod,
-        OpSig::Expand { merge: true },
+        OpKind::TraitDefaultMethod,
+        OpSig::Expand { merge: true, bitmask: false },
         "Expand consecutive low elements from `{arg0}` into the lanes selected by `{arg1}`, preserving their order.\n\n\
          Unselected lanes retain the corresponding values from `{arg2}`.\n\n\
          Elements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n\
@@ -1619,7 +1709,12 @@ pub(crate) fn base_trait_ops() -> Vec<Op> {
     BASE_OPS
         .iter()
         .chain(COMMON_BASE_OPS.iter())
-        .filter(|op| matches!(op.kind, OpKind::BaseTraitMethod))
+        .filter(|op| {
+            matches!(
+                op.kind,
+                OpKind::BaseTraitMethod | OpKind::TraitDefaultMethod
+            )
+        })
         .copied()
         .collect()
 }
@@ -2225,10 +2320,38 @@ impl OpSig {
                 &["a", "indices"]
             }
             Self::ConcatSwizzleDyn | Self::ConcatSwizzleDynPrecise => &["a", "b", "indices"],
-            Self::Compress { merge: false } | Self::Expand { merge: false } => &["values", "mask"],
-            Self::Compress { merge: true } | Self::Expand { merge: true } => {
-                &["values", "mask", "merge"]
+            Self::Compress {
+                merge: false,
+                bitmask: true,
             }
+            | Self::Expand {
+                merge: false,
+                bitmask: true,
+            } => &["values", "bits"],
+            Self::Compress {
+                merge: true,
+                bitmask: true,
+            }
+            | Self::Expand {
+                merge: true,
+                bitmask: true,
+            } => &["values", "bits", "merge"],
+            Self::Compress {
+                merge: false,
+                bitmask: false,
+            }
+            | Self::Expand {
+                merge: false,
+                bitmask: false,
+            } => &["values", "mask"],
+            Self::Compress {
+                merge: true,
+                bitmask: false,
+            }
+            | Self::Expand {
+                merge: true,
+                bitmask: false,
+            } => &["values", "mask", "merge"],
             Self::Binary
             | Self::Compare
             | Self::Combine { .. }
@@ -2257,10 +2380,38 @@ impl OpSig {
             | Self::MaskFromVector
             | Self::MaskToVector
             | Self::MaskSet => &[],
-            Self::Compress { merge: false } | Self::Expand { merge: false } => &["self", "mask"],
-            Self::Compress { merge: true } | Self::Expand { merge: true } => {
-                &["self", "mask", "merge"]
+            Self::Compress {
+                merge: false,
+                bitmask: true,
             }
+            | Self::Expand {
+                merge: false,
+                bitmask: true,
+            } => &["self", "bits"],
+            Self::Compress {
+                merge: true,
+                bitmask: true,
+            }
+            | Self::Expand {
+                merge: true,
+                bitmask: true,
+            } => &["self", "bits", "merge"],
+            Self::Compress {
+                merge: false,
+                bitmask: false,
+            }
+            | Self::Expand {
+                merge: false,
+                bitmask: false,
+            } => &["self", "mask"],
+            Self::Compress {
+                merge: true,
+                bitmask: false,
+            }
+            | Self::Expand {
+                merge: true,
+                bitmask: false,
+            } => &["self", "mask", "merge"],
             Self::Unary
             | Self::Reduce { .. }
             | Self::RotateElements { .. }
@@ -2350,10 +2501,44 @@ impl OpSig {
             | Self::SwizzleDyn
             | Self::SwizzleDynPrecise
             | Self::Slide { .. } => return None,
-            Self::Compress { merge: false } | Self::Expand { merge: false } => {
+            Self::Compress {
+                merge: false,
+                bitmask: true,
+            }
+            | Self::Expand {
+                merge: false,
+                bitmask: true,
+            } => {
+                quote! { self, bits }
+            }
+            Self::Compress {
+                merge: true,
+                bitmask: true,
+            }
+            | Self::Expand {
+                merge: true,
+                bitmask: true,
+            } => {
+                quote! { self, bits, merge.simd_into(self.simd) }
+            }
+            Self::Compress {
+                merge: false,
+                bitmask: false,
+            }
+            | Self::Expand {
+                merge: false,
+                bitmask: false,
+            } => {
                 quote! { self, mask }
             }
-            Self::Compress { merge: true } | Self::Expand { merge: true } => {
+            Self::Compress {
+                merge: true,
+                bitmask: false,
+            }
+            | Self::Expand {
+                merge: true,
+                bitmask: false,
+            } => {
                 quote! { self, mask, merge.simd_into(self.simd) }
             }
         };

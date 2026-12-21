@@ -404,3 +404,24 @@ pub(crate) static COMPACT_32_STITCH_CONTROLS: [Compact32StitchControls; 33] =
 /// Byte prefix masks indexed by the number of active lanes.
 #[allow(dead_code, reason = "Used only by x86 byte compression")]
 pub(crate) static COMPACT_PREFIX_MASKS: [Aligned256<[u8; 32]>; 33] = compact_prefix_mask_table();
+
+/// Convert a per-element compact bitmask into the per-byte bitmask used when forwarding a
+/// compact operation through the vector's byte representation.
+#[inline(always)]
+pub(crate) fn compact_bitmask_to_byte_bitmask(
+    bits: u64,
+    lane_bytes: u32,
+    lane_count: usize,
+) -> u64 {
+    debug_assert!(matches!(lane_bytes, 2 | 4 | 8));
+    let lane_value = (1u64 << lane_bytes) - 1;
+    let mut result = 0u64;
+    let mut lane = 0;
+    while lane < lane_count {
+        if ((bits >> lane) & 1) != 0 {
+            result |= lane_value << (lane * lane_bytes as usize);
+        }
+        lane += 1;
+    }
+    result
+}
