@@ -233,6 +233,9 @@ extern crate std;
 #[cfg(feature = "libm")]
 use libm as _;
 
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+mod partial_i32;
+
 mod generated;
 mod kernel_macros;
 mod macros;
