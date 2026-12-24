@@ -252,6 +252,11 @@ pub mod prelude {
     pub use crate::traits::*;
 }
 
+#[cfg(target_arch = "aarch64")]
+mod neon_dotprod;
+#[cfg(target_arch = "aarch64")]
+pub use neon_dotprod::NeonDotProd;
+
 /// Implementations of [`Simd`] for 64 bit ARM.
 #[cfg(target_arch = "aarch64")]
 pub mod aarch64 {
