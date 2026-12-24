@@ -905,6 +905,32 @@ impl Level {
     }
 }
 
+/// Give the current CPU a temporal read hint for a live borrowed address.
+/// Unsupported target baselines treat this as a no-op.
+#[inline(always)]
+pub fn prefetch_read<T>(value: &T) {
+    #[cfg(all(target_arch = "x86", target_feature = "sse"))]
+    use core::arch::x86::{_MM_HINT_T0, _mm_prefetch};
+    #[cfg(all(target_arch = "x86_64", target_feature = "sse"))]
+    use core::arch::x86_64::{_MM_HINT_T0, _mm_prefetch};
+
+    #[cfg(all(
+        any(target_arch = "x86", target_arch = "x86_64"),
+        target_feature = "sse"
+    ))]
+    // SAFETY: SSE is required by this compiled target, and the pointer comes
+    // from a live borrow. The prefetch is a hint, not a Rust memory access.
+    unsafe {
+        _mm_prefetch::<_MM_HINT_T0>(core::ptr::from_ref(value).cast());
+    }
+
+    #[cfg(not(all(
+        any(target_arch = "x86", target_arch = "x86_64"),
+        target_feature = "sse"
+    )))]
+    let _ = value;
+}
+
 #[cfg(test)]
 mod tests {
     use crate::Level;
