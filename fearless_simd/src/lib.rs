@@ -241,6 +241,11 @@ mod support;
 mod traits;
 mod transmute;
 
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+mod avx512_byte_windows;
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+pub use avx512_byte_windows::Avx512ByteWindows;
+
 pub use generated::*;
 pub use traits::*;
 
