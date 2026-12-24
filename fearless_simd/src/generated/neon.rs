@@ -1293,21 +1293,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        let mask_bits = self.to_bitmask_mask8x16(mask);
-        let mut control = [u8::MAX; 16];
-        let mut output_lane = 0;
-        for block in 0..16 / 8 {
-            let block_mask = ((mask_bits >> (block * 8)) & 0xff) as usize;
-            let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
-            let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
-            let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 16 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
-            output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
-        }
-        let control = u8x16::simd_from(self, control);
-        self.swizzle_dyn_precise_u8x16(values, control)
+        crate::support::compress_bytes(self, values, mask)
     }
     #[inline(always)]
     fn compress_merge_u8x16(
