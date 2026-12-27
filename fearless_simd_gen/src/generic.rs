@@ -977,6 +977,16 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
         }
     };
 
+    // NEON and Wasm can compact the two halves in registers and splice
+    // them with a second shuffle, without a variable-length stack copy.
+    if ty.len == 16 && matches!(op.sig, OpSig::Compress { merge: false }) {
+        return quote! {
+            #method_sig {
+                crate::support::compress_bytes(self, values, mask)
+            }
+        };
+    }
+
     // Backends whose byte shuffle is confined to 128-bit blocks can avoid an expensive emulated
     // whole-vector shuffle by compacting each native block and splicing through a stack buffer.
     // This is the same broad strategy used by Highway on targets without native byte
