@@ -1049,7 +1049,18 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        crate::support::compress_bytes(self, values, mask)
+        let mask_bits = self.to_bitmask_mask8x16(mask);
+        let low_mask = (mask_bits & 0xff) as usize;
+        let high_mask = ((mask_bits >> 8) & 0xff) as usize;
+        let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
+        let high = crate::support::COMPRESS_8_CONTROLS[high_mask] | 0x0808_0808_0808_0808u64;
+        let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
+        let low_count = low_mask.count_ones() as usize;
+        let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count].to_le_bytes();
+        let controls = u8x16::simd_from(self, controls);
+        let splice = u8x16::simd_from(self, splice);
+        let control = self.swizzle_dyn_precise_u8x16(controls, splice);
+        self.swizzle_dyn_precise_u8x16(values, control)
     }
     #[inline(always)]
     fn compress_merge_u8x16(
@@ -1059,24 +1070,19 @@ impl Simd for WasmSimd128 {
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
         let mask_bits = self.to_bitmask_mask8x16(mask);
-        let mut control = [u8::MAX; 16];
-        let mut output_lane = 0;
-        for block in 0..16 / 8 {
-            let block_mask = ((mask_bits >> (block * 8)) & 0xff) as usize;
-            let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
-            let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
-            let adjusted = packed | base;
-            let write_lane = output_lane.min(16 - 8);
-            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
-            output_lane += block_mask.count_ones() as usize;
-        }
-        let control = u8x16::simd_from(self, control);
+        let low_mask = (mask_bits & 0xff) as usize;
+        let high_mask = ((mask_bits >> 8) & 0xff) as usize;
+        let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
+        let high = crate::support::COMPRESS_8_CONTROLS[high_mask] | 0x0808_0808_0808_0808u64;
+        let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
+        let low_count = low_mask.count_ones() as usize;
+        let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count].to_le_bytes();
+        let controls = u8x16::simd_from(self, controls);
+        let splice = u8x16::simd_from(self, splice);
+        let control = self.swizzle_dyn_precise_u8x16(controls, splice);
         let compressed = self.swizzle_dyn_precise_u8x16(values, control);
-        let prefix_bits = if output_lane == 64 {
-            u64::MAX
-        } else {
-            (1u64 << output_lane) - 1
-        };
+        let output_lane = low_count + high_mask.count_ones() as usize;
+        let prefix_bits = (1_u64 << output_lane) - 1;
         let prefix_mask = self.from_bitmask_mask8x16(prefix_bits);
         self.select_u8x16(prefix_mask, compressed, merge)
     }

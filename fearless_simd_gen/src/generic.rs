@@ -977,12 +977,49 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
         }
     };
 
-    // NEON and Wasm can compact the two halves in registers and splice
-    // them with a second shuffle, without a variable-length stack copy.
-    if ty.len == 16 && matches!(op.sig, OpSig::Compress { merge: false }) {
+    // Compact the two halves into one control vector and splice them in
+    // registers, avoiding a variable-length stack copy.
+    if ty.len == 16 && matches!(op.sig, OpSig::Compress { .. }) {
+        let low_count = count_8(quote! { low_mask });
+        let finish = match op.sig {
+            OpSig::Compress { merge: false } => quote! { self.#swizzle(values, control) },
+            OpSig::Compress { merge: true } => {
+                if let Some(merge_swizzle) = options.merge_swizzle {
+                    merge_swizzle(
+                        ty,
+                        &quote! { values },
+                        &quote! { control },
+                        &quote! { merge },
+                    )
+                } else {
+                    let high_count = count_8(quote! { high_mask });
+                    quote! {
+                        let compressed = self.#swizzle(values, control);
+                        let output_lane = low_count + #high_count;
+                        let prefix_bits = (1_u64 << output_lane) - 1;
+                        let prefix_mask = self.#from_bitmask(prefix_bits);
+                        self.#select(prefix_mask, compressed, merge)
+                    }
+                }
+            }
+            _ => unreachable!(),
+        };
         return quote! {
             #method_sig {
-                crate::support::compress_bytes(self, values, mask)
+                let mask_bits = self.#to_bitmask(mask);
+                let low_mask = (mask_bits & 0xff) as usize;
+                let high_mask = ((mask_bits >> 8) & 0xff) as usize;
+                let low = crate::support::COMPRESS_8_CONTROLS[low_mask];
+                let high = crate::support::COMPRESS_8_CONTROLS[high_mask]
+                    | 0x0808_0808_0808_0808u64;
+                let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
+                let low_count = #low_count;
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count]
+                    .to_le_bytes();
+                let controls = #vec::simd_from(self, controls);
+                let splice = #vec::simd_from(self, splice);
+                let control = self.#swizzle(controls, splice);
+                #finish
             }
         };
     }
