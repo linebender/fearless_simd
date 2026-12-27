@@ -119,7 +119,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          # Check the macOS ARM target on Ubuntu to avoid relying on scarce macOS ARM runners.
+          # Clippy only type-checks, so no macOS linker or SDK is required.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: aarch64-apple-darwin }
     steps:
       - uses: actions/checkout@v4
 
@@ -127,7 +132,7 @@ jobs:
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_STABLE_VER }}
-          targets: x86_64-unknown-none
+          targets: x86_64-unknown-none,${{ matrix.target }}
           components: clippy
 
       - name: install cargo-hack
@@ -147,10 +152,10 @@ jobs:
         run: cargo clippy -p fearless_simd_tests --lib --locked --target x86_64-unknown-none --no-default-features -- -D warnings
 
       - name: cargo clippy
-        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std -- -D warnings
+        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --target ${{ matrix.target }} -- -D warnings
 
       - name: cargo clippy (auxiliary)
-        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples -- -D warnings
+        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples --target ${{ matrix.target }} -- -D warnings
 
 
   clippy-stable-wasm:
@@ -469,7 +474,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          # Check the macOS ARM target on Ubuntu to avoid relying on scarce macOS ARM runners.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: aarch64-apple-darwin }
     steps:
       - uses: actions/checkout@v4
 
@@ -477,7 +486,7 @@ jobs:
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_MIN_VER }}
-          targets: x86_64-unknown-none,aarch64-unknown-none
+          targets: x86_64-unknown-none,aarch64-unknown-none,${{ matrix.target }}
 
       - name: install cargo-hack
         uses: taiki-e/install-action@v2
@@ -496,7 +505,7 @@ jobs:
         run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features libm --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }} --target aarch64-unknown-none
 
       - name: cargo check
-        run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features std
+        run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features std --target ${{ matrix.target }}
 
 
   check-msrv-wasm:
