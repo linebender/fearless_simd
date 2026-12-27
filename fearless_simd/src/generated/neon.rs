@@ -1310,9 +1310,8 @@ impl Simd for Neon {
             let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
             let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
             let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 16 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
+            let write_lane = output_lane.min(16 - 8);
+            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x16::simd_from(self, control);
@@ -6800,9 +6799,8 @@ impl Simd for Neon {
             let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
             let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
             let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 32 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
+            let write_lane = output_lane.min(32 - 8);
+            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x32::simd_from(self, control);
@@ -6823,9 +6821,8 @@ impl Simd for Neon {
             let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
             let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
             let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 32 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
+            let write_lane = output_lane.min(32 - 8);
+            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x32::simd_from(self, control);
@@ -8058,9 +8055,8 @@ impl Simd for Neon {
             let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
             let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
             let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 64 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
+            let write_lane = output_lane.min(64 - 8);
+            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x64::simd_from(self, control);
@@ -8081,9 +8077,8 @@ impl Simd for Neon {
             let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
             let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
             let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 64 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
+            let write_lane = output_lane.min(64 - 8);
+            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x64::simd_from(self, control);
