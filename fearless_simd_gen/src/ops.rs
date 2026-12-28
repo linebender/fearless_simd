@@ -2197,11 +2197,7 @@ impl OpSig {
         }
 
         // Otherwise, defer to split/combine if this is a wider operation than natively supported.
-        if vec_ty.n_bits() <= native_width {
-            return false;
-        }
-
-        true
+        vec_ty.n_bits() > native_width
     }
 
     fn simd_trait_arg_names(&self) -> &'static [&'static str] {
