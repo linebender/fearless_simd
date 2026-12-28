@@ -422,7 +422,7 @@ jobs:
 
       # doc tests fail to link under ASAN so we use use --lib --bins --tests to exclude them
       - name: RUSTFLAGS=-Zsanitizer=address cargo +nightly test
-        run: RUSTFLAGS=-Zsanitizer=address cargo +nightly test -Zbuild-std --lib --bins --tests --workspace --locked --all-features --target ${{ matrix.platform.target }}
+        run: RUSTFLAGS=-Zsanitizer=address cargo +nightly test --lib --bins --tests --workspace --locked --all-features --target ${{ matrix.platform.target }}
 
   test-stable-wasm:
     name: cargo test (wasm32)
