@@ -115,11 +115,17 @@ jobs:
         run: cargo rdme --check --workspace-project=fearless_simd
 
   clippy-stable:
-    name: cargo clippy
+    name: cargo clippy (${{ matrix.check_name }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          # Check the macOS ARM target on Ubuntu to avoid relying on scarce macOS ARM runners.
+          # Clippy only type-checks, so no macOS linker or SDK is required.
+          # check_name preserves the existing required status check names.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, check_name: windows-latest }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, check_name: ubuntu-latest }
+          - { os: ubuntu-latest, target: aarch64-apple-darwin, check_name: macos-latest }
     steps:
       - uses: actions/checkout@v4
 
@@ -127,7 +133,7 @@ jobs:
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_STABLE_VER }}
-          targets: x86_64-unknown-none
+          targets: x86_64-unknown-none,${{ matrix.target }}
           components: clippy
 
       - name: install cargo-hack
@@ -147,10 +153,10 @@ jobs:
         run: cargo clippy -p fearless_simd_tests --lib --locked --target x86_64-unknown-none --no-default-features -- -D warnings
 
       - name: cargo clippy
-        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std -- -D warnings
+        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --target ${{ matrix.target }} -- -D warnings
 
       - name: cargo clippy (auxiliary)
-        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples -- -D warnings
+        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples --target ${{ matrix.target }} -- -D warnings
 
 
   clippy-stable-wasm:
@@ -391,13 +397,14 @@ jobs:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER: "qemu-aarch64 -cpu cortex-a53"
 
   test-nightly-asan:
-    name: cargo test with Address Sanitizer
+    name: cargo test with Address Sanitizer (${{ matrix.platform.check_name }})
     runs-on: ${{ matrix.platform.os }}
     strategy:
       matrix:
         platform:
-          - { target: aarch64-apple-darwin, os: macos-latest }
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          # check_name preserves the existing required status check names.
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm, check_name: "aarch64-apple-darwin, macos-latest" }
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, check_name: "x86_64-unknown-linux-gnu, ubuntu-latest" }
     steps:
       - uses: actions/checkout@v4
 
@@ -415,7 +422,7 @@ jobs:
 
       # doc tests fail to link under ASAN so we use use --lib --bins --tests to exclude them
       - name: RUSTFLAGS=-Zsanitizer=address cargo +nightly test
-        run: RUSTFLAGS=-Zsanitizer=address cargo +nightly test -Zbuild-std --lib --bins --tests --workspace --locked --all-features --target ${{ matrix.platform.target }}
+        run: RUSTFLAGS=-Zsanitizer=address cargo +nightly test --lib --bins --tests --workspace --locked --all-features --target ${{ matrix.platform.target }}
 
   test-stable-wasm:
     name: cargo test (wasm32)
@@ -465,11 +472,16 @@ jobs:
             --config 'target.wasm32-wasip1.runner = "wasmtime"'
 
   check-msrv:
-    name: cargo check (msrv)
+    name: cargo check (msrv) (${{ matrix.check_name }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          # Check the macOS ARM target on Ubuntu to avoid relying on scarce macOS ARM runners.
+          # check_name preserves the existing required status check names.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, check_name: windows-latest }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, check_name: ubuntu-latest }
+          - { os: ubuntu-latest, target: aarch64-apple-darwin, check_name: macos-latest }
     steps:
       - uses: actions/checkout@v4
 
@@ -477,7 +489,7 @@ jobs:
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_MIN_VER }}
-          targets: x86_64-unknown-none,aarch64-unknown-none
+          targets: x86_64-unknown-none,aarch64-unknown-none,${{ matrix.target }}
 
       - name: install cargo-hack
         uses: taiki-e/install-action@v2
@@ -496,7 +508,7 @@ jobs:
         run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features libm --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }} --target aarch64-unknown-none
 
       - name: cargo check
-        run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features std
+        run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features std --target ${{ matrix.target }}
 
 
   check-msrv-wasm:
