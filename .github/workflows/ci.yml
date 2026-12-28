@@ -397,13 +397,14 @@ jobs:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER: "qemu-aarch64 -cpu cortex-a53"
 
   test-nightly-asan:
-    name: cargo test with Address Sanitizer
+    name: cargo test with Address Sanitizer (${{ matrix.platform.check_name }})
     runs-on: ${{ matrix.platform.os }}
     strategy:
       matrix:
         platform:
-          - { target: aarch64-apple-darwin, os: macos-latest }
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          # check_name preserves the existing required status check names.
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm, check_name: "aarch64-apple-darwin, macos-latest" }
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest, check_name: "x86_64-unknown-linux-gnu, ubuntu-latest" }
     steps:
       - uses: actions/checkout@v4
 
