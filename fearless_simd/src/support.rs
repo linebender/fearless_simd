@@ -395,7 +395,7 @@ pub(crate) static COMPACT_8_COUNTS: [u8; 256] = compact_count_table();
 pub(crate) static COMPACT_8_SPLICE_CONTROLS: [u128; 9] = compact_splice_control_table();
 
 const fn compact_16_control_splice_table() -> [u128; 9] {
-    let mut table = [0u128; 9];
+    let mut table = [0_u128; 9];
     let mut low_count = 0;
     while low_count <= 8 {
         // When fewer than eight low lanes survive, the first inactive low
