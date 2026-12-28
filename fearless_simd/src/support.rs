@@ -361,7 +361,7 @@ pub(crate) static EXPAND_8_CONTROLS: [u64; 256] = compact_control_table(true);
 )]
 pub(crate) static COMPACT_8_COUNTS: [u8; 256] = compact_count_table();
 
-const fn compact_16_control_splice_table() -> [u128; 9] {
+const fn compact_8_splice_control_table() -> [u128; 9] {
     let mut table = [0_u128; 9];
     let mut low_count = 0;
     while low_count <= 8 {
@@ -388,12 +388,13 @@ const fn compact_16_control_splice_table() -> [u128; 9] {
     table
 }
 
-/// Shuffle controls that splice two independently compacted eight-byte halves.
+/// Shuffle controls indexed by the number of surviving lanes in the low half,
+/// splicing two independently compacted eight-byte halves into sixteen bytes.
 #[allow(
     dead_code,
     reason = "Used only by SIMD backends with byte-table shuffles"
 )]
-pub(crate) static COMPACT_16_CONTROL_SPLICE_CONTROLS: [u128; 9] = compact_16_control_splice_table();
+pub(crate) static COMPACT_8_SPLICE_CONTROLS: [u128; 9] = compact_8_splice_control_table();
 
 /// Shuffle controls that append a compacted 16-byte high lane after a compacted low lane.
 #[allow(dead_code, reason = "Used only by AVX2 byte compression")]

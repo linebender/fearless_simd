@@ -1560,7 +1560,7 @@ impl X86 {
                     let mask_bits = #token.#to_bitmask(mask) as u16;
                     #setup
                     let compacted = _mm_shuffle_epi8(values.into(), #control);
-                    let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[#low_count];
+                    let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[#low_count];
                     let splice = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                     let compressed = _mm_shuffle_epi8(compacted, splice);
                     #finish
@@ -1637,7 +1637,7 @@ impl X86 {
                         let block_bits = (#shifted_mask & 0xffff) as usize;
                         #setup
                         let compacted = _mm_shuffle_epi8(#values, #control);
-                        let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[#low_count];
+                        let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[#low_count];
                         let splice = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                         let compressed = _mm_shuffle_epi8(compacted, splice);
                         crate::transmute::checked_transmute_store(
@@ -1845,9 +1845,9 @@ impl X86 {
 
                         let control = _mm256_set_m128i(#control1, #control0);
                         let compacted = _mm256_shuffle_epi8(#input, control);
-                        let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[#low_count0];
+                        let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[#low_count0];
                         let #splice0 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                        let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[#low_count1];
+                        let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[#low_count1];
                         let #splice1 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                         let splice = _mm256_set_m128i(#splice1, #splice0);
                         let compressed = _mm256_shuffle_epi8(compacted, splice);

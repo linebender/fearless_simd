@@ -1300,8 +1300,7 @@ impl Simd for Neon {
         let high = crate::support::COMPRESS_8_CONTROLS[high_mask] | 0x0808_0808_0808_0808u64;
         let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
         let low_count = crate::support::COMPACT_8_COUNTS[low_mask] as usize;
-        let splice =
-            crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count.min(8)].to_le_bytes();
+        let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count.min(8)].to_le_bytes();
         let controls = u8x16::simd_from(self, controls);
         let splice = u8x16::simd_from(self, splice);
         let control = self.swizzle_dyn_precise_u8x16(controls, splice);
@@ -1321,8 +1320,7 @@ impl Simd for Neon {
         let high = crate::support::COMPRESS_8_CONTROLS[high_mask] | 0x0808_0808_0808_0808u64;
         let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
         let low_count = crate::support::COMPACT_8_COUNTS[low_mask] as usize;
-        let splice =
-            crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count.min(8)].to_le_bytes();
+        let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count.min(8)].to_le_bytes();
         let controls = u8x16::simd_from(self, controls);
         let splice = u8x16::simd_from(self, splice);
         let control = self.swizzle_dyn_precise_u8x16(controls, splice);

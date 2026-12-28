@@ -1014,7 +1014,7 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
                 let low_count = #low_count;
                 let splice =
-                    crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count.min(8)]
+                    crate::support::COMPACT_8_SPLICE_CONTROLS[low_count.min(8)]
                         .to_le_bytes();
                 let controls = #vec::simd_from(self, controls);
                 let splice = #vec::simd_from(self, splice);
