@@ -992,13 +992,12 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                         &quote! { merge },
                     )
                 } else {
-                    let high_count = count_8(quote! { high_mask });
                     quote! {
                         let compressed = self.#swizzle(values, control);
-                        let output_lane = low_count + #high_count;
-                        let prefix_bits = (1_u64 << output_lane) - 1;
-                        let prefix_mask = self.#from_bitmask(prefix_bits);
-                        self.#select(prefix_mask, compressed, merge)
+                        let inactive = self.simd_lt_i8x16(
+                            i8x16::from_bytes(control), i8x16::splat(self, 0),
+                        );
+                        self.#select(inactive, merge, compressed)
                     }
                 }
             }
@@ -1014,8 +1013,9 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                     | 0x0808_0808_0808_0808u64;
                 let controls = (u128::from(low) | (u128::from(high) << 64)).to_le_bytes();
                 let low_count = #low_count;
-                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count]
-                    .to_le_bytes();
+                let splice =
+                    crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count.min(8)]
+                        .to_le_bytes();
                 let controls = #vec::simd_from(self, controls);
                 let splice = #vec::simd_from(self, splice);
                 let control = self.#swizzle(controls, splice);

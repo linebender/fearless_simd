@@ -1593,7 +1593,7 @@ impl Simd for Avx2 {
                 let control = _mm_set_epi64x(high_control.cast_signed(), low_control.cast_signed());
                 let low_count = low_mask.count_ones() as usize;
                 let compacted = _mm_shuffle_epi8(values.into(), control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count];
                 let splice = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let compressed = _mm_shuffle_epi8(compacted, splice);
                 compressed.simd_into(token)
@@ -1625,7 +1625,7 @@ impl Simd for Avx2 {
                 let control = _mm_set_epi64x(high_control.cast_signed(), low_control.cast_signed());
                 let low_count = low_mask.count_ones() as usize;
                 let compacted = _mm_shuffle_epi8(values.into(), control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count];
                 let splice = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let compressed = _mm_shuffle_epi8(compacted, splice);
                 let count = mask_bits.count_ones() as usize;
@@ -9042,9 +9042,9 @@ impl Simd for Avx2 {
                 let low_count_1 = low_mask_1.count_ones() as usize;
                 let control = _mm256_set_m128i(control_1, control_0);
                 let compacted = _mm256_shuffle_epi8(values.val.0, control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_0];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_0];
                 let splice_0 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_1];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_1];
                 let splice_1 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let splice = _mm256_set_m128i(splice_1, splice_0);
                 let compressed = _mm256_shuffle_epi8(compacted, splice);
@@ -9097,9 +9097,9 @@ impl Simd for Avx2 {
                 let low_count_1 = low_mask_1.count_ones() as usize;
                 let control = _mm256_set_m128i(control_1, control_0);
                 let compacted = _mm256_shuffle_epi8(values.val.0, control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_0];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_0];
                 let splice_0 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_1];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_1];
                 let splice_1 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let splice = _mm256_set_m128i(splice_1, splice_0);
                 let compressed = _mm256_shuffle_epi8(compacted, splice);
@@ -15504,9 +15504,9 @@ impl Simd for Avx2 {
                 let low_count_1 = low_mask_1.count_ones() as usize;
                 let control = _mm256_set_m128i(control_1, control_0);
                 let compacted = _mm256_shuffle_epi8(values.val.0[0], control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_0];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_0];
                 let splice_0 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_1];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_1];
                 let splice_1 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let splice = _mm256_set_m128i(splice_1, splice_0);
                 let compressed = _mm256_shuffle_epi8(compacted, splice);
@@ -15537,9 +15537,9 @@ impl Simd for Avx2 {
                 let low_count_3 = low_mask_3.count_ones() as usize;
                 let control = _mm256_set_m128i(control_3, control_2);
                 let compacted = _mm256_shuffle_epi8(values.val.0[1], control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_2];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_2];
                 let splice_2 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_3];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_3];
                 let splice_3 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let splice = _mm256_set_m128i(splice_3, splice_2);
                 let compressed = _mm256_shuffle_epi8(compacted, splice);
@@ -15630,9 +15630,9 @@ impl Simd for Avx2 {
                 let low_count_1 = low_mask_1.count_ones() as usize;
                 let control = _mm256_set_m128i(control_1, control_0);
                 let compacted = _mm256_shuffle_epi8(values.val.0[0], control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_0];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_0];
                 let splice_0 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_1];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_1];
                 let splice_1 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let splice = _mm256_set_m128i(splice_1, splice_0);
                 let compressed = _mm256_shuffle_epi8(compacted, splice);
@@ -15663,9 +15663,9 @@ impl Simd for Avx2 {
                 let low_count_3 = low_mask_3.count_ones() as usize;
                 let control = _mm256_set_m128i(control_3, control_2);
                 let compacted = _mm256_shuffle_epi8(values.val.0[1], control);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_2];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_2];
                 let splice_2 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
-                let splice = crate::support::COMPACT_8_SPLICE_CONTROLS[low_count_3];
+                let splice = crate::support::COMPACT_16_CONTROL_SPLICE_CONTROLS[low_count_3];
                 let splice_3 = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let splice = _mm256_set_m128i(splice_3, splice_2);
                 let compressed = _mm256_shuffle_epi8(compacted, splice);

@@ -249,32 +249,6 @@ const fn compact_count_table() -> [u8; 256] {
     table
 }
 
-const fn compact_splice_control_table() -> [u128; 9] {
-    let mut table = [u128::MAX; 9];
-    let mut low_count = 0;
-    while low_count <= 8 {
-        let mut control = u128::MAX;
-        let mut lane = 0;
-        while lane < low_count {
-            control &= !(0xff_u128 << (lane * 8));
-            control |= (lane as u128) << (lane * 8);
-            lane += 1;
-        }
-        lane = 0;
-        while lane < 8 {
-            let output_lane = low_count + lane;
-            if output_lane < 16 {
-                control &= !(0xff_u128 << (output_lane * 8));
-                control |= ((lane + 8) as u128) << (output_lane * 8);
-            }
-            lane += 1;
-        }
-        table[low_count] = control;
-        low_count += 1;
-    }
-    table
-}
-
 #[allow(
     clippy::cast_possible_truncation,
     reason = "lane is bounded to 0..16 by the table-construction loop"
@@ -387,13 +361,6 @@ pub(crate) static EXPAND_8_CONTROLS: [u64; 256] = compact_control_table(true);
 )]
 pub(crate) static COMPACT_8_COUNTS: [u8; 256] = compact_count_table();
 
-/// Shuffle controls that splice two independently compacted eight-byte halves.
-#[allow(
-    dead_code,
-    reason = "Used only by SIMD backends with byte-table shuffles"
-)]
-pub(crate) static COMPACT_8_SPLICE_CONTROLS: [u128; 9] = compact_splice_control_table();
-
 const fn compact_16_control_splice_table() -> [u128; 9] {
     let mut table = [0_u128; 9];
     let mut low_count = 0;
@@ -421,7 +388,7 @@ const fn compact_16_control_splice_table() -> [u128; 9] {
     table
 }
 
-/// Shuffle controls that splice two compacted eight-byte control halves.
+/// Shuffle controls that splice two independently compacted eight-byte halves.
 #[allow(
     dead_code,
     reason = "Used only by SIMD backends with byte-table shuffles"
