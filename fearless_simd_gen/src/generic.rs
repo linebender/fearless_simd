@@ -1144,10 +1144,12 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                         // Block offsets are multiples of eight, disjoint from
                         // indices 0..7. Inactive 0xff controls stay out of range.
                         let adjusted = packed | base;
-                        let adjusted = adjusted.to_le_bytes();
-                        let write_len = core::cmp::min(8, #len - output_lane);
-                        control[output_lane..output_lane + write_len]
-                            .copy_from_slice(&adjusted[..write_len]);
+                        // Each earlier block contributes at most eight lanes,
+                        // so eight lanes always remain for this block's write.
+                        // This .min lets the compiler elide the bounds check.
+                        let write_lane = output_lane.min(#len - 8);
+                        control[write_lane..][..8]
+                            .copy_from_slice(&adjusted.to_le_bytes());
                         output_lane += #block_count;
                     }
                     let control = #vec::simd_from(self, control);

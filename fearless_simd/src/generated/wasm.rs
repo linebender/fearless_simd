@@ -1066,9 +1066,8 @@ impl Simd for WasmSimd128 {
             let packed = crate::support::COMPRESS_8_CONTROLS[block_mask];
             let base = (block * 8) as u64 * 0x0101_0101_0101_0101;
             let adjusted = packed | base;
-            let adjusted = adjusted.to_le_bytes();
-            let write_len = core::cmp::min(8, 16 - output_lane);
-            control[output_lane..output_lane + write_len].copy_from_slice(&adjusted[..write_len]);
+            let write_lane = output_lane.min(16 - 8);
+            control[write_lane..][..8].copy_from_slice(&adjusted.to_le_bytes());
             output_lane += block_mask.count_ones() as usize;
         }
         let control = u8x16::simd_from(self, control);
