@@ -116,23 +116,16 @@ jobs:
 
   clippy-stable:
     name: cargo clippy
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        include:
-          # Check the macOS ARM target on Ubuntu to avoid relying on scarce macOS ARM runners.
-          # Clippy only type-checks, so no macOS linker or SDK is required.
-          - { target: x86_64-pc-windows-msvc, os: windows-latest }
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
-          - { target: aarch64-apple-darwin, os: ubuntu-latest }
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: install stable toolchain
         uses: dtolnay/rust-toolchain@master
         with:
+          # Check all targets on Ubuntu. Clippy only type-checks, so no cross linker or SDK is required.
           toolchain: ${{ env.RUST_STABLE_VER }}
-          targets: x86_64-unknown-none,${{ matrix.target }}
+          targets: x86_64-unknown-none,x86_64-pc-windows-msvc,x86_64-unknown-linux-gnu,aarch64-apple-darwin
           components: clippy
 
       - name: install cargo-hack
@@ -151,11 +144,16 @@ jobs:
       - name: cargo clippy (simd macro in no_std)
         run: cargo clippy -p fearless_simd_tests --lib --locked --target x86_64-unknown-none --no-default-features -- -D warnings
 
-      - name: cargo clippy
-        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --target ${{ matrix.target }} -- -D warnings
-
-      - name: cargo clippy (auxiliary)
-        run: cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples --target ${{ matrix.target }} -- -D warnings
+      - name: cargo clippy (all targets)
+        run: |
+          for target in x86_64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-apple-darwin; do
+            echo "::group::cargo clippy ($target)"
+            cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --target "$target" -- -D warnings
+            echo "::endgroup::"
+            echo "::group::cargo clippy (auxiliary) ($target)"
+            cargo hack clippy --workspace --locked --optional-deps --each-feature --ignore-unknown-features --features std --tests --benches --examples --target "$target" -- -D warnings
+            echo "::endgroup::"
+          done
 
 
   clippy-stable-wasm:
@@ -471,22 +469,16 @@ jobs:
 
   check-msrv:
     name: cargo check (msrv)
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        include:
-          # Check the macOS ARM target on Ubuntu to avoid relying on scarce macOS ARM runners.
-          - { target: x86_64-pc-windows-msvc, os: windows-latest }
-          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
-          - { target: aarch64-apple-darwin, os: ubuntu-latest }
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: install msrv toolchain
         uses: dtolnay/rust-toolchain@master
         with:
+          # Check all targets on Ubuntu. Cargo check only type-checks, so no cross linker or SDK is required.
           toolchain: ${{ env.RUST_MIN_VER }}
-          targets: x86_64-unknown-none,aarch64-unknown-none,${{ matrix.target }}
+          targets: x86_64-unknown-none,aarch64-unknown-none,x86_64-pc-windows-msvc,x86_64-unknown-linux-gnu,aarch64-apple-darwin
 
       - name: install cargo-hack
         uses: taiki-e/install-action@v2
@@ -504,8 +496,13 @@ jobs:
       - name: cargo check (no_std aarch64)
         run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features libm --exclude-features ${{ env.FEATURES_DEPENDING_ON_STD }} --target aarch64-unknown-none
 
-      - name: cargo check
-        run: cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features std --target ${{ matrix.target }}
+      - name: cargo check (all targets)
+        run: |
+          for target in x86_64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-apple-darwin; do
+            echo "::group::cargo check ($target)"
+            cargo hack check ${{ env.RUST_MIN_VER_PKGS }} --locked --optional-deps --each-feature --ignore-unknown-features --features std --target "$target"
+            echo "::endgroup::"
+          done
 
 
   check-msrv-wasm:
