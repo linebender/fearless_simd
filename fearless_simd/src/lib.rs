@@ -25,9 +25,9 @@
 //!
 //! # Automatic vectorization
 //!
-//! The easiest way to speed up an existing function is to make it generic over `<S: Simd>` and annotate it with the
+//! The easiest way to speed up an existing function is to annotate it with the
 //! [`#[simd]`](https://docs.rs/fearless_simd_macros/latest/fearless_simd_macros/attr.simd.html)
-//! attribute to generate versions of it for all available SIMD levels.
+//! attribute and add `_: impl Simd` as the first argument to generate versions of it for all available SIMD levels.
 //! Then use [`dispatch!`] to select the best one at runtime:
 //!
 //! ```ignore
@@ -35,7 +35,7 @@
 //! use fearless_simd_macros::simd;
 //!
 //! #[simd]
-//! fn double_u32s<S: Simd>(_: S, values: &mut [u32]) {
+//! fn double_u32s(_: impl Simd, values: &mut [u32]) {
 //!     for value in values {
 //!         *value = *value * 2;
 //!     }
@@ -47,7 +47,7 @@
 //! assert_eq!(values, [2, 4, 6, 8, 10]);
 //! ```
 //!
-//! Functions generic over `<S: Simd>` do not have to go through `dispatch!` when calling each other.
+//! functions generic over the SIMD token (whether via `impl Simd` or `<S: Simd>`) can call each other directly, without going through `dispatch!`.
 //!
 //! # Portable SIMD
 //!
