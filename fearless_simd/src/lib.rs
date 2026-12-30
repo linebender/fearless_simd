@@ -27,7 +27,7 @@
 //!
 //! The easiest way to speed up an existing function is to annotate it with the
 //! [`#[simd]`](https://docs.rs/fearless_simd_macros/latest/fearless_simd_macros/attr.simd.html)
-//! attribute and add `_: impl Simd` as the first argument to generate versions of it for all available SIMD levels.
+//! attribute and make it generic over `Simd` to generate versions of it for all available SIMD levels.
 //! Then use [`dispatch!`] to select the best one at runtime:
 //!
 //! ```ignore
