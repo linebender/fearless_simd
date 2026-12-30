@@ -58,21 +58,17 @@ fearless_simd_macros = "0.1"
 
 ## Automatic vectorization
 
-The easiest way to define a SIMD-generic function is the
+The easiest way to speed up an existing function is to annotate it with the
 [`#[simd]`](https://docs.rs/fearless_simd_macros/latest/fearless_simd_macros/attr.simd.html)
-attribute from the separately versioned `fearless_simd_macros` crate. The companion macro
-crate is optional: `fearless_simd` does not depend on it, so users of only the core API do not
-pay for its procedural-macro dependencies.
-
-[`dispatch!`] generates implementations for the available SIMD levels and selects the best one
-at runtime:
+attribute and make it generic over `Simd` to generate versions of it for all available SIMD levels.
+Then use [`dispatch!`] to select the best one at runtime:
 
 ```rust
 use fearless_simd::{dispatch, Level, Simd};
 use fearless_simd_macros::simd;
 
 #[simd]
-fn double_u32s<S: Simd>(_: S, values: &mut [u32]) {
+fn double_u32s(_: impl Simd, values: &mut [u32]) {
     for value in values {
         *value = *value * 2;
     }
@@ -83,6 +79,8 @@ let level = Level::new();
 dispatch!(level, simd => double_u32s(simd, &mut values));
 assert_eq!(values, [2, 4, 6, 8, 10]);
 ```
+
+functions generic over the SIMD token (whether via `impl Simd` or `<S: Simd>`) can call each other directly, without going through `dispatch!`.
 
 ## Portable SIMD
 
@@ -153,9 +151,9 @@ hardware-specific intrinsics only when necessary.
 
 ### The `#[simd]` annotation
 
-It is recommended to annotate functions that use SIMD with the `#[simd]` attribute from the `fearless_simd_macros` crate. Without it the code will still compile, but requires special care to achieve full performance.
+It is recommended to annotate functions that use SIMD with the `#[simd]` attribute from the `fearless_simd_macros` crate. Without it the code will still compile, but its performance will be lower, especially on x86 CPUs.
 
-If you cannot use proc macros, [you can achieve the same effect manually](https://github.com/linebender/fearless_simd/blob/main/fearless_simd/MANUAL_INLINING.md), but it requires some care. The use of `#[simd]` is recommended as the more robust and ergonomic option.
+If you cannot use proc macros, [you can achieve the same effect manually](https://github.com/linebender/fearless_simd/blob/main/fearless_simd/MANUAL_INLINING.md), but it requires some care. Using `#[simd]` is recommended as the more robust and ergonomic option.
 
 ## Instruction set support
 
@@ -192,8 +190,8 @@ WebAssembly instructions, if the requisite target feature is enabled. These inst
 depending on what is fastest on the underlying hardware. They are only used for operations where we already give hardware-dependent results.
 
 At the time of writing, relaxed SIMD is only supported in Chrome. To make use of it, you'll need to build two versions of your library, one
-with relaxed SIMD enabled (`RUSTFLAGS="-Ctarget-feature=+simd128,+relaxed-simd"`) and one with it disabled, and then feature-detect at
-runtime.
+with relaxed SIMD enabled (`RUSTFLAGS="-Ctarget-feature=+simd128,+relaxed-simd"`) and one with it disabled, then use JavaScript to check for
+Relaxed SIMD support in the browser and load the appropriate WASM file.
 
 ## Multiversioning on x86
 
