@@ -312,10 +312,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_f32x4(self, values: f32x4<Self>, bits: u64) -> f32x4<Self> {
+        self.compress_bitmask_u32x4(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_f32x4(
+        self,
+        values: f32x4<Self>,
+        bits: u64,
+        merge: f32x4<Self>,
+    ) -> f32x4<Self> {
+        self.compress_merge_bitmask_u32x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_f32x4(self, values: f32x4<Self>, bits: u64) -> f32x4<Self> {
+        self.expand_bitmask_u32x4(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_f32x4(
+        self,
+        values: f32x4<Self>,
+        bits: u64,
+        merge: f32x4<Self>,
+    ) -> f32x4<Self> {
+        self.expand_merge_bitmask_u32x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_f32x4(self, values: f32x4<Self>, mask: mask32x4<Self>) -> f32x4<Self> {
-        self.compress_u32x4(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_f32x4(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -325,13 +358,12 @@ pub trait Simd:
         mask: mask32x4<Self>,
         merge: f32x4<Self>,
     ) -> f32x4<Self> {
-        self.compress_merge_u32x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_f32x4(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_f32x4(self, values: f32x4<Self>, mask: mask32x4<Self>) -> f32x4<Self> {
-        self.expand_u32x4(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_f32x4(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -341,8 +373,7 @@ pub trait Simd:
         mask: mask32x4<Self>,
         merge: f32x4<Self>,
     ) -> f32x4<Self> {
-        self.expand_merge_u32x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_f32x4(values, mask.to_bitmask(), merge)
     }
     #[doc = "Negate each element of the vector."]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self>;
@@ -546,10 +577,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i8x16(self, values: i8x16<Self>, bits: u64) -> i8x16<Self> {
+        self.compress_bitmask_u8x16(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i8x16(
+        self,
+        values: i8x16<Self>,
+        bits: u64,
+        merge: i8x16<Self>,
+    ) -> i8x16<Self> {
+        self.compress_merge_bitmask_u8x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i8x16(self, values: i8x16<Self>, bits: u64) -> i8x16<Self> {
+        self.expand_bitmask_u8x16(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i8x16(
+        self,
+        values: i8x16<Self>,
+        bits: u64,
+        merge: i8x16<Self>,
+    ) -> i8x16<Self> {
+        self.expand_merge_bitmask_u8x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i8x16(self, values: i8x16<Self>, mask: mask8x16<Self>) -> i8x16<Self> {
-        self.compress_u8x16(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i8x16(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -559,13 +623,12 @@ pub trait Simd:
         mask: mask8x16<Self>,
         merge: i8x16<Self>,
     ) -> i8x16<Self> {
-        self.compress_merge_u8x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i8x16(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i8x16(self, values: i8x16<Self>, mask: mask8x16<Self>) -> i8x16<Self> {
-        self.expand_u8x16(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i8x16(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -575,8 +638,7 @@ pub trait Simd:
         mask: mask8x16<Self>,
         merge: i8x16<Self>,
     ) -> i8x16<Self> {
-        self.expand_merge_u8x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i8x16(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self>;
@@ -729,24 +791,54 @@ pub trait Simd:
         b: u8x16<Self>,
         indices: u8x16<Self>,
     ) -> u8x16<Self>;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    fn compress_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self>;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn compress_merge_bitmask_u8x16(
+        self,
+        values: u8x16<Self>,
+        bits: u64,
+        merge: u8x16<Self>,
+    ) -> u8x16<Self>;
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    fn expand_bitmask_u8x16(self, values: u8x16<Self>, bits: u64) -> u8x16<Self>;
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn expand_merge_bitmask_u8x16(
+        self,
+        values: u8x16<Self>,
+        bits: u64,
+        merge: u8x16<Self>,
+    ) -> u8x16<Self>;
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
-    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self>;
+    #[inline(always)]
+    fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+        self.compress_bitmask_u8x16(values, mask.to_bitmask())
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
+    #[inline(always)]
     fn compress_merge_u8x16(
         self,
         values: u8x16<Self>,
         mask: mask8x16<Self>,
         merge: u8x16<Self>,
-    ) -> u8x16<Self>;
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
-    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self>;
+    ) -> u8x16<Self> {
+        self.compress_merge_bitmask_u8x16(values, mask.to_bitmask(), merge)
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
+        self.expand_bitmask_u8x16(values, mask.to_bitmask())
+    }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
+    #[inline(always)]
     fn expand_merge_u8x16(
         self,
         values: u8x16<Self>,
         mask: mask8x16<Self>,
         merge: u8x16<Self>,
-    ) -> u8x16<Self>;
+    ) -> u8x16<Self> {
+        self.expand_merge_bitmask_u8x16(values, mask.to_bitmask(), merge)
+    }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self>;
     #[doc = "Return the number of zeros in the binary representation of each element."]
@@ -981,10 +1073,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i16x8(self, values: i16x8<Self>, bits: u64) -> i16x8<Self> {
+        self.compress_bitmask_u16x8(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i16x8(
+        self,
+        values: i16x8<Self>,
+        bits: u64,
+        merge: i16x8<Self>,
+    ) -> i16x8<Self> {
+        self.compress_merge_bitmask_u16x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i16x8(self, values: i16x8<Self>, bits: u64) -> i16x8<Self> {
+        self.expand_bitmask_u16x8(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i16x8(
+        self,
+        values: i16x8<Self>,
+        bits: u64,
+        merge: i16x8<Self>,
+    ) -> i16x8<Self> {
+        self.expand_merge_bitmask_u16x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i16x8(self, values: i16x8<Self>, mask: mask16x8<Self>) -> i16x8<Self> {
-        self.compress_u16x8(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i16x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -994,13 +1119,12 @@ pub trait Simd:
         mask: mask16x8<Self>,
         merge: i16x8<Self>,
     ) -> i16x8<Self> {
-        self.compress_merge_u16x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i16x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i16x8(self, values: i16x8<Self>, mask: mask16x8<Self>) -> i16x8<Self> {
-        self.expand_u16x8(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i16x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1010,8 +1134,7 @@ pub trait Simd:
         mask: mask16x8<Self>,
         merge: i16x8<Self>,
     ) -> i16x8<Self> {
-        self.expand_merge_u16x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i16x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self>;
@@ -1193,12 +1316,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u16x8(self, values: u16x8<Self>, bits: u64) -> u16x8<Self> {
+        let bits = bits as usize & 255;
+        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_16[bits].0);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u16x8(
+        self,
+        values: u16x8<Self>,
+        bits: u64,
+        merge: u16x8<Self>,
+    ) -> u16x8<Self> {
+        let bits = bits as usize & 255;
+        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_16[bits].0);
+        let compressed = self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control);
+        let inactive = self.simd_lt_i8x16(i8x16::from_bytes(control), i8x16::splat(self, 0));
+        Bytes::from_bytes(self.select_u8x16(inactive, Bytes::to_bytes(merge), compressed))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u16x8(self, values: u16x8<Self>, bits: u64) -> u16x8<Self> {
+        let bits = bits as usize & 255;
+        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_16[bits].0);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u16x8(
+        self,
+        values: u16x8<Self>,
+        bits: u64,
+        merge: u16x8<Self>,
+    ) -> u16x8<Self> {
+        let bits = bits as usize & 255;
+        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_16[bits].0);
+        let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask16x8(bits as u64);
+        self.select_u16x8(mask, expanded, merge)
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
-        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_16[bits].0);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+        self.compress_bitmask_u16x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1208,18 +1371,12 @@ pub trait Simd:
         mask: mask16x8<Self>,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
-        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_16[bits].0);
-        let compressed = self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control);
-        let inactive = self.simd_lt_i8x16(i8x16::from_bytes(control), i8x16::splat(self, 0));
-        Bytes::from_bytes(self.select_u8x16(inactive, Bytes::to_bytes(merge), compressed))
+        self.compress_merge_bitmask_u16x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
-        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_16[bits].0);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+        self.expand_bitmask_u16x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1229,10 +1386,7 @@ pub trait Simd:
         mask: mask16x8<Self>,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
-        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_16[bits].0);
-        let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
-        self.select_u16x8(mask, expanded, merge)
+        self.expand_merge_bitmask_u16x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self>;
@@ -1476,10 +1630,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i32x4(self, values: i32x4<Self>, bits: u64) -> i32x4<Self> {
+        self.compress_bitmask_u32x4(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i32x4(
+        self,
+        values: i32x4<Self>,
+        bits: u64,
+        merge: i32x4<Self>,
+    ) -> i32x4<Self> {
+        self.compress_merge_bitmask_u32x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i32x4(self, values: i32x4<Self>, bits: u64) -> i32x4<Self> {
+        self.expand_bitmask_u32x4(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i32x4(
+        self,
+        values: i32x4<Self>,
+        bits: u64,
+        merge: i32x4<Self>,
+    ) -> i32x4<Self> {
+        self.expand_merge_bitmask_u32x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i32x4(self, values: i32x4<Self>, mask: mask32x4<Self>) -> i32x4<Self> {
-        self.compress_u32x4(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i32x4(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1489,13 +1676,12 @@ pub trait Simd:
         mask: mask32x4<Self>,
         merge: i32x4<Self>,
     ) -> i32x4<Self> {
-        self.compress_merge_u32x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i32x4(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i32x4(self, values: i32x4<Self>, mask: mask32x4<Self>) -> i32x4<Self> {
-        self.expand_u32x4(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i32x4(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1505,8 +1691,7 @@ pub trait Simd:
         mask: mask32x4<Self>,
         merge: i32x4<Self>,
     ) -> i32x4<Self> {
-        self.expand_merge_u32x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i32x4(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self>;
@@ -1690,12 +1875,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u32x4(self, values: u32x4<Self>, bits: u64) -> u32x4<Self> {
+        let bits = bits as usize & 15;
+        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_32[bits].0);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u32x4(
+        self,
+        values: u32x4<Self>,
+        bits: u64,
+        merge: u32x4<Self>,
+    ) -> u32x4<Self> {
+        let bits = bits as usize & 15;
+        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_32[bits].0);
+        let compressed = self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control);
+        let inactive = self.simd_lt_i8x16(i8x16::from_bytes(control), i8x16::splat(self, 0));
+        Bytes::from_bytes(self.select_u8x16(inactive, Bytes::to_bytes(merge), compressed))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u32x4(self, values: u32x4<Self>, bits: u64) -> u32x4<Self> {
+        let bits = bits as usize & 15;
+        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u32x4(
+        self,
+        values: u32x4<Self>,
+        bits: u64,
+        merge: u32x4<Self>,
+    ) -> u32x4<Self> {
+        let bits = bits as usize & 15;
+        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
+        let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask32x4(bits as u64);
+        self.select_u32x4(mask, expanded, merge)
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
-        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_32[bits].0);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+        self.compress_bitmask_u32x4(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1705,18 +1930,12 @@ pub trait Simd:
         mask: mask32x4<Self>,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
-        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_32[bits].0);
-        let compressed = self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control);
-        let inactive = self.simd_lt_i8x16(i8x16::from_bytes(control), i8x16::splat(self, 0));
-        Bytes::from_bytes(self.select_u8x16(inactive, Bytes::to_bytes(merge), compressed))
+        self.compress_merge_bitmask_u32x4(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
-        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+        self.expand_bitmask_u32x4(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1726,10 +1945,7 @@ pub trait Simd:
         mask: mask32x4<Self>,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
-        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
-        let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
-        self.select_u32x4(mask, expanded, merge)
+        self.expand_merge_bitmask_u32x4(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self>;
@@ -1975,10 +2191,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_f64x2(self, values: f64x2<Self>, bits: u64) -> f64x2<Self> {
+        self.compress_bitmask_u64x2(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_f64x2(
+        self,
+        values: f64x2<Self>,
+        bits: u64,
+        merge: f64x2<Self>,
+    ) -> f64x2<Self> {
+        self.compress_merge_bitmask_u64x2(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_f64x2(self, values: f64x2<Self>, bits: u64) -> f64x2<Self> {
+        self.expand_bitmask_u64x2(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_f64x2(
+        self,
+        values: f64x2<Self>,
+        bits: u64,
+        merge: f64x2<Self>,
+    ) -> f64x2<Self> {
+        self.expand_merge_bitmask_u64x2(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_f64x2(self, values: f64x2<Self>, mask: mask64x2<Self>) -> f64x2<Self> {
-        self.compress_u64x2(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_f64x2(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -1988,13 +2237,12 @@ pub trait Simd:
         mask: mask64x2<Self>,
         merge: f64x2<Self>,
     ) -> f64x2<Self> {
-        self.compress_merge_u64x2(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_f64x2(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_f64x2(self, values: f64x2<Self>, mask: mask64x2<Self>) -> f64x2<Self> {
-        self.expand_u64x2(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_f64x2(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2004,8 +2252,7 @@ pub trait Simd:
         mask: mask64x2<Self>,
         merge: f64x2<Self>,
     ) -> f64x2<Self> {
-        self.expand_merge_u64x2(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_f64x2(values, mask.to_bitmask(), merge)
     }
     #[doc = "Negate each element of the vector."]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self>;
@@ -2213,10 +2460,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i64x2(self, values: i64x2<Self>, bits: u64) -> i64x2<Self> {
+        self.compress_bitmask_u64x2(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i64x2(
+        self,
+        values: i64x2<Self>,
+        bits: u64,
+        merge: i64x2<Self>,
+    ) -> i64x2<Self> {
+        self.compress_merge_bitmask_u64x2(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i64x2(self, values: i64x2<Self>, bits: u64) -> i64x2<Self> {
+        self.expand_bitmask_u64x2(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i64x2(
+        self,
+        values: i64x2<Self>,
+        bits: u64,
+        merge: i64x2<Self>,
+    ) -> i64x2<Self> {
+        self.expand_merge_bitmask_u64x2(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i64x2(self, values: i64x2<Self>, mask: mask64x2<Self>) -> i64x2<Self> {
-        self.compress_u64x2(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i64x2(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2226,13 +2506,12 @@ pub trait Simd:
         mask: mask64x2<Self>,
         merge: i64x2<Self>,
     ) -> i64x2<Self> {
-        self.compress_merge_u64x2(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i64x2(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i64x2(self, values: i64x2<Self>, mask: mask64x2<Self>) -> i64x2<Self> {
-        self.expand_u64x2(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i64x2(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2242,8 +2521,7 @@ pub trait Simd:
         mask: mask64x2<Self>,
         merge: i64x2<Self>,
     ) -> i64x2<Self> {
-        self.expand_merge_u64x2(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i64x2(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self>;
@@ -2417,12 +2695,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u64x2(self, values: u64x2<Self>, bits: u64) -> u64x2<Self> {
+        let bits = bits as usize & 3;
+        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_64[bits].0);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u64x2(
+        self,
+        values: u64x2<Self>,
+        bits: u64,
+        merge: u64x2<Self>,
+    ) -> u64x2<Self> {
+        let bits = bits as usize & 3;
+        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_64[bits].0);
+        let compressed = self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control);
+        let inactive = self.simd_lt_i8x16(i8x16::from_bytes(control), i8x16::splat(self, 0));
+        Bytes::from_bytes(self.select_u8x16(inactive, Bytes::to_bytes(merge), compressed))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u64x2(self, values: u64x2<Self>, bits: u64) -> u64x2<Self> {
+        let bits = bits as usize & 3;
+        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u64x2(
+        self,
+        values: u64x2<Self>,
+        bits: u64,
+        merge: u64x2<Self>,
+    ) -> u64x2<Self> {
+        let bits = bits as usize & 3;
+        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
+        let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
+        let mask = self.from_bitmask_mask64x2(bits as u64);
+        self.select_u64x2(mask, expanded, merge)
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
-        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_64[bits].0);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+        self.compress_bitmask_u64x2(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2432,18 +2750,12 @@ pub trait Simd:
         mask: mask64x2<Self>,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
-        let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_64[bits].0);
-        let compressed = self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control);
-        let inactive = self.simd_lt_i8x16(i8x16::from_bytes(control), i8x16::splat(self, 0));
-        Bytes::from_bytes(self.select_u8x16(inactive, Bytes::to_bytes(merge), compressed))
+        self.compress_merge_bitmask_u64x2(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
-        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(values), control))
+        self.expand_bitmask_u64x2(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2453,10 +2765,7 @@ pub trait Simd:
         mask: mask64x2<Self>,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
-        let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
-        let expanded = Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(values), control));
-        self.select_u64x2(mask, expanded, merge)
+        self.expand_merge_bitmask_u64x2(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self>;
@@ -2707,10 +3016,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_f32x8(self, values: f32x8<Self>, bits: u64) -> f32x8<Self> {
+        self.compress_bitmask_u32x8(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_f32x8(
+        self,
+        values: f32x8<Self>,
+        bits: u64,
+        merge: f32x8<Self>,
+    ) -> f32x8<Self> {
+        self.compress_merge_bitmask_u32x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_f32x8(self, values: f32x8<Self>, bits: u64) -> f32x8<Self> {
+        self.expand_bitmask_u32x8(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_f32x8(
+        self,
+        values: f32x8<Self>,
+        bits: u64,
+        merge: f32x8<Self>,
+    ) -> f32x8<Self> {
+        self.expand_merge_bitmask_u32x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_f32x8(self, values: f32x8<Self>, mask: mask32x8<Self>) -> f32x8<Self> {
-        self.compress_u32x8(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_f32x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2720,13 +3062,12 @@ pub trait Simd:
         mask: mask32x8<Self>,
         merge: f32x8<Self>,
     ) -> f32x8<Self> {
-        self.compress_merge_u32x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_f32x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_f32x8(self, values: f32x8<Self>, mask: mask32x8<Self>) -> f32x8<Self> {
-        self.expand_u32x8(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_f32x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -2736,8 +3077,7 @@ pub trait Simd:
         mask: mask32x8<Self>,
         merge: f32x8<Self>,
     ) -> f32x8<Self> {
-        self.expand_merge_u32x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_f32x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Negate each element of the vector."]
     #[inline(always)]
@@ -3210,10 +3550,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i8x32(self, values: i8x32<Self>, bits: u64) -> i8x32<Self> {
+        self.compress_bitmask_u8x32(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i8x32(
+        self,
+        values: i8x32<Self>,
+        bits: u64,
+        merge: i8x32<Self>,
+    ) -> i8x32<Self> {
+        self.compress_merge_bitmask_u8x32(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i8x32(self, values: i8x32<Self>, bits: u64) -> i8x32<Self> {
+        self.expand_bitmask_u8x32(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i8x32(
+        self,
+        values: i8x32<Self>,
+        bits: u64,
+        merge: i8x32<Self>,
+    ) -> i8x32<Self> {
+        self.expand_merge_bitmask_u8x32(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i8x32(self, values: i8x32<Self>, mask: mask8x32<Self>) -> i8x32<Self> {
-        self.compress_u8x32(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i8x32(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -3223,13 +3596,12 @@ pub trait Simd:
         mask: mask8x32<Self>,
         merge: i8x32<Self>,
     ) -> i8x32<Self> {
-        self.compress_merge_u8x32(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i8x32(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i8x32(self, values: i8x32<Self>, mask: mask8x32<Self>) -> i8x32<Self> {
-        self.expand_u8x32(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i8x32(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -3239,8 +3611,7 @@ pub trait Simd:
         mask: mask8x32<Self>,
         merge: i8x32<Self>,
     ) -> i8x32<Self> {
-        self.expand_merge_u8x32(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i8x32(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -3640,24 +4011,54 @@ pub trait Simd:
         b: u8x32<Self>,
         indices: u8x32<Self>,
     ) -> u8x32<Self>;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    fn compress_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self>;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn compress_merge_bitmask_u8x32(
+        self,
+        values: u8x32<Self>,
+        bits: u64,
+        merge: u8x32<Self>,
+    ) -> u8x32<Self>;
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    fn expand_bitmask_u8x32(self, values: u8x32<Self>, bits: u64) -> u8x32<Self>;
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn expand_merge_bitmask_u8x32(
+        self,
+        values: u8x32<Self>,
+        bits: u64,
+        merge: u8x32<Self>,
+    ) -> u8x32<Self>;
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
-    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self>;
+    #[inline(always)]
+    fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+        self.compress_bitmask_u8x32(values, mask.to_bitmask())
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
+    #[inline(always)]
     fn compress_merge_u8x32(
         self,
         values: u8x32<Self>,
         mask: mask8x32<Self>,
         merge: u8x32<Self>,
-    ) -> u8x32<Self>;
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
-    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self>;
+    ) -> u8x32<Self> {
+        self.compress_merge_bitmask_u8x32(values, mask.to_bitmask(), merge)
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
+        self.expand_bitmask_u8x32(values, mask.to_bitmask())
+    }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
+    #[inline(always)]
     fn expand_merge_u8x32(
         self,
         values: u8x32<Self>,
         mask: mask8x32<Self>,
         merge: u8x32<Self>,
-    ) -> u8x32<Self>;
+    ) -> u8x32<Self> {
+        self.expand_merge_bitmask_u8x32(values, mask.to_bitmask(), merge)
+    }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
     fn count_ones_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
@@ -4206,10 +4607,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i16x16(self, values: i16x16<Self>, bits: u64) -> i16x16<Self> {
+        self.compress_bitmask_u16x16(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i16x16(
+        self,
+        values: i16x16<Self>,
+        bits: u64,
+        merge: i16x16<Self>,
+    ) -> i16x16<Self> {
+        self.compress_merge_bitmask_u16x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i16x16(self, values: i16x16<Self>, bits: u64) -> i16x16<Self> {
+        self.expand_bitmask_u16x16(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i16x16(
+        self,
+        values: i16x16<Self>,
+        bits: u64,
+        merge: i16x16<Self>,
+    ) -> i16x16<Self> {
+        self.expand_merge_bitmask_u16x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i16x16(self, values: i16x16<Self>, mask: mask16x16<Self>) -> i16x16<Self> {
-        self.compress_u16x16(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i16x16(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -4219,13 +4653,12 @@ pub trait Simd:
         mask: mask16x16<Self>,
         merge: i16x16<Self>,
     ) -> i16x16<Self> {
-        self.compress_merge_u16x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i16x16(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i16x16(self, values: i16x16<Self>, mask: mask16x16<Self>) -> i16x16<Self> {
-        self.expand_u16x16(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i16x16(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -4235,8 +4668,7 @@ pub trait Simd:
         mask: mask16x16<Self>,
         merge: i16x16<Self>,
     ) -> i16x16<Self> {
-        self.expand_merge_u16x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i16x16(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -4682,14 +5114,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u16x16(self, values: u16x16<Self>, bits: u64) -> u16x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 16);
+        Bytes::from_bytes(self.compress_bitmask_u8x32(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u16x16(
+        self,
+        values: u16x16<Self>,
+        bits: u64,
+        merge: u16x16<Self>,
+    ) -> u16x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 16);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x32(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u16x16(self, values: u16x16<Self>, bits: u64) -> u16x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 16);
+        Bytes::from_bytes(self.expand_bitmask_u8x32(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u16x16(
+        self,
+        values: u16x16<Self>,
+        bits: u64,
+        merge: u16x16<Self>,
+    ) -> u16x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 16);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x32(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+        self.compress_bitmask_u16x16(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -4699,24 +5169,12 @@ pub trait Simd:
         mask: mask16x16<Self>,
         merge: u16x16<Self>,
     ) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.compress_merge_bitmask_u16x16(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+        self.expand_bitmask_u16x16(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -4726,15 +5184,7 @@ pub trait Simd:
         mask: mask16x16<Self>,
         merge: u16x16<Self>,
     ) -> u16x16<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.expand_merge_bitmask_u16x16(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -5314,10 +5764,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i32x8(self, values: i32x8<Self>, bits: u64) -> i32x8<Self> {
+        self.compress_bitmask_u32x8(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i32x8(
+        self,
+        values: i32x8<Self>,
+        bits: u64,
+        merge: i32x8<Self>,
+    ) -> i32x8<Self> {
+        self.compress_merge_bitmask_u32x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i32x8(self, values: i32x8<Self>, bits: u64) -> i32x8<Self> {
+        self.expand_bitmask_u32x8(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i32x8(
+        self,
+        values: i32x8<Self>,
+        bits: u64,
+        merge: i32x8<Self>,
+    ) -> i32x8<Self> {
+        self.expand_merge_bitmask_u32x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i32x8(self, values: i32x8<Self>, mask: mask32x8<Self>) -> i32x8<Self> {
-        self.compress_u32x8(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i32x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -5327,13 +5810,12 @@ pub trait Simd:
         mask: mask32x8<Self>,
         merge: i32x8<Self>,
     ) -> i32x8<Self> {
-        self.compress_merge_u32x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i32x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i32x8(self, values: i32x8<Self>, mask: mask32x8<Self>) -> i32x8<Self> {
-        self.expand_u32x8(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i32x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -5343,8 +5825,7 @@ pub trait Simd:
         mask: mask32x8<Self>,
         merge: i32x8<Self>,
     ) -> i32x8<Self> {
-        self.expand_merge_u32x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i32x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -5792,14 +6273,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u32x8(self, values: u32x8<Self>, bits: u64) -> u32x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 8);
+        Bytes::from_bytes(self.compress_bitmask_u8x32(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u32x8(
+        self,
+        values: u32x8<Self>,
+        bits: u64,
+        merge: u32x8<Self>,
+    ) -> u32x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 8);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x32(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u32x8(self, values: u32x8<Self>, bits: u64) -> u32x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 8);
+        Bytes::from_bytes(self.expand_bitmask_u8x32(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u32x8(
+        self,
+        values: u32x8<Self>,
+        bits: u64,
+        merge: u32x8<Self>,
+    ) -> u32x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 8);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x32(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+        self.compress_bitmask_u32x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -5809,24 +6328,12 @@ pub trait Simd:
         mask: mask32x8<Self>,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.compress_merge_bitmask_u32x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+        self.expand_bitmask_u32x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -5836,15 +6343,7 @@ pub trait Simd:
         mask: mask32x8<Self>,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.expand_merge_bitmask_u32x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -6430,10 +6929,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_f64x4(self, values: f64x4<Self>, bits: u64) -> f64x4<Self> {
+        self.compress_bitmask_u64x4(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_f64x4(
+        self,
+        values: f64x4<Self>,
+        bits: u64,
+        merge: f64x4<Self>,
+    ) -> f64x4<Self> {
+        self.compress_merge_bitmask_u64x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_f64x4(self, values: f64x4<Self>, bits: u64) -> f64x4<Self> {
+        self.expand_bitmask_u64x4(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_f64x4(
+        self,
+        values: f64x4<Self>,
+        bits: u64,
+        merge: f64x4<Self>,
+    ) -> f64x4<Self> {
+        self.expand_merge_bitmask_u64x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_f64x4(self, values: f64x4<Self>, mask: mask64x4<Self>) -> f64x4<Self> {
-        self.compress_u64x4(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_f64x4(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -6443,13 +6975,12 @@ pub trait Simd:
         mask: mask64x4<Self>,
         merge: f64x4<Self>,
     ) -> f64x4<Self> {
-        self.compress_merge_u64x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_f64x4(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_f64x4(self, values: f64x4<Self>, mask: mask64x4<Self>) -> f64x4<Self> {
-        self.expand_u64x4(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_f64x4(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -6459,8 +6990,7 @@ pub trait Simd:
         mask: mask64x4<Self>,
         merge: f64x4<Self>,
     ) -> f64x4<Self> {
-        self.expand_merge_u64x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_f64x4(values, mask.to_bitmask(), merge)
     }
     #[doc = "Negate each element of the vector."]
     #[inline(always)]
@@ -6952,10 +7482,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i64x4(self, values: i64x4<Self>, bits: u64) -> i64x4<Self> {
+        self.compress_bitmask_u64x4(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i64x4(
+        self,
+        values: i64x4<Self>,
+        bits: u64,
+        merge: i64x4<Self>,
+    ) -> i64x4<Self> {
+        self.compress_merge_bitmask_u64x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i64x4(self, values: i64x4<Self>, bits: u64) -> i64x4<Self> {
+        self.expand_bitmask_u64x4(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i64x4(
+        self,
+        values: i64x4<Self>,
+        bits: u64,
+        merge: i64x4<Self>,
+    ) -> i64x4<Self> {
+        self.expand_merge_bitmask_u64x4(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i64x4(self, values: i64x4<Self>, mask: mask64x4<Self>) -> i64x4<Self> {
-        self.compress_u64x4(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i64x4(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -6965,13 +7528,12 @@ pub trait Simd:
         mask: mask64x4<Self>,
         merge: i64x4<Self>,
     ) -> i64x4<Self> {
-        self.compress_merge_u64x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i64x4(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i64x4(self, values: i64x4<Self>, mask: mask64x4<Self>) -> i64x4<Self> {
-        self.expand_u64x4(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i64x4(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -6981,8 +7543,7 @@ pub trait Simd:
         mask: mask64x4<Self>,
         merge: i64x4<Self>,
     ) -> i64x4<Self> {
-        self.expand_merge_u64x4(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i64x4(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -7379,14 +7940,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u64x4(self, values: u64x4<Self>, bits: u64) -> u64x4<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 4);
+        Bytes::from_bytes(self.compress_bitmask_u8x32(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u64x4(
+        self,
+        values: u64x4<Self>,
+        bits: u64,
+        merge: u64x4<Self>,
+    ) -> u64x4<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 4);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x32(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u64x4(self, values: u64x4<Self>, bits: u64) -> u64x4<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 4);
+        Bytes::from_bytes(self.expand_bitmask_u8x32(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u64x4(
+        self,
+        values: u64x4<Self>,
+        bits: u64,
+        merge: u64x4<Self>,
+    ) -> u64x4<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 4);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x32(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x32(Bytes::to_bytes(values), mask))
+        self.compress_bitmask_u64x4(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -7396,24 +7995,12 @@ pub trait Simd:
         mask: mask64x4<Self>,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.compress_merge_bitmask_u64x4(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x32(Bytes::to_bytes(values), mask))
+        self.expand_bitmask_u64x4(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -7423,15 +8010,7 @@ pub trait Simd:
         mask: mask64x4<Self>,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
-        let mask = mask8x32 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x32(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.expand_merge_bitmask_u64x4(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -7959,10 +8538,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_f32x16(self, values: f32x16<Self>, bits: u64) -> f32x16<Self> {
+        self.compress_bitmask_u32x16(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_f32x16(
+        self,
+        values: f32x16<Self>,
+        bits: u64,
+        merge: f32x16<Self>,
+    ) -> f32x16<Self> {
+        self.compress_merge_bitmask_u32x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_f32x16(self, values: f32x16<Self>, bits: u64) -> f32x16<Self> {
+        self.expand_bitmask_u32x16(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_f32x16(
+        self,
+        values: f32x16<Self>,
+        bits: u64,
+        merge: f32x16<Self>,
+    ) -> f32x16<Self> {
+        self.expand_merge_bitmask_u32x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
-        self.compress_u32x16(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_f32x16(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -7972,13 +8584,12 @@ pub trait Simd:
         mask: mask32x16<Self>,
         merge: f32x16<Self>,
     ) -> f32x16<Self> {
-        self.compress_merge_u32x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_f32x16(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
-        self.expand_u32x16(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_f32x16(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -7988,8 +8599,7 @@ pub trait Simd:
         mask: mask32x16<Self>,
         merge: f32x16<Self>,
     ) -> f32x16<Self> {
-        self.expand_merge_u32x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_f32x16(values, mask.to_bitmask(), merge)
     }
     #[doc = "Negate each element of the vector."]
     #[inline(always)]
@@ -8470,10 +9080,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i8x64(self, values: i8x64<Self>, bits: u64) -> i8x64<Self> {
+        self.compress_bitmask_u8x64(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i8x64(
+        self,
+        values: i8x64<Self>,
+        bits: u64,
+        merge: i8x64<Self>,
+    ) -> i8x64<Self> {
+        self.compress_merge_bitmask_u8x64(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i8x64(self, values: i8x64<Self>, bits: u64) -> i8x64<Self> {
+        self.expand_bitmask_u8x64(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i8x64(
+        self,
+        values: i8x64<Self>,
+        bits: u64,
+        merge: i8x64<Self>,
+    ) -> i8x64<Self> {
+        self.expand_merge_bitmask_u8x64(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i8x64(self, values: i8x64<Self>, mask: mask8x64<Self>) -> i8x64<Self> {
-        self.compress_u8x64(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i8x64(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -8483,13 +9126,12 @@ pub trait Simd:
         mask: mask8x64<Self>,
         merge: i8x64<Self>,
     ) -> i8x64<Self> {
-        self.compress_merge_u8x64(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i8x64(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i8x64(self, values: i8x64<Self>, mask: mask8x64<Self>) -> i8x64<Self> {
-        self.expand_u8x64(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i8x64(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -8499,8 +9141,7 @@ pub trait Simd:
         mask: mask8x64<Self>,
         merge: i8x64<Self>,
     ) -> i8x64<Self> {
-        self.expand_merge_u8x64(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i8x64(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -8898,24 +9539,54 @@ pub trait Simd:
         b: u8x64<Self>,
         indices: u8x64<Self>,
     ) -> u8x64<Self>;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    fn compress_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self>;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn compress_merge_bitmask_u8x64(
+        self,
+        values: u8x64<Self>,
+        bits: u64,
+        merge: u8x64<Self>,
+    ) -> u8x64<Self>;
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    fn expand_bitmask_u8x64(self, values: u8x64<Self>, bits: u64) -> u8x64<Self>;
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn expand_merge_bitmask_u8x64(
+        self,
+        values: u8x64<Self>,
+        bits: u64,
+        merge: u8x64<Self>,
+    ) -> u8x64<Self>;
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
-    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self>;
+    #[inline(always)]
+    fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+        self.compress_bitmask_u8x64(values, mask.to_bitmask())
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
+    #[inline(always)]
     fn compress_merge_u8x64(
         self,
         values: u8x64<Self>,
         mask: mask8x64<Self>,
         merge: u8x64<Self>,
-    ) -> u8x64<Self>;
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
-    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self>;
+    ) -> u8x64<Self> {
+        self.compress_merge_bitmask_u8x64(values, mask.to_bitmask(), merge)
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
+        self.expand_bitmask_u8x64(values, mask.to_bitmask())
+    }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
+    #[inline(always)]
     fn expand_merge_u8x64(
         self,
         values: u8x64<Self>,
         mask: mask8x64<Self>,
         merge: u8x64<Self>,
-    ) -> u8x64<Self>;
+    ) -> u8x64<Self> {
+        self.expand_merge_bitmask_u8x64(values, mask.to_bitmask(), merge)
+    }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
     fn count_ones_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
@@ -9460,10 +10131,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i16x32(self, values: i16x32<Self>, bits: u64) -> i16x32<Self> {
+        self.compress_bitmask_u16x32(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i16x32(
+        self,
+        values: i16x32<Self>,
+        bits: u64,
+        merge: i16x32<Self>,
+    ) -> i16x32<Self> {
+        self.compress_merge_bitmask_u16x32(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i16x32(self, values: i16x32<Self>, bits: u64) -> i16x32<Self> {
+        self.expand_bitmask_u16x32(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i16x32(
+        self,
+        values: i16x32<Self>,
+        bits: u64,
+        merge: i16x32<Self>,
+    ) -> i16x32<Self> {
+        self.expand_merge_bitmask_u16x32(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i16x32(self, values: i16x32<Self>, mask: mask16x32<Self>) -> i16x32<Self> {
-        self.compress_u16x32(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i16x32(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -9473,13 +10177,12 @@ pub trait Simd:
         mask: mask16x32<Self>,
         merge: i16x32<Self>,
     ) -> i16x32<Self> {
-        self.compress_merge_u16x32(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i16x32(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i16x32(self, values: i16x32<Self>, mask: mask16x32<Self>) -> i16x32<Self> {
-        self.expand_u16x32(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i16x32(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -9489,8 +10192,7 @@ pub trait Simd:
         mask: mask16x32<Self>,
         merge: i16x32<Self>,
     ) -> i16x32<Self> {
-        self.expand_merge_u16x32(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i16x32(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -9946,14 +10648,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u16x32(self, values: u16x32<Self>, bits: u64) -> u16x32<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 32);
+        Bytes::from_bytes(self.compress_bitmask_u8x64(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u16x32(
+        self,
+        values: u16x32<Self>,
+        bits: u64,
+        merge: u16x32<Self>,
+    ) -> u16x32<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 32);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x64(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u16x32(self, values: u16x32<Self>, bits: u64) -> u16x32<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 32);
+        Bytes::from_bytes(self.expand_bitmask_u8x64(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u16x32(
+        self,
+        values: u16x32<Self>,
+        bits: u64,
+        merge: u16x32<Self>,
+    ) -> u16x32<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 2, 32);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x64(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+        self.compress_bitmask_u16x32(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -9963,24 +10703,12 @@ pub trait Simd:
         mask: mask16x32<Self>,
         merge: u16x32<Self>,
     ) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.compress_merge_bitmask_u16x32(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+        self.expand_bitmask_u16x32(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -9990,15 +10718,7 @@ pub trait Simd:
         mask: mask16x32<Self>,
         merge: u16x32<Self>,
     ) -> u16x32<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.expand_merge_bitmask_u16x32(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -10587,10 +11307,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i32x16(self, values: i32x16<Self>, bits: u64) -> i32x16<Self> {
+        self.compress_bitmask_u32x16(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i32x16(
+        self,
+        values: i32x16<Self>,
+        bits: u64,
+        merge: i32x16<Self>,
+    ) -> i32x16<Self> {
+        self.compress_merge_bitmask_u32x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i32x16(self, values: i32x16<Self>, bits: u64) -> i32x16<Self> {
+        self.expand_bitmask_u32x16(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i32x16(
+        self,
+        values: i32x16<Self>,
+        bits: u64,
+        merge: i32x16<Self>,
+    ) -> i32x16<Self> {
+        self.expand_merge_bitmask_u32x16(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i32x16(self, values: i32x16<Self>, mask: mask32x16<Self>) -> i32x16<Self> {
-        self.compress_u32x16(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i32x16(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -10600,13 +11353,12 @@ pub trait Simd:
         mask: mask32x16<Self>,
         merge: i32x16<Self>,
     ) -> i32x16<Self> {
-        self.compress_merge_u32x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i32x16(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i32x16(self, values: i32x16<Self>, mask: mask32x16<Self>) -> i32x16<Self> {
-        self.expand_u32x16(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i32x16(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -10616,8 +11368,7 @@ pub trait Simd:
         mask: mask32x16<Self>,
         merge: i32x16<Self>,
     ) -> i32x16<Self> {
-        self.expand_merge_u32x16(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i32x16(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -11067,14 +11818,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u32x16(self, values: u32x16<Self>, bits: u64) -> u32x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 16);
+        Bytes::from_bytes(self.compress_bitmask_u8x64(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u32x16(
+        self,
+        values: u32x16<Self>,
+        bits: u64,
+        merge: u32x16<Self>,
+    ) -> u32x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 16);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x64(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u32x16(self, values: u32x16<Self>, bits: u64) -> u32x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 16);
+        Bytes::from_bytes(self.expand_bitmask_u8x64(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u32x16(
+        self,
+        values: u32x16<Self>,
+        bits: u64,
+        merge: u32x16<Self>,
+    ) -> u32x16<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 4, 16);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x64(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+        self.compress_bitmask_u32x16(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -11084,24 +11873,12 @@ pub trait Simd:
         mask: mask32x16<Self>,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.compress_merge_bitmask_u32x16(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+        self.expand_bitmask_u32x16(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -11111,15 +11888,7 @@ pub trait Simd:
         mask: mask32x16<Self>,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.expand_merge_bitmask_u32x16(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -11701,10 +12470,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_f64x8(self, values: f64x8<Self>, bits: u64) -> f64x8<Self> {
+        self.compress_bitmask_u64x8(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_f64x8(
+        self,
+        values: f64x8<Self>,
+        bits: u64,
+        merge: f64x8<Self>,
+    ) -> f64x8<Self> {
+        self.compress_merge_bitmask_u64x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_f64x8(self, values: f64x8<Self>, bits: u64) -> f64x8<Self> {
+        self.expand_bitmask_u64x8(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_f64x8(
+        self,
+        values: f64x8<Self>,
+        bits: u64,
+        merge: f64x8<Self>,
+    ) -> f64x8<Self> {
+        self.expand_merge_bitmask_u64x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
-        self.compress_u64x8(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_f64x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -11714,13 +12516,12 @@ pub trait Simd:
         mask: mask64x8<Self>,
         merge: f64x8<Self>,
     ) -> f64x8<Self> {
-        self.compress_merge_u64x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_f64x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
-        self.expand_u64x8(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_f64x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -11730,8 +12531,7 @@ pub trait Simd:
         mask: mask64x8<Self>,
         merge: f64x8<Self>,
     ) -> f64x8<Self> {
-        self.expand_merge_u64x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_f64x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Negate each element of the vector."]
     #[inline(always)]
@@ -12221,10 +13021,43 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_i64x8(self, values: i64x8<Self>, bits: u64) -> i64x8<Self> {
+        self.compress_bitmask_u64x8(values.bitcast(), bits)
+            .bitcast()
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_i64x8(
+        self,
+        values: i64x8<Self>,
+        bits: u64,
+        merge: i64x8<Self>,
+    ) -> i64x8<Self> {
+        self.compress_merge_bitmask_u64x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_i64x8(self, values: i64x8<Self>, bits: u64) -> i64x8<Self> {
+        self.expand_bitmask_u64x8(values.bitcast(), bits).bitcast()
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_i64x8(
+        self,
+        values: i64x8<Self>,
+        bits: u64,
+        merge: i64x8<Self>,
+    ) -> i64x8<Self> {
+        self.expand_merge_bitmask_u64x8(values.bitcast(), bits, merge.bitcast())
+            .bitcast()
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_i64x8(self, values: i64x8<Self>, mask: mask64x8<Self>) -> i64x8<Self> {
-        self.compress_u64x8(values.bitcast(), mask).bitcast()
+        self.compress_bitmask_i64x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -12234,13 +13067,12 @@ pub trait Simd:
         mask: mask64x8<Self>,
         merge: i64x8<Self>,
     ) -> i64x8<Self> {
-        self.compress_merge_u64x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.compress_merge_bitmask_i64x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_i64x8(self, values: i64x8<Self>, mask: mask64x8<Self>) -> i64x8<Self> {
-        self.expand_u64x8(values.bitcast(), mask).bitcast()
+        self.expand_bitmask_i64x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -12250,8 +13082,7 @@ pub trait Simd:
         mask: mask64x8<Self>,
         merge: i64x8<Self>,
     ) -> i64x8<Self> {
-        self.expand_merge_u64x8(values.bitcast(), mask, merge.bitcast())
-            .bitcast()
+        self.expand_merge_bitmask_i64x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -12646,14 +13477,52 @@ pub trait Simd:
             indices,
         ))
     }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn compress_bitmask_u64x8(self, values: u64x8<Self>, bits: u64) -> u64x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 8);
+        Bytes::from_bytes(self.compress_bitmask_u8x64(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn compress_merge_bitmask_u64x8(
+        self,
+        values: u64x8<Self>,
+        bits: u64,
+        merge: u64x8<Self>,
+    ) -> u64x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 8);
+        Bytes::from_bytes(self.compress_merge_bitmask_u8x64(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    #[inline(always)]
+    fn expand_bitmask_u64x8(self, values: u64x8<Self>, bits: u64) -> u64x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 8);
+        Bytes::from_bytes(self.expand_bitmask_u8x64(Bytes::to_bytes(values), bits))
+    }
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    #[inline(always)]
+    fn expand_merge_bitmask_u64x8(
+        self,
+        values: u64x8<Self>,
+        bits: u64,
+        merge: u64x8<Self>,
+    ) -> u64x8<Self> {
+        let bits = crate::support::compact_bitmask_to_byte_bitmask(bits, 8, 8);
+        Bytes::from_bytes(self.expand_merge_bitmask_u8x64(
+            Bytes::to_bytes(values),
+            bits,
+            Bytes::to_bytes(merge),
+        ))
+    }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn compress_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_u8x64(Bytes::to_bytes(values), mask))
+        self.compress_bitmask_u64x8(values, mask.to_bitmask())
     }
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = values[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -12663,24 +13532,12 @@ pub trait Simd:
         mask: mask64x8<Self>,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.compress_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.compress_merge_bitmask_u64x8(values, mask.to_bitmask(), merge)
     }
-    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     #[inline(always)]
     fn expand_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_u8x64(Bytes::to_bytes(values), mask))
+        self.expand_bitmask_u64x8(values, mask.to_bitmask())
     }
     #[doc = "Expand consecutive low elements from `values` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = values[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     #[inline(always)]
@@ -12690,15 +13547,7 @@ pub trait Simd:
         mask: mask64x8<Self>,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
-        let mask = mask8x64 {
-            val: crate::transmute::checked_transmute_copy(&mask.val),
-            simd: self,
-        };
-        Bytes::from_bytes(self.expand_merge_u8x64(
-            Bytes::to_bytes(values),
-            mask,
-            Bytes::to_bytes(merge),
-        ))
+        self.expand_merge_bitmask_u64x8(values, mask.to_bitmask(), merge)
     }
     #[doc = "Return the number of ones in the binary representation of each element."]
     #[inline(always)]
@@ -13856,11 +14705,19 @@ pub trait SimdBase<S: Simd>:
         rhs: impl SimdInto<Self, S>,
         indices: impl SimdInto<Self::Bytes, S>,
     ) -> Self;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_bitmask_merge`] with a zeroed merge vector."]
+    fn compress_bitmask(self, bits: u64) -> Self;
+    #[doc = "Compact the elements selected by `bits` into consecutive low lanes, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn compress_merge_bitmask(self, bits: u64, merge: impl SimdInto<Self, S>) -> Self;
+    #[doc = "Expand consecutive low elements from `self` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_bitmask_merge`] with a zeroed merge vector."]
+    fn expand_bitmask(self, bits: u64) -> Self;
+    #[doc = "Expand consecutive low elements from `self` into the lanes selected by `bits`, preserving their order.\n\nBit `i` of the bitmask selects lane `i`, with the least significant bit selecting lane 0. Bits above the lane count are ignored.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros."]
+    fn expand_merge_bitmask(self, bits: u64, merge: impl SimdInto<Self, S>) -> Self;
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::compress_merge`] with a zeroed merge vector."]
     fn compress(self, mask: Self::Mask) -> Self;
     #[doc = "Compact the elements selected by `mask` into consecutive low lanes, preserving their order.\n\nLanes above the number of selected elements retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[k] = self[i];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     fn compress_merge(self, mask: Self::Mask, merge: impl SimdInto<Self, S>) -> Self;
-    #[doc = "Expand consecutive low elements from `self` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros..\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
+    #[doc = "Expand consecutive low elements from `self` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes are zero (positive zero for floats).\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\nThis is equivalent to [`SimdBase::expand_merge`] with a zeroed merge vector."]
     fn expand(self, mask: Self::Mask) -> Self;
     #[doc = "Expand consecutive low elements from `self` into the lanes selected by `mask`, preserving their order.\n\nUnselected lanes retain the corresponding values from `merge`.\n\nElements are moved without changing their bits, including floating-point NaN payloads and signed zeros.\n\n## Pseudo code\n\n```ignore\nlet mut result = merge;\nlet mut k = 0;\nfor i in 0..LEN {\n    if mask[i] {\n        result[i] = self[k];\n        k += 1;\n    }\n}\nreturn result;\n```"]
     fn expand_merge(self, mask: Self::Mask, merge: impl SimdInto<Self, S>) -> Self;

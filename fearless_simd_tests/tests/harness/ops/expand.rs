@@ -80,3 +80,55 @@ fn expand_u8x16_exhaustive_masks<S: Simd>(simd: S) {
         );
     }
 }
+
+#[simd_test]
+fn expand_bitmask_high_bits_ignored<S: Simd>(simd: S) {
+    let values = [
+        10u8, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160,
+    ];
+    let merge = [1u8; 16];
+    let values_vec = u8x16::simd_from(simd, values);
+    let merge_vec = u8x16::simd_from(simd, merge);
+    let bits = 0x1235u64;
+    let polluted = bits | (0xdead_beef_u64 << 16);
+    assert_eq!(
+        *values_vec.expand_bitmask(bits),
+        *simd.expand_bitmask_u8x16(values_vec, bits)
+    );
+    assert_eq!(
+        *values_vec.expand_bitmask(polluted),
+        *values_vec.expand_bitmask(bits)
+    );
+    assert_eq!(
+        *values_vec.expand_merge_bitmask(polluted, merge_vec),
+        *values_vec.expand_merge_bitmask(bits, merge_vec)
+    );
+    assert_eq!(
+        *simd.expand_merge_bitmask_u8x16(values_vec, polluted, merge_vec),
+        *values_vec.expand_merge_bitmask(bits, merge_vec)
+    );
+}
+
+#[simd_test]
+fn expand_bitmask_typed_and_wide<S: Simd>(simd: S) {
+    let values = [1u16, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+    let values_vec = u16x16::simd_from(simd, values);
+    let bits = 0x00f3u64;
+    let polluted = bits | (0xffff_u64 << 16);
+    assert_eq!(
+        *values_vec.expand_bitmask(polluted),
+        *values_vec.expand_bitmask(bits)
+    );
+    assert_eq!(
+        *simd.expand_bitmask_u16x16(values_vec, bits),
+        *values_vec.expand_bitmask(bits)
+    );
+
+    let signed = i32x4::simd_from(simd, [-1, 2, -3, 4]);
+    assert_eq!(*simd.expand_bitmask_i32x4(signed, 0b1010), [0, -1, 0, 2]);
+
+    let floats = f32x4::simd_from(simd, [1.0, -2.0, 3.5, -4.25]);
+    let float_merge = f32x4::simd_from(simd, [9.0; 4]);
+    let expanded = floats.expand_merge_bitmask(0b0101, float_merge);
+    assert_eq!(*expanded, [1.0, 9.0, -2.0, 9.0]);
+}
