@@ -977,7 +977,53 @@ impl Level for WasmSimd128 {
             OpSig::RotateElements { .. } => integer_lane_mask_rotate(op, vec_ty),
             OpSig::MaskSwizzleDyn => {
                 if vec_ty.scalar_bits == 8 {
-                    mask_swizzle_bytes_method(op, vec_ty)
+                    if vec_ty.n_bits() == 512 {
+                        let u8_ty = vec_ty.reinterpret(ScalarType::Unsigned, 8);
+                        let u64_ty = vec_ty.reinterpret(ScalarType::Unsigned, 64);
+                        let u8_rust = u8_ty.rust();
+                        let u64_rust = u64_ty.rust();
+                        let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+                        let shr = generic_op_name("shr", &u8_ty);
+                        let and = generic_op_name("and", &u8_ty);
+                        let or = generic_op_name("or", &u8_ty);
+                        let splat_u8 = generic_op_name("splat", &u8_ty);
+                        let splat_u64 = generic_op_name("splat", &u64_ty);
+                        let swizzle = generic_op_name("swizzle_dyn_within_blocks", &u8_ty);
+                        let eq = generic_op_name("simd_eq", &u8_ty);
+                        let method_sig = op.simd_trait_method_sig(vec_ty);
+
+                        quote! {
+                            #method_sig {
+                                let bits = self.#to_bitmask(a);
+                                let indices: #u8_rust<Self> = indices.bitcast();
+                                let table: #u64_rust<Self> = [bits, 0, bits, 0, bits, 0, bits, 0]
+                                    .simd_into(self);
+                                let table: #u8_rust<Self> = table.bitcast();
+                                let lut: #u64_rust<Self> =
+                                    self.#splat_u64(0x8040_2010_0804_0201);
+                                let lut: #u8_rust<Self> = lut.bitcast();
+                                let byte = self.#and(
+                                    self.#shr(indices, 3),
+                                    self.#splat_u8(15),
+                                );
+                                let ctrl = self.#or(
+                                    byte,
+                                    self.#and(indices, self.#splat_u8(0x80)),
+                                );
+                                let selected = self.#swizzle(table, ctrl);
+                                let bit_index = self.#and(indices, self.#splat_u8(7));
+                                let bit = self.#swizzle(lut, bit_index);
+                                let matched = self.#and(selected, bit);
+                                let result = self.#eq(matched, bit);
+                                mask8x64 {
+                                    val: result.val,
+                                    simd: self,
+                                }
+                            }
+                        }
+                    } else {
+                        mask_swizzle_bytes_method(op, vec_ty)
+                    }
                 } else {
                     mask_swizzle_value_method(op, vec_ty)
                 }

@@ -9379,9 +9379,40 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: i8x64<Self>) -> mask8x64<Self> {
-        let bytes = Bytes::to_bytes(self.to_vector_mask8x64(a));
-        let result = self.swizzle_dyn_precise_u8x64(bytes, Bytes::to_bytes(indices));
-        self.from_vector_mask8x64(Bytes::from_bytes(result))
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(
+                token: Sse4_2,
+                a: mask8x64<Sse4_2>,
+                indices: i8x64<Sse4_2>,
+            ) -> mask8x64<Sse4_2> {
+                let src = a.val.0;
+                let m0 = _mm_movemask_epi8(src[0]) as u32 as u64;
+                let m1 = _mm_movemask_epi8(src[1]) as u32 as u64;
+                let m2 = _mm_movemask_epi8(src[2]) as u32 as u64;
+                let m3 = _mm_movemask_epi8(src[3]) as u32 as u64;
+                let bits = m0 | (m1 << 16) | (m2 << 32) | (m3 << 48);
+                let table = _mm_cvtsi64_si128(bits.cast_signed());
+                let lut = _mm_set1_epi64x(0x8040_2010_0804_0201_u64.cast_signed());
+                let swizzle = |idx: __m128i| {
+                    let byte = _mm_and_si128(_mm_srli_epi16::<3>(idx), _mm_set1_epi8(15));
+                    let ctrl = _mm_or_si128(byte, _mm_and_si128(idx, _mm_set1_epi8(-128)));
+                    let selected = _mm_shuffle_epi8(table, ctrl);
+                    let bit = _mm_shuffle_epi8(lut, _mm_and_si128(idx, _mm_set1_epi8(7)));
+                    _mm_cmpeq_epi8(_mm_and_si128(selected, bit), bit)
+                };
+                let idx = indices.val.0;
+                let out_lo0 = swizzle(idx[0]);
+                let out_lo1 = swizzle(idx[1]);
+                let out_hi0 = swizzle(idx[2]);
+                let out_hi1 = swizzle(idx[3]);
+                mask8x64 {
+                    val: crate::support::Aligned512([out_lo0, out_lo1, out_hi0, out_hi1]),
+                    simd: token,
+                }
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_mask8x64(self, a: mask8x64<Self>) -> (mask8x32<Self>, mask8x32<Self>) {

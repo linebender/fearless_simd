@@ -6022,9 +6022,23 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: i8x64<Self>) -> mask8x64<Self> {
-        let bytes = Bytes::to_bytes(self.to_vector_mask8x64(a));
-        let result = self.swizzle_dyn_precise_u8x64(bytes, Bytes::to_bytes(indices));
-        self.from_vector_mask8x64(Bytes::from_bytes(result))
+        let bits = self.to_bitmask_mask8x64(a);
+        let indices: u8x64<Self> = indices.bitcast();
+        let table: u64x8<Self> = [bits, 0, bits, 0, bits, 0, bits, 0].simd_into(self);
+        let table: u8x64<Self> = table.bitcast();
+        let lut: u64x8<Self> = self.splat_u64x8(0x8040_2010_0804_0201);
+        let lut: u8x64<Self> = lut.bitcast();
+        let byte = self.and_u8x64(self.shr_u8x64(indices, 3), self.splat_u8x64(15));
+        let ctrl = self.or_u8x64(byte, self.and_u8x64(indices, self.splat_u8x64(0x80)));
+        let selected = self.swizzle_dyn_within_blocks_u8x64(table, ctrl);
+        let bit_index = self.and_u8x64(indices, self.splat_u8x64(7));
+        let bit = self.swizzle_dyn_within_blocks_u8x64(lut, bit_index);
+        let matched = self.and_u8x64(selected, bit);
+        let result = self.simd_eq_u8x64(matched, bit);
+        mask8x64 {
+            val: result.val,
+            simd: self,
+        }
     }
     #[inline(always)]
     fn simd_ne_mask8x64(self, a: mask8x64<Self>, b: mask8x64<Self>) -> mask8x64<Self> {
