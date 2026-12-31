@@ -67,6 +67,75 @@ pub(crate) fn byte_swizzle_op(op: &Op, vec_ty: &VecType) -> TokenStream {
     }
 }
 
+/// Implement a lane shuffle by converting element indices into byte indices and forwarding to
+/// the byte-vector swizzle operation.
+///
+/// For a lane width of `W` bytes, each element index is scaled by `W`, replicated across the
+/// `W` bytes of the lane, and offset by `0..W`. Precise out-of-range indices are clamped to the
+/// lane count first, so their resulting byte indices are all out of range and the precise byte
+/// swizzle zeros the entire lane.
+pub(crate) fn shuffle_to_swizzle_method(op: &Op, vec_ty: &VecType) -> TokenStream {
+    assert!(matches!(
+        op.sig,
+        OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise
+    ));
+    assert_ne!(vec_ty.scalar, ScalarType::Mask);
+    let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+    let method_sig = op.simd_trait_method_sig(vec_ty);
+    let bytes_ty = vec_ty.bytes_ty();
+    let swizzle = generic_op_name(
+        if precise {
+            "swizzle_dyn_precise"
+        } else {
+            "swizzle_dyn"
+        },
+        &bytes_ty,
+    );
+    let width = vec_ty.scalar_bits / 8;
+    let index_ty = vec_ty.cast(ScalarType::Unsigned);
+    let index_name = index_ty.rust();
+
+    let index_conversion = if width == 1 {
+        quote! { Bytes::to_bytes(indices) }
+    } else {
+        let mut transforms = vec![];
+        if precise {
+            let len = match vec_ty.scalar_bits {
+                8 => Literal::u8_suffixed(vec_ty.len as u8),
+                16 => Literal::u16_suffixed(vec_ty.len as u16),
+                32 => Literal::u32_suffixed(vec_ty.len as u32),
+                64 => Literal::u64_suffixed(vec_ty.len as u64),
+                _ => unreachable!(),
+            };
+            transforms.push(quote! { let indices = indices.min(#len); });
+        }
+        let scale_shift = Literal::u32_suffixed(width.trailing_zeros());
+        transforms.push(quote! { let indices = indices << #scale_shift; });
+        let mut bit_shift = 8;
+        while bit_shift < vec_ty.scalar_bits {
+            let shift = Literal::u32_suffixed(bit_shift as u32);
+            transforms.push(quote! { let indices = indices | (indices << #shift); });
+            bit_shift *= 2;
+        }
+        let offsets = (0..width).fold(0u64, |acc, byte| acc | ((byte as u64) << (byte * 8)));
+        let offsets = Literal::u64_unsuffixed(offsets);
+        transforms.push(quote! {
+            let indices = indices + #index_name::splat(self, #offsets);
+        });
+        quote! {{
+            #(#transforms)*
+            Bytes::to_bytes(indices)
+        }}
+    };
+
+    quote! {
+        #method_sig {
+            let byte_indices = #index_conversion;
+            Bytes::from_bytes(self.#swizzle(Bytes::to_bytes(a), byte_indices))
+        }
+    }
+}
+
 /// Body for forwarding typed compression/expansion through bytes on vector-backed mask
 /// backends. This must not be used with compact predicate masks (AVX-512).
 fn byte_compact_body(op: Op, vec_ty: &VecType) -> TokenStream {
@@ -489,9 +558,11 @@ pub(crate) fn generic_op(op: &Op, ty: &VecType) -> TokenStream {
         }
         OpSig::SwizzleDyn
         | OpSig::SwizzleDynPrecise
+        | OpSig::ShuffleDyn
+        | OpSig::ShuffleDynPrecise
         | OpSig::ConcatSwizzleDyn
         | OpSig::ConcatSwizzleDynPrecise => {
-            panic!("whole-vector swizzles cannot be done via split/combine");
+            panic!("whole-vector swizzles and shuffles cannot be done via split/combine");
         }
         OpSig::Compress { merge: false } => {
             let merge_method = generic_op_name("compress_merge", ty);

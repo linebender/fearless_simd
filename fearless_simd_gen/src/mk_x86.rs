@@ -13,7 +13,7 @@ use crate::generic::{
     generic_mask_from_vector, generic_mask_set, generic_mask_to_vector, generic_op,
     generic_op_name, generic_round, generic_saturating_abs_neg, generic_to_degrees_radians,
     integer_lane_mask_rotate, integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body,
-    reverse_method, reverse_vector_mask_method,
+    reverse_method, reverse_vector_mask_method, shuffle_to_swizzle_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -366,6 +366,7 @@ impl Level for X86 {
             OpSig::SwizzleDynWithinBlocks => self.handle_swizzle_dyn_within_blocks(op, vec_ty),
             OpSig::SwizzleDyn => self.handle_swizzle_dyn(op, vec_ty),
             OpSig::SwizzleDynPrecise => self.handle_swizzle_dyn_precise(op, vec_ty),
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => self.handle_shuffle_dyn(op, vec_ty),
             OpSig::ConcatSwizzleDyn => self.handle_concat_swizzle_dyn(op, vec_ty),
             OpSig::ConcatSwizzleDynPrecise => self.handle_concat_swizzle_dyn_precise(op, vec_ty),
             OpSig::Compress { .. } | OpSig::Expand { .. } => {
@@ -5494,6 +5495,102 @@ impl X86 {
             quote! {
                 #body
                 Bytes::from_bytes(result_bytes)
+            }
+        })
+    }
+
+    pub(crate) fn handle_shuffle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        if *self == Self::Sse2 {
+            return fallback_method(op, vec_ty);
+        }
+
+        let native = match *self {
+            Self::Avx512 => match vec_ty.scalar_bits {
+                8 | 16 => matches!(vec_ty.n_bits(), 128 | 256 | 512),
+                32 | 64 => matches!(vec_ty.n_bits(), 256 | 512),
+                _ => false,
+            },
+            Self::Avx2 => vec_ty.scalar_bits == 32 && matches!(vec_ty.n_bits(), 128 | 256),
+            _ => false,
+        };
+        if !native {
+            return shuffle_to_swizzle_method(&op, vec_ty);
+        }
+
+        let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        let index_ty = vec_ty.cast(ScalarType::Unsigned);
+        let index_name = index_ty.rust();
+        let wrapper = index_ty.aligned_wrapper();
+        let len = vec_ty.len;
+        let level = self.token();
+
+        self.kernel_method(op, vec_ty, |token| {
+            let source = quote! {
+                let source: #index_name<#level> = a.bitcast();
+            };
+            let permuted = match (*self, vec_ty.scalar_bits, vec_ty.n_bits()) {
+                (Self::Avx512, bits, n_bits) => {
+                    let suffix = match bits {
+                        8 => "epi8",
+                        16 => "epi16",
+                        32 => "epi32",
+                        64 => "epi64",
+                        _ => unreachable!(),
+                    };
+                    let permute = intrinsic_ident("permutexvar", suffix, n_bits);
+                    quote! {
+                        let permuted = #permute(indices.val.0, source.val.0);
+                    }
+                }
+                (Self::Avx2, 32, 128) => quote! {
+                    let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                        _mm_castsi128_ps(source.val.0),
+                        indices.val.0,
+                    ));
+                },
+                (Self::Avx2, 32, 256) => quote! {
+                    let permuted =
+                        _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                },
+                _ => unreachable!(),
+            };
+            let len_literal = match vec_ty.scalar_bits {
+                8 => Literal::u8_suffixed(len as u8),
+                16 => Literal::u16_suffixed(len as u16),
+                32 => Literal::u32_suffixed(len as u32),
+                64 => Literal::u64_suffixed(len as u64),
+                _ => unreachable!(),
+            };
+            let validity = if precise {
+                if *self == Self::Avx512 {
+                    quote! { let valid = indices.simd_lt(#len_literal); }
+                } else {
+                    // Lane counts are powers of two, so an index is valid iff it has no
+                    // bits above the lane-index bits set.
+                    let invalid_mask = Literal::u32_suffixed(!((len as u32) - 1));
+                    quote! { let valid = (indices & #invalid_mask).simd_eq(0); }
+                }
+            } else {
+                TokenStream::new()
+            };
+            let select = if precise {
+                quote! {
+                    let zero = #index_name::splat(#token, 0);
+                    let permuted = valid.select(permuted, zero);
+                }
+            } else {
+                TokenStream::new()
+            };
+            quote! {
+                #source
+                #permuted
+                let permuted = #index_name {
+                    val: #wrapper(permuted),
+                    simd: #token,
+                };
+                #validity
+                #select
+                permuted.bitcast()
             }
         })
     }

@@ -166,6 +166,47 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: f32x4<Avx2>, indices: u32x4<Avx2>) -> f32x4<Avx2> {
+                let source: u32x4<Avx2> = a.bitcast();
+                let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                    _mm_castsi128_ps(source.val.0),
+                    indices.val.0,
+                ));
+                let permuted = u32x4 {
+                    val: crate::support::Aligned128(permuted),
+                    simd: token,
+                };
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: f32x4<Avx2>, indices: u32x4<Avx2>) -> f32x4<Avx2> {
+                let source: u32x4<Avx2> = a.bitcast();
+                let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                    _mm_castsi128_ps(source.val.0),
+                    indices.val.0,
+                ));
+                let permuted = u32x4 {
+                    val: crate::support::Aligned128(permuted),
+                    simd: token,
+                };
+                let valid = (indices & 4294967292u32).simd_eq(0);
+                let zero = u32x4::splat(token, 0);
+                let permuted = valid.select(permuted, zero);
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn expand_merge_f32x4(
         self,
         values: f32x4<Self>,
@@ -866,6 +907,16 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -1553,6 +1604,16 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
@@ -2560,6 +2621,27 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
+        let byte_indices = {
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x8::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
+        let byte_indices = {
+            let indices = indices.min(8u16);
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x8::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -3205,6 +3287,27 @@ impl Simd for Avx2 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        let byte_indices = {
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x8::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        let byte_indices = {
+            let indices = indices.min(8u16);
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x8::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -4096,6 +4199,47 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: i32x4<Avx2>, indices: u32x4<Avx2>) -> i32x4<Avx2> {
+                let source: u32x4<Avx2> = a.bitcast();
+                let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                    _mm_castsi128_ps(source.val.0),
+                    indices.val.0,
+                ));
+                let permuted = u32x4 {
+                    val: crate::support::Aligned128(permuted),
+                    simd: token,
+                };
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: i32x4<Avx2>, indices: u32x4<Avx2>) -> i32x4<Avx2> {
+                let source: u32x4<Avx2> = a.bitcast();
+                let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                    _mm_castsi128_ps(source.val.0),
+                    indices.val.0,
+                ));
+                let permuted = u32x4 {
+                    val: crate::support::Aligned128(permuted),
+                    simd: token,
+                };
+                let valid = (indices & 4294967292u32).simd_eq(0);
+                let zero = u32x4::splat(token, 0);
+                let permuted = valid.select(permuted, zero);
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -4723,6 +4867,47 @@ impl Simd for Avx2 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: u32x4<Avx2>, indices: u32x4<Avx2>) -> u32x4<Avx2> {
+                let source: u32x4<Avx2> = a.bitcast();
+                let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                    _mm_castsi128_ps(source.val.0),
+                    indices.val.0,
+                ));
+                let permuted = u32x4 {
+                    val: crate::support::Aligned128(permuted),
+                    simd: token,
+                };
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: u32x4<Avx2>, indices: u32x4<Avx2>) -> u32x4<Avx2> {
+                let source: u32x4<Avx2> = a.bitcast();
+                let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                    _mm_castsi128_ps(source.val.0),
+                    indices.val.0,
+                ));
+                let permuted = u32x4 {
+                    val: crate::support::Aligned128(permuted),
+                    simd: token,
+                };
+                let valid = (indices & 4294967292u32).simd_eq(0);
+                let zero = u32x4::splat(token, 0);
+                let permuted = valid.select(permuted, zero);
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -5586,6 +5771,31 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x2::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
+        let byte_indices = {
+            let indices = indices.min(2u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x2::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn expand_merge_f64x2(
         self,
         values: f64x2<Self>,
@@ -6286,6 +6496,31 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x2::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
+        let byte_indices = {
+            let indices = indices.min(2u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x2::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6868,6 +7103,31 @@ impl Simd for Avx2 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x2::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        let byte_indices = {
+            let indices = indices.min(2u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x2::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -7704,6 +7964,41 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: f32x8<Avx2>, indices: u32x8<Avx2>) -> f32x8<Avx2> {
+                let source: u32x8<Avx2> = a.bitcast();
+                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                let permuted = u32x8 {
+                    val: crate::support::Aligned256(permuted),
+                    simd: token,
+                };
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: f32x8<Avx2>, indices: u32x8<Avx2>) -> f32x8<Avx2> {
+                let source: u32x8<Avx2> = a.bitcast();
+                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                let permuted = u32x8 {
+                    val: crate::support::Aligned256(permuted),
+                    simd: token,
+                };
+                let valid = (indices & 4294967288u32).simd_eq(0);
+                let zero = u32x8::splat(token, 0);
+                let permuted = valid.select(permuted, zero);
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn expand_merge_f32x8(
         self,
         values: f32x8<Self>,
@@ -8309,6 +8604,16 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn count_ones_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -8959,6 +9264,16 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
@@ -10075,6 +10390,27 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
+        let byte_indices = {
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x16::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
+        let byte_indices = {
+            let indices = indices.min(16u16);
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x16::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn count_ones_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -10679,6 +11015,27 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        let byte_indices = {
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x16::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        let byte_indices = {
+            let indices = indices.min(16u16);
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x16::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn count_ones_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
@@ -11544,6 +11901,41 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: i32x8<Avx2>, indices: u32x8<Avx2>) -> i32x8<Avx2> {
+                let source: u32x8<Avx2> = a.bitcast();
+                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                let permuted = u32x8 {
+                    val: crate::support::Aligned256(permuted),
+                    simd: token,
+                };
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: i32x8<Avx2>, indices: u32x8<Avx2>) -> i32x8<Avx2> {
+                let source: u32x8<Avx2> = a.bitcast();
+                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                let permuted = u32x8 {
+                    val: crate::support::Aligned256(permuted),
+                    simd: token,
+                };
+                let valid = (indices & 4294967288u32).simd_eq(0);
+                let zero = u32x8::splat(token, 0);
+                let permuted = valid.select(permuted, zero);
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn count_ones_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -12127,6 +12519,41 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: u32x8<Avx2>, indices: u32x8<Avx2>) -> u32x8<Avx2> {
+                let source: u32x8<Avx2> = a.bitcast();
+                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                let permuted = u32x8 {
+                    val: crate::support::Aligned256(permuted),
+                    simd: token,
+                };
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: u32x8<Avx2>, indices: u32x8<Avx2>) -> u32x8<Avx2> {
+                let source: u32x8<Avx2> = a.bitcast();
+                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                let permuted = u32x8 {
+                    val: crate::support::Aligned256(permuted),
+                    simd: token,
+                };
+                let valid = (indices & 4294967288u32).simd_eq(0);
+                let zero = u32x8::splat(token, 0);
+                let permuted = valid.select(permuted, zero);
+                permuted.bitcast()
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn compress_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
@@ -13040,6 +13467,31 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x4::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
+        let byte_indices = {
+            let indices = indices.min(4u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x4::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn expand_merge_f64x4(
         self,
         values: f64x4<Self>,
@@ -13686,6 +14138,31 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x4::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
+        let byte_indices = {
+            let indices = indices.min(4u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x4::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn count_ones_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -14241,6 +14718,31 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x4::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        let byte_indices = {
+            let indices = indices.min(4u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x4::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn compress_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
@@ -15068,6 +15570,29 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
+        let byte_indices = {
+            let indices = indices << 2u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices + u32x16::splat(self, 50462976);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
+        let byte_indices = {
+            let indices = indices.min(16u32);
+            let indices = indices << 2u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices + u32x16::splat(self, 50462976);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn compress_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -15276,6 +15801,16 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn split_i8x64(self, a: i8x64<Self>) -> (i8x32<Self>, i8x32<Self>) {
         (
             i8x32 {
@@ -15334,6 +15869,16 @@ impl Simd for Avx2 {
             }
         );
         kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x64(
@@ -16055,6 +16600,27 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
+        let byte_indices = {
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x32::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
+        let byte_indices = {
+            let indices = indices.min(32u16);
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x32::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn split_i16x32(self, a: i16x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
         (
             i16x16 {
@@ -16082,6 +16648,27 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        let byte_indices = {
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x32::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        let byte_indices = {
+            let indices = indices.min(32u16);
+            let indices = indices << 1u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices + u16x32::splat(self, 256);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
@@ -16197,6 +16784,29 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
+        let byte_indices = {
+            let indices = indices << 2u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices + u32x16::splat(self, 50462976);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
+        let byte_indices = {
+            let indices = indices.min(16u32);
+            let indices = indices << 2u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices + u32x16::splat(self, 50462976);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn split_i32x16(self, a: i32x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
         (
             i32x8 {
@@ -16224,6 +16834,29 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        let byte_indices = {
+            let indices = indices << 2u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices + u32x16::splat(self, 50462976);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        let byte_indices = {
+            let indices = indices.min(16u32);
+            let indices = indices << 2u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices + u32x16::splat(self, 50462976);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn compress_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
@@ -16491,6 +17124,31 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x8::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
+        let byte_indices = {
+            let indices = indices.min(8u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x8::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn compress_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -16699,6 +17357,31 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x8::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
+        let byte_indices = {
+            let indices = indices.min(8u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x8::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn split_i64x8(self, a: i64x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
         (
             i64x4 {
@@ -16726,6 +17409,31 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        let byte_indices = {
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x8::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        let byte_indices = {
+            let indices = indices.min(8u64);
+            let indices = indices << 3u32;
+            let indices = indices | (indices << 8u32);
+            let indices = indices | (indices << 16u32);
+            let indices = indices | (indices << 32u32);
+            let indices = indices + u64x8::splat(self, 506097522914230528);
+            Bytes::to_bytes(indices)
+        };
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn compress_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {

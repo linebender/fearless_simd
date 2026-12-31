@@ -9,7 +9,7 @@ use crate::generic::{
     fallback_method, generic_clamp_int, generic_classify, generic_mask_from_vector,
     generic_mask_set, generic_mask_to_vector, generic_op_name, generic_to_degrees_radians,
     integer_lane_mask_rotate, integer_lane_mask_splat_arg, reverse_method,
-    reverse_vector_mask_method,
+    reverse_vector_mask_method, shuffle_to_swizzle_method,
 };
 use crate::level::Level;
 use crate::ops::{NarrowingMode, Op, SlideGranularity, relaxed_narrow_method};
@@ -21,6 +21,168 @@ use crate::{
 
 #[derive(Clone, Copy)]
 pub(crate) struct Neon;
+
+/// Convert element indices into byte indices for a NEON shuffle.
+///
+/// NEON has no lane-width table lookup, so the final shuffle is still done by the byte swizzle.
+/// This converts each 128-bit chunk directly with NEON intrinsics: multiply and add for 16/32-bit
+/// lanes, and a byte table lookup to replicate each 64-bit lane's low byte for 64-bit lanes.
+fn neon_shuffle_indices(
+    vec_ty: &VecType,
+    indices: &TokenStream,
+    precise: bool,
+    total_len: usize,
+    token: &Ident,
+    counter: &mut usize,
+) -> TokenStream {
+    if vec_ty.n_bits() > 128 {
+        let index_ty = vec_ty.cast(ScalarType::Unsigned);
+        let half_ty = VecType::new(ScalarType::Unsigned, vec_ty.scalar_bits, vec_ty.len / 2);
+        let half_bytes_ty = VecType::new(ScalarType::Unsigned, 8, vec_ty.bytes_ty().len / 2);
+        let split = generic_op_name("split", &index_ty);
+        let combine = generic_op_name("combine", &half_bytes_ty);
+        let low = format_ident!("shuffle_indices_low_{}", *counter);
+        *counter += 1;
+        let high = format_ident!("shuffle_indices_high_{}", *counter);
+        *counter += 1;
+        let low_bytes = format_ident!("shuffle_bytes_low_{}", *counter);
+        *counter += 1;
+        let high_bytes = format_ident!("shuffle_bytes_high_{}", *counter);
+        *counter += 1;
+        let low_converted = neon_shuffle_indices(
+            &half_ty,
+            &quote! { #low },
+            precise,
+            total_len,
+            token,
+            counter,
+        );
+        let high_converted = neon_shuffle_indices(
+            &half_ty,
+            &quote! { #high },
+            precise,
+            total_len,
+            token,
+            counter,
+        );
+        return quote! {{
+            let (#low, #high) = #token.#split(#indices);
+            let #low_bytes = #low_converted;
+            let #high_bytes = #high_converted;
+            #token.#combine(#low_bytes, #high_bytes)
+        }};
+    }
+
+    let width = vec_ty.scalar_bits / 8;
+    if width == 1 {
+        return indices.clone();
+    }
+
+    let index_ty = vec_ty.cast(ScalarType::Unsigned);
+    let index_name = index_ty.rust();
+    let index_wrapper = index_ty.aligned_wrapper();
+    let bytes_ty = vec_ty.bytes_ty();
+    let bytes_name = bytes_ty.rust();
+    let bytes_wrapper = bytes_ty.aligned_wrapper();
+
+    let clamped = if precise {
+        match width {
+            2 => {
+                let len = Literal::u16_suffixed(total_len as u16);
+                quote! {
+                    let indices = vminq_u16(indices, vdupq_n_u16(#len));
+                }
+            }
+            4 => {
+                let len = Literal::u32_suffixed(total_len as u32);
+                quote! {
+                    let indices = vminq_u32(indices, vdupq_n_u32(#len));
+                }
+            }
+            8 => {
+                let max_valid = Literal::u64_suffixed((total_len - 1) as u64);
+                let len = Literal::u64_suffixed(total_len as u64);
+                quote! {
+                    let out_of_range = vcgtq_u64(
+                        indices,
+                        vdupq_n_u64(#max_valid),
+                    );
+                    let indices = vbslq_u64(
+                        out_of_range,
+                        vdupq_n_u64(#len),
+                        indices,
+                    );
+                }
+            }
+            _ => unreachable!(),
+        }
+    } else {
+        TokenStream::new()
+    };
+
+    let conversion = match width {
+        2 => {
+            let coefficient = Literal::u16_suffixed(0x0202);
+            let offsets = Literal::u16_suffixed(0x0100);
+            quote! {
+                let converted = vaddq_u16(
+                    vmulq_u16(indices, vdupq_n_u16(#coefficient)),
+                    vdupq_n_u16(#offsets),
+                );
+                let converted = #index_name {
+                    val: #index_wrapper(converted),
+                    simd: #token,
+                };
+                Bytes::to_bytes(converted)
+            }
+        }
+        4 => {
+            let coefficient = Literal::u32_suffixed(0x0404_0404);
+            let offsets = Literal::u32_suffixed(0x0302_0100);
+            quote! {
+                let converted = vaddq_u32(
+                    vmulq_u32(indices, vdupq_n_u32(#coefficient)),
+                    vdupq_n_u32(#offsets),
+                );
+                let converted = #index_name {
+                    val: #index_wrapper(converted),
+                    simd: #token,
+                };
+                Bytes::to_bytes(converted)
+            }
+        }
+        8 => {
+            let replicate_control = (0..16)
+                .map(|i| if i < 8 { 0u8 } else { 8u8 })
+                .collect::<Vec<_>>();
+            let offsets = (0..16).map(|i| (i % 8) as u8).collect::<Vec<_>>();
+            let replicate_control = replicate_control.iter().map(|b| Literal::u8_suffixed(*b));
+            let offsets = offsets.iter().map(|b| Literal::u8_suffixed(*b));
+            quote! {
+                let replicate_control =
+                    #bytes_name::simd_from(#token, [#(#replicate_control),*]).val.0;
+                let offsets = #bytes_name::simd_from(#token, [#(#offsets),*]).val.0;
+                let replicated = vqtbl1q_u8(
+                    vreinterpretq_u8_u64(indices),
+                    replicate_control,
+                );
+                let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                let converted = vaddq_u8(scaled, offsets);
+                #bytes_name {
+                    val: #bytes_wrapper(converted),
+                    simd: #token,
+                }
+            }
+        }
+        _ => unreachable!(),
+    };
+
+    quote! {{
+        let indices = (#indices).val.0;
+        #clamped
+        #conversion
+    }}
+}
 
 impl Neon {
     fn compact_merge_swizzle(
@@ -876,6 +1038,7 @@ impl Level for Neon {
                     }
                 })
             }
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => self.handle_shuffle_dyn(op, vec_ty),
             OpSig::ConcatSwizzleDyn => {
                 let precise = generic_op_name("concat_swizzle_dyn_precise", vec_ty);
                 quote! {
@@ -1042,6 +1205,40 @@ impl Level for Neon {
 }
 
 impl Neon {
+    fn handle_shuffle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        if vec_ty.scalar_bits == 8 {
+            return shuffle_to_swizzle_method(&op, vec_ty);
+        }
+
+        let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        let bytes_ty = vec_ty.bytes_ty();
+        let swizzle = generic_op_name(
+            if precise {
+                "swizzle_dyn_precise"
+            } else {
+                "swizzle_dyn"
+            },
+            &bytes_ty,
+        );
+        let total_len = vec_ty.len;
+
+        self.kernel_method(op, vec_ty, |token| {
+            let mut counter = 0;
+            let byte_indices = neon_shuffle_indices(
+                vec_ty,
+                &quote! { indices },
+                precise,
+                total_len,
+                token,
+                &mut counter,
+            );
+            quote! {
+                let byte_indices = #byte_indices;
+                Bytes::from_bytes(token.#swizzle(Bytes::to_bytes(a), byte_indices))
+            }
+        })
+    }
+
     fn handle_mask_from_bitmask(&self, op: Op, vec_ty: &VecType) -> TokenStream {
         assert_eq!(
             vec_ty.scalar,

@@ -618,6 +618,7 @@ fn simd_vec_impl(ty: &VecType) -> TokenStream {
 
     let mask_ty = ty.mask_ty().rust();
     let block_ty = ty.block_ty().rust();
+    let uints = ty.cast(ScalarType::Unsigned).rust();
     let block_splat_body = match ty.n_bits() {
         128 => quote! {
             block
@@ -646,6 +647,8 @@ fn simd_vec_impl(ty: &VecType) -> TokenStream {
     let swizzle_dyn_within_blocks_op = generic_op_name("swizzle_dyn_within_blocks", ty);
     let swizzle_dyn_op = generic_op_name("swizzle_dyn", ty);
     let swizzle_dyn_precise_op = generic_op_name("swizzle_dyn_precise", ty);
+    let shuffle_dyn_op = generic_op_name("shuffle_dyn", ty);
+    let shuffle_dyn_precise_op = generic_op_name("shuffle_dyn_precise", ty);
 
     let scalar_impl = simd_vec_scalar_type_impl(ty);
 
@@ -653,6 +656,7 @@ fn simd_vec_impl(ty: &VecType) -> TokenStream {
         impl<S: Simd> SimdBase<S> for #name<S> {
             type Element = #scalar;
             type ByteVector = #byte_vector<S>;
+            type Uints = #uints<S>;
             const LEN: usize = #len;
             type Mask = #mask_ty<S>;
             type Block = #block_ty<S>;
@@ -716,6 +720,16 @@ fn simd_vec_impl(ty: &VecType) -> TokenStream {
             #[inline(always)]
             fn swizzle_dyn_precise(self, indices: impl SimdInto<Self::Bytes, S>) -> Self {
                 self.simd.#swizzle_dyn_precise_op(self, indices.simd_into(self.simd))
+            }
+
+            #[inline(always)]
+            fn shuffle_dyn(self, indices: impl SimdInto<Self::Uints, S>) -> Self {
+                self.simd.#shuffle_dyn_op(self, indices.simd_into(self.simd))
+            }
+
+            #[inline(always)]
+            fn shuffle_dyn_precise(self, indices: impl SimdInto<Self::Uints, S>) -> Self {
+                self.simd.#shuffle_dyn_precise_op(self, indices.simd_into(self.simd))
             }
 
             #( #base_methods )*

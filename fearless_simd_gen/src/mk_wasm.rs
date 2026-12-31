@@ -12,7 +12,7 @@ use crate::generic::{
     generic_mask_set, generic_mask_to_vector, generic_op_name, generic_round,
     generic_saturating_abs_neg, generic_to_degrees_radians, integer_lane_mask_rotate,
     integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body, reverse_method,
-    reverse_vector_mask_method,
+    reverse_vector_mask_method, shuffle_to_swizzle_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -1217,6 +1217,7 @@ impl Level for WasmSimd128 {
                 }
                 _ => unreachable!(),
             },
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => shuffle_to_swizzle_method(&op, vec_ty),
             OpSig::ConcatSwizzleDyn => {
                 let precise = generic_op_name("concat_swizzle_dyn_precise", vec_ty);
                 quote! {

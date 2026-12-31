@@ -142,6 +142,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         [
             f32::neg(a[0usize]),
@@ -657,6 +680,29 @@ impl Simd for Fallback {
         dest[..16usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[16usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1773,6 +1819,29 @@ impl Simd for Fallback {
         }
         let result: u8x16<Self> = output.simd_into(self);
         Bytes::from_bytes(result)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
@@ -3259,6 +3328,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         [
             i16::try_from(a[0usize].count_ones()).unwrap(),
@@ -3979,6 +4071,29 @@ impl Simd for Fallback {
         dest[..8usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[8usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn compress_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
@@ -5031,6 +5146,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         [
             a[0usize].count_ones().cast_signed(),
@@ -5511,6 +5649,29 @@ impl Simd for Fallback {
         dest[..4usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[4usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn compress_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
@@ -6235,6 +6396,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..2usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 2usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..2usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 2usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 2usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         [f64::neg(a[0usize]), f64::neg(a[1usize])].simd_into(self)
     }
@@ -6604,6 +6788,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..2usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 2usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..2usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 2usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 2usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
         [
             i64::from(a[0usize].count_ones()),
@@ -6935,6 +7142,29 @@ impl Simd for Fallback {
         dest[..2usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[2usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..2usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 2usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..2usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 2usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 2usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn compress_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
@@ -7465,6 +7695,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn is_nan_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
         a.simd_ne(a)
     }
@@ -7515,6 +7768,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x64<Self> {
         let combined: [i8; 64usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
@@ -7553,6 +7829,29 @@ impl Simd for Fallback {
         }
         let result: u8x32<Self> = output.simd_into(self);
         Bytes::from_bytes(result)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
@@ -7728,6 +8027,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x32<Self> {
         let combined: [i16; 32usize] =
             crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
@@ -7744,6 +8066,29 @@ impl Simd for Fallback {
         dest[..16usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[16usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn combine_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x32<Self> {
@@ -7830,6 +8175,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x16<Self> {
         let combined: [i32; 16usize] =
             crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
@@ -7846,6 +8214,29 @@ impl Simd for Fallback {
         dest[..8usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[8usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn combine_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x16<Self> {
@@ -7932,6 +8323,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn is_nan_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
         a.simd_ne(a)
     }
@@ -7981,6 +8395,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn combine_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x8<Self> {
         let combined: [i64; 8usize] = crate::transmute::checked_transmute_copy(&[a.val.0, b.val.0]);
         combined.simd_into(self)
@@ -7996,6 +8433,29 @@ impl Simd for Fallback {
         dest[..4usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[4usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..4usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 4usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn combine_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x8<Self> {
@@ -8080,6 +8540,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn is_nan_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
         a.simd_ne(a)
     }
@@ -8124,6 +8607,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..64usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 64usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..64usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 64usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 64usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i8x64(self, a: i8x64<Self>) -> (i8x32<Self>, i8x32<Self>) {
         let [low, high]: [[i8; 32usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
@@ -8157,6 +8663,29 @@ impl Simd for Fallback {
         }
         let result: u8x64<Self> = output.simd_into(self);
         Bytes::from_bytes(result)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..64usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 64usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..64usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 64usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 64usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x64(
@@ -8322,6 +8851,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i16x32(self, a: i16x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
         let [low, high]: [[i16; 16usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
@@ -8332,6 +8884,29 @@ impl Simd for Fallback {
         dest[..32usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[32usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..32usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 32usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
@@ -8406,6 +8981,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i32x16(self, a: i32x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
         let [low, high]: [[i32; 8usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
@@ -8416,6 +9014,29 @@ impl Simd for Fallback {
         dest[..16usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[16usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..16usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 16usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn split_u32x16(self, a: u32x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
@@ -8490,6 +9111,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn is_nan_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
         a.simd_ne(a)
     }
@@ -8534,6 +9178,29 @@ impl Simd for Fallback {
         dest.simd_into(self)
     }
     #[inline(always)]
+    fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
     fn split_i64x8(self, a: i64x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
         let [low, high]: [[i64; 4usize]; 2] = crate::transmute::checked_transmute_copy(&a.val.0);
         (low.simd_into(self), high.simd_into(self))
@@ -8544,6 +9211,29 @@ impl Simd for Fallback {
         dest[..8usize - SHIFT].copy_from_slice(&a.val.0[SHIFT..]);
         dest[8usize - SHIFT..].copy_from_slice(&b.val.0[..SHIFT]);
         dest.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] = value;
+        }
+        output.simd_into(self)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        let source = a.to_array();
+        let mut output = a.to_array();
+        for lane in 0..8usize {
+            let index = indices[lane] as usize;
+            let value = source[index % 8usize];
+            output[lane] =
+                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+        }
+        output.simd_into(self)
     }
     #[inline(always)]
     fn split_u64x8(self, a: u64x8<Self>) -> (u64x4<Self>, u64x4<Self>) {

@@ -513,6 +513,30 @@ impl Level for Fallback {
                     }
                 }
             }
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => {
+                let precise = matches!(sig, OpSig::ShuffleDynPrecise);
+                let len = vec_ty.len;
+                let zero = if precise {
+                    quote! {
+                        core::hint::select_unpredictable(index < #len, value, Default::default())
+                    }
+                } else {
+                    quote! { value }
+                };
+                quote! {
+                    #method_sig {
+                        let source = a.to_array();
+                        let mut output = a.to_array();
+                        for lane in 0..#len {
+                            let index = indices[lane] as usize;
+                            // Keep the load unconditionally in bounds so LLVM can always execute it.
+                            let value = source[index % #len];
+                            output[lane] = #zero;
+                        }
+                        output.simd_into(self)
+                    }
+                }
+            }
             OpSig::SwizzleDyn => {
                 let bytes_ty = vec_ty.bytes_ty();
                 let bytes_rust = bytes_ty.rust();
