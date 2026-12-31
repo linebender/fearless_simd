@@ -144,18 +144,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
-            let value = source[index % 4usize];
-            output[lane] = value;
+            output[lane] = source[index % 4usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
             let value = source[index % 4usize];
@@ -684,18 +683,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -1823,18 +1821,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -3330,18 +3327,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -4075,18 +4071,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -5148,18 +5143,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
-            let value = source[index % 4usize];
-            output[lane] = value;
+            output[lane] = source[index % 4usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
             let value = source[index % 4usize];
@@ -5653,18 +5647,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
-            let value = source[index % 4usize];
-            output[lane] = value;
+            output[lane] = source[index % 4usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
             let value = source[index % 4usize];
@@ -6398,18 +6391,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
             let index = indices[lane] as usize;
-            let value = source[index % 2usize];
-            output[lane] = value;
+            output[lane] = source[index % 2usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
             let index = indices[lane] as usize;
             let value = source[index % 2usize];
@@ -6790,18 +6782,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
             let index = indices[lane] as usize;
-            let value = source[index % 2usize];
-            output[lane] = value;
+            output[lane] = source[index % 2usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
             let index = indices[lane] as usize;
             let value = source[index % 2usize];
@@ -7146,18 +7137,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
             let index = indices[lane] as usize;
-            let value = source[index % 2usize];
-            output[lane] = value;
+            output[lane] = source[index % 2usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
             let index = indices[lane] as usize;
             let value = source[index % 2usize];
@@ -7697,18 +7687,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -7770,18 +7759,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
-            let value = source[index % 32usize];
-            output[lane] = value;
+            output[lane] = source[index % 32usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
             let value = source[index % 32usize];
@@ -7833,18 +7821,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
-            let value = source[index % 32usize];
-            output[lane] = value;
+            output[lane] = source[index % 32usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
             let value = source[index % 32usize];
@@ -8029,18 +8016,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -8070,18 +8056,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -8177,18 +8162,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -8218,18 +8202,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -8325,18 +8308,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
-            let value = source[index % 4usize];
-            output[lane] = value;
+            output[lane] = source[index % 4usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
             let value = source[index % 4usize];
@@ -8397,18 +8379,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
-            let value = source[index % 4usize];
-            output[lane] = value;
+            output[lane] = source[index % 4usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
             let value = source[index % 4usize];
@@ -8437,18 +8418,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
-            let value = source[index % 4usize];
-            output[lane] = value;
+            output[lane] = source[index % 4usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
             let index = indices[lane] as usize;
             let value = source[index % 4usize];
@@ -8542,18 +8522,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -8609,18 +8588,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
             let index = indices[lane] as usize;
-            let value = source[index % 64usize];
-            output[lane] = value;
+            output[lane] = source[index % 64usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
             let index = indices[lane] as usize;
             let value = source[index % 64usize];
@@ -8667,18 +8645,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
             let index = indices[lane] as usize;
-            let value = source[index % 64usize];
-            output[lane] = value;
+            output[lane] = source[index % 64usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
             let index = indices[lane] as usize;
             let value = source[index % 64usize];
@@ -8853,18 +8830,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
-            let value = source[index % 32usize];
-            output[lane] = value;
+            output[lane] = source[index % 32usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
             let value = source[index % 32usize];
@@ -8888,18 +8864,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
-            let value = source[index % 32usize];
-            output[lane] = value;
+            output[lane] = source[index % 32usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
             let index = indices[lane] as usize;
             let value = source[index % 32usize];
@@ -8983,18 +8958,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -9018,18 +8992,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
-            let value = source[index % 16usize];
-            output[lane] = value;
+            output[lane] = source[index % 16usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
             let index = indices[lane] as usize;
             let value = source[index % 16usize];
@@ -9113,18 +9086,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -9180,18 +9152,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
@@ -9215,18 +9186,17 @@ impl Simd for Fallback {
     #[inline(always)]
     fn shuffle_dyn_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
-            let value = source[index % 8usize];
-            output[lane] = value;
+            output[lane] = source[index % 8usize];
         }
         output.simd_into(self)
     }
     #[inline(always)]
     fn shuffle_dyn_precise_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
         let source = a.to_array();
-        let mut output = a.to_array();
+        let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
             let index = indices[lane] as usize;
             let value = source[index % 8usize];
