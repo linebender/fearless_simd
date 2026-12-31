@@ -1342,15 +1342,20 @@ pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream
     let method_sig = op.simd_trait_method_sig(vec_ty);
     let bytes_ty = vec_ty.bytes_ty();
     let uint_ty = vec_ty.reinterpret(ScalarType::Unsigned, vec_ty.scalar_bits);
+    let uint_rust = uint_ty.rust();
+    let int_ty = vec_ty.cast(ScalarType::Int);
+    let int_rust = int_ty.rust();
     let unsigned_scalar = ScalarType::Unsigned.rust(vec_ty.scalar_bits);
+    let mask_ty = vec_ty.mask_ty();
+    let to_mask_vector = generic_op_name("to_vector", &mask_ty);
     let to_vector = generic_op_name("to_vector", vec_ty);
     let from_vector = generic_op_name("from_vector", vec_ty);
     let splat = generic_op_name("splat", &uint_ty);
     let simd_lt = generic_op_name("simd_lt", &uint_ty);
     let shl = generic_op_name("shl", &uint_ty);
-    let select = generic_op_name("select", &uint_ty);
+    let and = generic_op_name("and", &uint_ty);
     let swizzle_within = generic_op_name("swizzle_dyn_within_blocks", &bytes_ty);
-    let swizzle_precise = generic_op_name("swizzle_dyn_precise", &bytes_ty);
+    let swizzle = generic_op_name("swizzle_dyn", &bytes_ty);
 
     let len = vec_ty.len;
     let limit = quote! { #len as #unsigned_scalar };
@@ -1371,12 +1376,16 @@ pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream
         #method_sig {
             let valid = self.#simd_lt(indices, self.#splat(#limit));
             let scaled = self.#shl(indices, #shift);
-            let controls = self.#select(valid, scaled, self.#splat(#unsigned_scalar::MAX));
             let pattern = [#(#pattern),*].simd_into(self);
-            let controls = self.#swizzle_within(Bytes::to_bytes(controls), pattern);
+            let controls = self.#swizzle_within(Bytes::to_bytes(scaled), pattern);
             let bytes = Bytes::to_bytes(self.#to_vector(a));
-            let result = self.#swizzle_precise(bytes, controls);
-            self.#from_vector(Bytes::from_bytes(result))
+            // Out-of-range controls may select any byte. The swizzle is safe for them, and
+            // masking the result by the original validity mask keeps only in-range lanes.
+            let result = self.#swizzle(bytes, controls);
+            let result: #uint_rust<_> = Bytes::from_bytes(result);
+            let valid: #uint_rust<_> = self.#to_mask_vector(valid).bitcast();
+            let result: #int_rust<_> = self.#and(result, valid).bitcast();
+            self.#from_vector(result)
         }
     }
 }

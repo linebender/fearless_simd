@@ -2734,55 +2734,6 @@ impl X86 {
             });
         }
 
-        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() <= 256 {
-            // Native-width masks permute the source qwords directly.
-            let n_bits = vec_ty.n_bits();
-            let ty = vec_ty.rust();
-            return self.kernel_method(op, vec_ty, |token| {
-                let body = match n_bits {
-                    128 => quote! {
-                        let idx: __m128i = indices.val.0;
-                        let low = _mm_shuffle_epi32::<0xA0>(idx);
-                        let ctrl = _mm_add_epi32(low, low);
-                        let selected = _mm_castps_si128(_mm_permutevar_ps(
-                            _mm_castsi128_ps(a.val.0),
-                            ctrl,
-                        ));
-                        let zero = _mm_setzero_si128();
-                        let limit = _mm_set1_epi64x(2);
-                        let high = _mm_shuffle_epi32::<0xF5>(idx);
-                        let high_zero = _mm_cmpeq_epi32(high, zero);
-                        let in_range = _mm_cmpgt_epi64(limit, idx);
-                        let valid = _mm_and_si128(high_zero, in_range);
-                        let out = _mm_and_si128(selected, valid);
-                        #ty {
-                            val: crate::support::Aligned128(out),
-                            simd: #token,
-                        }
-                    },
-                    256 => quote! {
-                        let idx: __m256i = indices.val.0;
-                        let low = _mm256_shuffle_epi32::<0xA0>(idx);
-                        let ctrl = _mm256_add_epi32(low, low);
-                        let selected = _mm256_permutevar8x32_epi32(a.val.0, ctrl);
-                        let zero = _mm256_setzero_si256();
-                        let limit = _mm256_set1_epi64x(4);
-                        let high = _mm256_shuffle_epi32::<0xF5>(idx);
-                        let high_zero = _mm256_cmpeq_epi32(high, zero);
-                        let in_range = _mm256_cmpgt_epi64(limit, idx);
-                        let valid = _mm256_and_si256(high_zero, in_range);
-                        let out = _mm256_and_si256(selected, valid);
-                        #ty {
-                            val: crate::support::Aligned256(out),
-                            simd: #token,
-                        }
-                    },
-                    _ => unreachable!(),
-                };
-                quote! { { #body } }
-            });
-        }
-
         if matches!(*self, Self::Avx2 | Self::Avx512) && vec_ty.scalar_bits == 32 {
             let int_ty = vec_ty.cast(ScalarType::Int);
             let u32_ty = int_ty.reinterpret(ScalarType::Unsigned, 32);
@@ -2809,55 +2760,28 @@ impl X86 {
             });
         }
 
-        if (*self == Self::Avx512 || (*self == Self::Avx2 && vec_ty.n_bits() == 512))
-            && vec_ty.scalar_bits == 64
-        {
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 {
             let i64_ty = vec_ty.cast(ScalarType::Int);
-            let i32_ty = vec_ty.reinterpret(ScalarType::Int, 32);
-            let u32_ty = vec_ty.reinterpret(ScalarType::Unsigned, 32);
-            let u8_ty = vec_ty.reinterpret(ScalarType::Unsigned, 8);
-            let i32_rust = i32_ty.rust();
+            let u64_ty = vec_ty.reinterpret(ScalarType::Unsigned, 64);
             let i64_rust = i64_ty.rust();
-            let u32_rust = u32_ty.rust();
-            let u8_rust = u8_ty.rust();
+            let u64_rust = u64_ty.rust();
             let to_bitmask = generic_op_name("to_bitmask", vec_ty);
             let from_vector = generic_op_name("from_vector", vec_ty);
-            let splat = generic_op_name("splat", &u32_ty);
-            let shrv = generic_op_name("shrv", &u32_ty);
-            let and = generic_op_name("and", &u32_ty);
-            let neg = generic_op_name("neg", &i32_ty);
-            let swizzle = generic_op_name("swizzle_dyn_within_blocks", &u8_ty);
-            let eq = generic_op_name("simd_eq", &u32_ty);
-            let select = generic_op_name("select", &u32_ty);
+            let splat = generic_op_name("splat", &u64_ty);
+            let shrv = generic_op_name("shrv", &u64_ty);
+            let and = generic_op_name("and", &u64_ty);
+            let neg = generic_op_name("neg", &i64_ty);
             let level = self.token();
-
-            let mut low_pattern = Vec::new();
-            let mut high_pattern = Vec::new();
-            for _ in 0..vec_ty.n_bits() / 128 {
-                low_pattern.extend([0_u8, 1, 2, 3, 0, 1, 2, 3, 8, 9, 10, 11, 8, 9, 10, 11]);
-                high_pattern.extend([4_u8, 5, 6, 7, 4, 5, 6, 7, 12, 13, 14, 15, 12, 13, 14, 15]);
-            }
 
             return self.kernel_method(op, vec_ty, |token| {
                 quote! {
-                    let table = #token.#splat(#token.#to_bitmask(a) as u32);
-                    let indices: #u32_rust<#level> = indices.bitcast();
-                    let low_pattern: #u8_rust<#level> = [#(#low_pattern),*].simd_into(#token);
-                    let low = #token.#swizzle(Bytes::to_bytes(indices), low_pattern);
-                    let low: #u32_rust<#level> = low.bitcast();
-                    let high_pattern: #u8_rust<#level> = [#(#high_pattern),*].simd_into(#token);
-                    let high = #token.#swizzle(Bytes::to_bytes(indices), high_pattern);
-                    let high: #u32_rust<#level> = high.bitcast();
-                    // A 64-bit index with a nonzero high dword is always out of range.
-                    let high_zero = #token.#eq(high, #token.#splat(0));
-                    let indices = #token.#select(high_zero, low, #token.#splat(32));
+                    let table = #token.#splat(#token.#to_bitmask(a));
+                    let indices: #u64_rust<#level> = indices.bitcast();
                     let shifted = #token.#shrv(table, indices);
                     let one = #token.#splat(1);
-                    let bit: #u32_rust<#level> = #token.#and(shifted, one);
-                    let bit: #i32_rust<#level> = bit.bitcast();
-                    let result = #token.#neg(bit);
-                    let result: #i64_rust<#level> = result.bitcast();
-                    #token.#from_vector(result)
+                    let bit: #u64_rust<#level> = #token.#and(shifted, one);
+                    let bit: #i64_rust<#level> = bit.bitcast();
+                    #token.#from_vector(#token.#neg(bit))
                 }
             });
         }
