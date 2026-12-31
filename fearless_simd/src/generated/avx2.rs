@@ -5467,13 +5467,13 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask32x4<Avx2>, indices: u32x4<Avx2>) -> mask32x4<Avx2> {
-                let table = token.splat_u32x4(token.to_bitmask_mask32x4(a) as u32);
-                let indices: u32x4<Avx2> = indices.bitcast();
-                let shifted = token.shrv_u32x4(table, indices);
-                let one = token.splat_u32x4(1);
-                let bit: u32x4<Avx2> = token.and_u32x4(shifted, one);
-                let bit: i32x4<Avx2> = bit.bitcast();
-                token.from_vector_mask32x4(token.neg_i32x4(bit))
+                let indices: __m128i = indices.into();
+                let scaled = _mm_slli_epi32(indices, 2);
+                let expand = _mm_setr_epi8(0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12);
+                let controls = _mm_shuffle_epi8(scaled, expand);
+                let selected = _mm_shuffle_epi8(a.into(), controls);
+                let valid = _mm_cmpeq_epi32(_mm_min_epu32(indices, _mm_set1_epi32(3)), indices);
+                _mm_and_si128(selected, valid).simd_into(token)
             }
         );
         kernel(self, a, indices)

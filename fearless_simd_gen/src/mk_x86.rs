@@ -2606,6 +2606,31 @@ impl X86 {
             });
         }
 
+        if matches!(*self, Self::Sse4_2 | Self::Avx2)
+            && vec_ty.scalar_bits == 32
+            && vec_ty.n_bits() == 128
+        {
+            // Four 32-bit mask lanes fit in one 128-bit shuffle block. As with mask16x8,
+            // select the first byte of each source lane and duplicate that byte control
+            // across the output lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let scaled = _mm_slli_epi32(indices, 2);
+                    let expand = _mm_setr_epi8(
+                        0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12,
+                    );
+                    let controls = _mm_shuffle_epi8(scaled, expand);
+                    let selected = _mm_shuffle_epi8(a.into(), controls);
+                    let valid = _mm_cmpeq_epi32(
+                        _mm_min_epu32(indices, _mm_set1_epi32(3)),
+                        indices,
+                    );
+                    _mm_and_si128(selected, valid).simd_into(#token)
+                }
+            });
+        }
+
         if vec_ty.scalar_bits == 8 {
             if *self == Self::Sse4_2 && vec_ty.n_bits() == 512 {
                 let ty = vec_ty.rust();
