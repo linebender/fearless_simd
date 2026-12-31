@@ -679,9 +679,16 @@ fn mk_simd_mask() -> TokenStream {
             type Element: SimdIntElement<Mask = Self::Element>
                 + core::ops::Neg<Output = Self::Element>;
 
-            /// This mask's corresponding integer vector type.
+            /// This mask's corresponding signed integer vector type.
             type Ints: SimdInt<S, Element = Self::Element, Mask = Self>
                 + core::ops::Neg<Output = Self::Ints>;
+
+            /// This mask's corresponding unsigned integer vector type.
+            type UInts: SimdInt<
+                S,
+                Element = <Self::Element as SimdIntElement>::Unsigned,
+                Mask = Self,
+            >;
 
             /// This mask type's lane count.
             const LEN: usize;

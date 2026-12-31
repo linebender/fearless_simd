@@ -383,8 +383,8 @@ impl Op {
             OpSig::Slide { .. } => (vec![vec.clone(), vec.clone()], vec),
             OpSig::RotateElements { .. } => (vec![vec.clone()], vec),
             OpSig::MaskSwizzleDyn => {
-                let ints_ty = vec_ty.cast(ScalarType::Int).rust();
-                (vec![vec.clone(), quote! { #ints_ty<#simd_ty> }], vec)
+                let uints_ty = vec_ty.cast(ScalarType::Unsigned).rust();
+                (vec![vec.clone(), quote! { #uints_ty<#simd_ty> }], vec)
             }
             OpSig::SwizzleDynWithinBlocks | OpSig::SwizzleDyn | OpSig::SwizzleDynPrecise => {
                 let bytes_ty = vec_ty.bytes_ty().rust();
@@ -552,7 +552,7 @@ impl Op {
             OpSig::MaskSwizzleDyn => {
                 let arg0 = &arg_names[0];
                 let arg1 = &arg_names[1];
-                quote! { (#arg0, #arg1: impl SimdInto<Self::Ints, S>) -> Self }
+                quote! { (#arg0, #arg1: impl SimdInto<Self::UInts, S>) -> Self }
             }
             OpSig::SwizzleDynWithinBlocks | OpSig::SwizzleDyn | OpSig::SwizzleDynPrecise => {
                 let arg0 = &arg_names[0];
@@ -1558,8 +1558,7 @@ const MASK_OPS: &[Op] = &[
         OpKind::VecTraitMethod,
         OpSig::MaskSwizzleDyn,
         "Dynamically select this mask's logical lanes.\n\n\
-        The `indices` operand is an integer vector with the same lane type and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices, including negative values and values whose bit pattern is not a valid index, produce false.\n\n\
-        Index values are interpreted by their unsigned bit pattern.",
+        The `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false.",
     ),
     Op::new(
         "select",

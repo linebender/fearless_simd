@@ -2634,13 +2634,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: i8x16<Self>) -> mask8x16<Self> {
+    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask8x16<Avx512>,
-                indices: i8x16<Avx512>,
+                indices: u8x16<Avx512>,
             ) -> mask8x16<Avx512> {
                 let indices = indices.into();
                 let source = _mm_movm_epi8(a.val);
@@ -4148,13 +4148,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: i16x8<Self>) -> mask16x8<Self> {
+    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: u16x8<Self>) -> mask16x8<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask16x8<Avx512>,
-                indices: i16x8<Avx512>,
+                indices: u16x8<Avx512>,
             ) -> mask16x8<Avx512> {
                 let indices = indices.into();
                 let source = _mm_movm_epi16(a.val);
@@ -5627,13 +5627,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: i32x4<Self>) -> mask32x4<Self> {
+    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: u32x4<Self>) -> mask32x4<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask32x4<Avx512>,
-                indices: i32x4<Avx512>,
+                indices: u32x4<Avx512>,
             ) -> mask32x4<Avx512> {
                 let indices: __m128i = indices.into();
                 let indices = _mm256_zextsi128_si256(indices);
@@ -7643,13 +7643,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: i64x2<Self>) -> mask64x2<Self> {
+    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: u64x2<Self>) -> mask64x2<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask64x2<Avx512>,
-                indices: i64x2<Avx512>,
+                indices: u64x2<Avx512>,
             ) -> mask64x2<Avx512> {
                 let indices: __m128i = indices.into();
                 let indices = _mm256_zextsi128_si256(indices);
@@ -9896,13 +9896,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: i8x32<Self>) -> mask8x32<Self> {
+    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask8x32<Avx512>,
-                indices: i8x32<Avx512>,
+                indices: u8x32<Avx512>,
             ) -> mask8x32<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi8(a.val);
@@ -11404,13 +11404,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: i16x16<Self>) -> mask16x16<Self> {
+    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: u16x16<Self>) -> mask16x16<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask16x16<Avx512>,
-                indices: i16x16<Avx512>,
+                indices: u16x16<Avx512>,
             ) -> mask16x16<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi16(a.val);
@@ -12861,13 +12861,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: i32x8<Self>) -> mask32x8<Self> {
+    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: u32x8<Self>) -> mask32x8<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask32x8<Avx512>,
-                indices: i32x8<Avx512>,
+                indices: u32x8<Avx512>,
             ) -> mask32x8<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi32(a.val);
@@ -14852,13 +14852,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: i64x4<Self>) -> mask64x4<Self> {
+    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: u64x4<Self>) -> mask64x4<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask64x4<Avx512>,
-                indices: i64x4<Avx512>,
+                indices: u64x4<Avx512>,
             ) -> mask64x4<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi64(a.val);
@@ -17121,13 +17121,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: i8x64<Self>) -> mask8x64<Self> {
+    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: u8x64<Self>) -> mask8x64<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask8x64<Avx512>,
-                indices: i8x64<Avx512>,
+                indices: u8x64<Avx512>,
             ) -> mask8x64<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi8(a.val);
@@ -18650,13 +18650,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: i16x32<Self>) -> mask16x32<Self> {
+    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: u16x32<Self>) -> mask16x32<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask16x32<Avx512>,
-                indices: i16x32<Avx512>,
+                indices: u16x32<Avx512>,
             ) -> mask16x32<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi16(a.val);
@@ -20140,13 +20140,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: i32x16<Self>) -> mask32x16<Self> {
+    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: u32x16<Self>) -> mask32x16<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask32x16<Avx512>,
-                indices: i32x16<Avx512>,
+                indices: u32x16<Avx512>,
             ) -> mask32x16<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi32(a.val);
@@ -22135,13 +22135,13 @@ impl Simd for Avx512 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: i64x8<Self>) -> mask64x8<Self> {
+    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: u64x8<Self>) -> mask64x8<Self> {
         crate::kernel!(
             #[inline(always)]
             fn kernel(
                 token: Avx512,
                 a: mask64x8<Avx512>,
-                indices: i64x8<Avx512>,
+                indices: u64x8<Avx512>,
             ) -> mask64x8<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi64(a.val);

@@ -1621,7 +1621,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: i8x16<Self>) -> mask8x16<Self> {
+    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x16(a));
         let result = self.swizzle_dyn_precise_u8x16(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x16(Bytes::from_bytes(result))
@@ -2477,8 +2477,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: i16x8<Self>) -> mask16x8<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: u16x8<Self>) -> mask16x8<Self> {
         let valid = self.simd_lt_u16x8(indices, self.splat_u16x8(8usize as u16));
         let scaled = self.shl_u16x8(indices, 1u32);
         let controls = self.select_u16x8(valid, scaled, self.splat_u16x8(u16::MAX));
@@ -3340,8 +3339,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: i32x4<Self>) -> mask32x4<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: u32x4<Self>) -> mask32x4<Self> {
         let valid = self.simd_lt_u32x4(indices, self.splat_u32x4(4usize as u32));
         let scaled = self.shl_u32x4(indices, 2u32);
         let controls = self.select_u32x4(valid, scaled, self.splat_u32x4(u32::MAX));
@@ -4551,8 +4549,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: i64x2<Self>) -> mask64x2<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: u64x2<Self>) -> mask64x2<Self> {
         let valid = self.simd_lt_u64x2(indices, self.splat_u64x2(2usize as u64));
         let scaled = self.shl_u64x2(indices, 3u32);
         let controls = self.select_u64x2(valid, scaled, self.splat_u64x2(u64::MAX));
@@ -5024,7 +5021,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: i8x32<Self>) -> mask8x32<Self> {
+    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x32(a));
         let result = self.swizzle_dyn_precise_u8x32(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x32(Bytes::from_bytes(result))
@@ -5193,8 +5190,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: i16x16<Self>) -> mask16x16<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: u16x16<Self>) -> mask16x16<Self> {
         let valid = self.simd_lt_u16x16(indices, self.splat_u16x16(16usize as u16));
         let scaled = self.shl_u16x16(indices, 1u32);
         let controls = self.select_u16x16(valid, scaled, self.splat_u16x16(u16::MAX));
@@ -5372,8 +5368,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: i32x8<Self>) -> mask32x8<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: u32x8<Self>) -> mask32x8<Self> {
         let valid = self.simd_lt_u32x8(indices, self.splat_u32x8(8usize as u32));
         let scaled = self.shl_u32x8(indices, 2u32);
         let controls = self.select_u32x8(valid, scaled, self.splat_u32x8(u32::MAX));
@@ -5624,8 +5619,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: i64x4<Self>) -> mask64x4<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: u64x4<Self>) -> mask64x4<Self> {
         let valid = self.simd_lt_u64x4(indices, self.splat_u64x4(4usize as u64));
         let scaled = self.shl_u64x4(indices, 3u32);
         let controls = self.select_u64x4(valid, scaled, self.splat_u64x4(u64::MAX));
@@ -6021,7 +6015,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: i8x64<Self>) -> mask8x64<Self> {
+    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: u8x64<Self>) -> mask8x64<Self> {
         let bits = self.to_bitmask_mask8x64(a);
         let indices: u8x64<Self> = indices.bitcast();
         let table: u64x8<Self> = [bits, 0, bits, 0, bits, 0, bits, 0].simd_into(self);
@@ -6183,8 +6177,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: i16x32<Self>) -> mask16x32<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: u16x32<Self>) -> mask16x32<Self> {
         let valid = self.simd_lt_u16x32(indices, self.splat_u16x32(32usize as u16));
         let scaled = self.shl_u16x32(indices, 1u32);
         let controls = self.select_u16x32(valid, scaled, self.splat_u16x32(u16::MAX));
@@ -6346,8 +6339,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: i32x16<Self>) -> mask32x16<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: u32x16<Self>) -> mask32x16<Self> {
         let valid = self.simd_lt_u32x16(indices, self.splat_u32x16(16usize as u32));
         let scaled = self.shl_u32x16(indices, 2u32);
         let controls = self.select_u32x16(valid, scaled, self.splat_u32x16(u32::MAX));
@@ -6572,8 +6564,7 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: i64x8<Self>) -> mask64x8<Self> {
-        let indices = indices.cast_unsigned();
+    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: u64x8<Self>) -> mask64x8<Self> {
         let valid = self.simd_lt_u64x8(indices, self.splat_u64x8(8usize as u64));
         let scaled = self.shl_u64x8(indices, 3u32);
         let controls = self.select_u64x8(valid, scaled, self.splat_u64x8(u64::MAX));

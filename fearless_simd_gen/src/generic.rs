@@ -1369,7 +1369,6 @@ pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream
 
     quote! {
         #method_sig {
-            let indices = indices.cast_unsigned();
             let valid = self.#simd_lt(indices, self.#splat(#limit));
             let scaled = self.#shl(indices, #shift);
             let controls = self.#select(valid, scaled, self.#splat(#unsigned_scalar::MAX));

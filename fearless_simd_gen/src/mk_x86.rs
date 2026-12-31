@@ -2581,6 +2581,31 @@ impl X86 {
             });
         }
 
+        if matches!(*self, Self::Sse4_2 | Self::Avx2)
+            && vec_ty.scalar_bits == 16
+            && vec_ty.n_bits() == 128
+        {
+            // One 128-bit mask contains all eight source lanes, so pshufb can perform the
+            // selection directly. Scale each word index to the byte offset of its source
+            // lane, duplicate that byte control across the word, and zero out-of-range
+            // lanes with an unsigned saturating subtraction. Both bytes of a mask lane are
+            // identical, so selecting only its first byte still produces a canonical lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let scaled = _mm_slli_epi16(indices, 1);
+                    let expand = _mm_setr_epi8(
+                        0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14,
+                    );
+                    let controls = _mm_shuffle_epi8(scaled, expand);
+                    let selected = _mm_shuffle_epi8(a.into(), controls);
+                    let out_of_range = _mm_subs_epu16(indices, _mm_set1_epi16(7));
+                    let valid = _mm_cmpeq_epi16(out_of_range, _mm_setzero_si128());
+                    _mm_and_si128(selected, valid).simd_into(#token)
+                }
+            });
+        }
+
         if vec_ty.scalar_bits == 8 {
             if *self == Self::Sse4_2 && vec_ty.n_bits() == 512 {
                 let ty = vec_ty.rust();

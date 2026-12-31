@@ -3006,7 +3006,7 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: i8x16<Self>) -> mask8x16<Self> {
+    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x16(a));
         let result = self.swizzle_dyn_precise_u8x16(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x16(Bytes::from_bytes(result))
@@ -4856,7 +4856,7 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: i16x8<Self>) -> mask16x8<Self> {
+    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: u16x8<Self>) -> mask16x8<Self> {
         let bits = self.to_bitmask_mask16x8(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -6154,7 +6154,7 @@ impl Simd for Fallback {
         .simd_into(self)
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: i32x4<Self>) -> mask32x4<Self> {
+    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: u32x4<Self>) -> mask32x4<Self> {
         let bits = self.to_bitmask_mask32x4(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -7434,7 +7434,7 @@ impl Simd for Fallback {
         [a.val.0[1usize], a.val.0[0usize]].simd_into(self)
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: i64x2<Self>) -> mask64x2<Self> {
+    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: u64x2<Self>) -> mask64x2<Self> {
         let bits = self.to_bitmask_mask64x2(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -7762,7 +7762,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: i8x32<Self>) -> mask8x32<Self> {
+    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x32(a));
         let result = self.swizzle_dyn_precise_u8x32(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x32(Bytes::from_bytes(result))
@@ -7869,7 +7869,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: i16x16<Self>) -> mask16x16<Self> {
+    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: u16x16<Self>) -> mask16x16<Self> {
         let bits = self.to_bitmask_mask16x16(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -7986,7 +7986,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: i32x8<Self>) -> mask32x8<Self> {
+    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: u32x8<Self>) -> mask32x8<Self> {
         let bits = self.to_bitmask_mask32x8(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -8150,7 +8150,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: i64x4<Self>) -> mask64x4<Self> {
+    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: u64x4<Self>) -> mask64x4<Self> {
         let bits = self.to_bitmask_mask64x4(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -8412,7 +8412,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: i8x64<Self>) -> mask8x64<Self> {
+    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: u8x64<Self>) -> mask8x64<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x64(a));
         let result = self.swizzle_dyn_precise_u8x64(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x64(Bytes::from_bytes(result))
@@ -8502,7 +8502,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: i16x32<Self>) -> mask16x32<Self> {
+    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: u16x32<Self>) -> mask16x32<Self> {
         let bits = self.to_bitmask_mask16x32(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -8601,7 +8601,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: i32x16<Self>) -> mask32x16<Self> {
+    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: u32x16<Self>) -> mask32x16<Self> {
         let bits = self.to_bitmask_mask32x16(a);
         let indices = indices.to_array();
         let mut result = 0u64;
@@ -8744,7 +8744,7 @@ impl Simd for Fallback {
         }
     }
     #[inline(always)]
-    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: i64x8<Self>) -> mask64x8<Self> {
+    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: u64x8<Self>) -> mask64x8<Self> {
         let bits = self.to_bitmask_mask64x8(a);
         let indices = indices.to_array();
         let mut result = 0u64;

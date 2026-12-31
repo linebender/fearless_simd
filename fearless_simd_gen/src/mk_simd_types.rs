@@ -486,6 +486,8 @@ fn simd_mask_impl(ty: &VecType) -> TokenStream {
     let name = ty.rust();
     let int_ty = ty.cast(ScalarType::Int);
     let int_ty_name = int_ty.rust();
+    let uint_ty = ty.cast(ScalarType::Unsigned);
+    let uint_ty_name = uint_ty.rust();
     let scalar = ty.scalar.rust(ty.scalar_bits);
     let len = Literal::usize_unsuffixed(ty.len);
     let splat = generic_op_name("splat", ty);
@@ -526,6 +528,7 @@ fn simd_mask_impl(ty: &VecType) -> TokenStream {
         impl<S: Simd> SimdMask<S> for #name<S> {
             type Element = #scalar;
             type Ints = #int_ty_name<S>;
+            type UInts = #uint_ty_name<S>;
             const LEN: usize = #len;
 
             #[inline(always)]
