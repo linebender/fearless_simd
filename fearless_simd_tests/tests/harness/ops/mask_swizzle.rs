@@ -74,6 +74,22 @@ fn swizzle_dyn_mask16x16<S: Simd>(simd: S) {
 }
 
 #[simd_test]
+fn swizzle_dyn_mask16x32<S: Simd>(simd: S) {
+    let mask = mask16x32::from_bitmask(simd, 0x8123_4567);
+    let indices = i16x32::from_slice(
+        simd,
+        &[
+            31, 0, 3, 2, 3, 32, -1, 32767, 8, 7, 4, 1, 30, 29, 28, -32768, 15, 16, 17, 18, 19, 20,
+            21, 22, 23, 24, 25, 26, 27, 11, 10, 9,
+        ],
+    );
+    let result = mask.swizzle_dyn(indices);
+    assert_eq!(result.to_bitmask(), 0x4246_090b);
+    let lanes: [i16; 32] = result.into();
+    assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
+}
+
+#[simd_test]
 fn swizzle_dyn_mask32x4<S: Simd>(simd: S) {
     let mask = mask32x4::from_bitmask(simd, 0xb);
     let indices = i32x4::from_slice(simd, &[3, 0, 4, -1]);
@@ -134,6 +150,11 @@ fn swizzle_dyn_mask64x2<S: Simd>(simd: S) {
 
     let swapped = mask.swizzle_dyn(i64x2::from_slice(simd, &[1, 0]));
     assert_eq!(swapped.to_bitmask(), 0x1);
+
+    // A nonzero high dword makes the index out of range even when the low
+    // dword would otherwise name a selected lane.
+    let high_dword = mask.swizzle_dyn(i64x2::from_slice(simd, &[1_i64 << 32, i64::MAX]));
+    assert_eq!(high_dword.to_bitmask(), 0);
 }
 
 #[simd_test]

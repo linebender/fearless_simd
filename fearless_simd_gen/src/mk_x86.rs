@@ -2572,6 +2572,95 @@ impl X86 {
             return mask_swizzle_bytes_method(op, vec_ty);
         }
 
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 16 && vec_ty.n_bits() == 512 {
+            // Pack the 32 source lanes into a bit table, then widen each 16-bit index to a
+            // dword so that one variable dword shift extracts the selected bit.
+            let ty = vec_ty.rust();
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let zero: __m256i = _mm256_setzero_si256();
+                    let src_lo: __m256i = a.val.0[0];
+                    let src_hi: __m256i = a.val.0[1];
+                    let true_lo = _mm256_srai_epi16::<15>(src_lo);
+                    let true_hi = _mm256_srai_epi16::<15>(src_hi);
+                    let packed = _mm256_packs_epi16(true_lo, true_hi);
+                    let packed = _mm256_permute4x64_epi64::<0xD8>(packed);
+                    let bits = _mm256_movemask_epi8(packed) as u32;
+                    let table = _mm256_set1_epi32(bits.cast_signed());
+                    let one = _mm256_set1_epi32(1);
+
+                    let swizzle = |idx: __m256i| {
+                        let idx_lo = _mm256_cvtepu16_epi32(_mm256_castsi256_si128(idx));
+                        let idx_hi =
+                            _mm256_cvtepu16_epi32(_mm256_extracti128_si256::<1>(idx));
+                        let bit_lo =
+                            _mm256_and_si256(_mm256_srlv_epi32(table, idx_lo), one);
+                        let bit_hi =
+                            _mm256_and_si256(_mm256_srlv_epi32(table, idx_hi), one);
+                        let lanes_lo = _mm256_sub_epi32(zero, bit_lo);
+                        let lanes_hi = _mm256_sub_epi32(zero, bit_hi);
+                        let packed = _mm256_packs_epi32(lanes_lo, lanes_hi);
+                        _mm256_permute4x64_epi64::<0xD8>(packed)
+                    };
+                    let out_lo = swizzle(indices.val.0[0]);
+                    let out_hi = swizzle(indices.val.0[1]);
+                    #ty {
+                        val: crate::support::Aligned512([out_lo, out_hi]),
+                        simd: #token,
+                    }
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() <= 256 {
+            // Native-width masks permute the source qwords directly.
+            let n_bits = vec_ty.n_bits();
+            let ty = vec_ty.rust();
+            return self.kernel_method(op, vec_ty, |token| {
+                let body = match n_bits {
+                    128 => quote! {
+                        let idx: __m128i = indices.val.0;
+                        let low = _mm_shuffle_epi32::<0xA0>(idx);
+                        let ctrl = _mm_add_epi32(low, low);
+                        let selected = _mm_castps_si128(_mm_permutevar_ps(
+                            _mm_castsi128_ps(a.val.0),
+                            ctrl,
+                        ));
+                        let zero = _mm_setzero_si128();
+                        let limit = _mm_set1_epi64x(2);
+                        let high = _mm_shuffle_epi32::<0xF5>(idx);
+                        let high_zero = _mm_cmpeq_epi32(high, zero);
+                        let in_range = _mm_cmpgt_epi64(limit, idx);
+                        let valid = _mm_and_si128(high_zero, in_range);
+                        let out = _mm_and_si128(selected, valid);
+                        #ty {
+                            val: crate::support::Aligned128(out),
+                            simd: #token,
+                        }
+                    },
+                    256 => quote! {
+                        let idx: __m256i = indices.val.0;
+                        let low = _mm256_shuffle_epi32::<0xA0>(idx);
+                        let ctrl = _mm256_add_epi32(low, low);
+                        let selected = _mm256_permutevar8x32_epi32(a.val.0, ctrl);
+                        let zero = _mm256_setzero_si256();
+                        let limit = _mm256_set1_epi64x(4);
+                        let high = _mm256_shuffle_epi32::<0xF5>(idx);
+                        let high_zero = _mm256_cmpeq_epi32(high, zero);
+                        let in_range = _mm256_cmpgt_epi64(limit, idx);
+                        let valid = _mm256_and_si256(high_zero, in_range);
+                        let out = _mm256_and_si256(selected, valid);
+                        #ty {
+                            val: crate::support::Aligned256(out),
+                            simd: #token,
+                        }
+                    },
+                    _ => unreachable!(),
+                };
+                quote! { { #body } }
+            });
+        }
+
         if matches!(*self, Self::Avx2 | Self::Avx512) && vec_ty.scalar_bits == 32 {
             let int_ty = vec_ty.cast(ScalarType::Int);
             let u32_ty = int_ty.reinterpret(ScalarType::Unsigned, 32);
@@ -2598,7 +2687,9 @@ impl X86 {
             });
         }
 
-        if matches!(*self, Self::Avx2 | Self::Avx512) && vec_ty.scalar_bits == 64 {
+        if (*self == Self::Avx512 || (*self == Self::Avx2 && vec_ty.n_bits() == 512))
+            && vec_ty.scalar_bits == 64
+        {
             let i64_ty = vec_ty.cast(ScalarType::Int);
             let i32_ty = vec_ty.reinterpret(ScalarType::Int, 32);
             let u32_ty = vec_ty.reinterpret(ScalarType::Unsigned, 32);

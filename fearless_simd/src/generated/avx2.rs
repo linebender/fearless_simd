@@ -7586,33 +7586,24 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x2<Avx2>, indices: i64x2<Avx2>) -> mask64x2<Avx2> {
-                let table = token.splat_u32x4(token.to_bitmask_mask64x2(a) as u32);
-                let indices: u32x4<Avx2> = indices.bitcast();
-                let low_pattern: u8x16<Avx2> = [
-                    0u8, 1u8, 2u8, 3u8, 0u8, 1u8, 2u8, 3u8, 8u8, 9u8, 10u8, 11u8, 8u8, 9u8, 10u8,
-                    11u8,
-                ]
-                .simd_into(token);
-                let low =
-                    token.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(indices), low_pattern);
-                let low: u32x4<Avx2> = low.bitcast();
-                let high_pattern: u8x16<Avx2> = [
-                    4u8, 5u8, 6u8, 7u8, 4u8, 5u8, 6u8, 7u8, 12u8, 13u8, 14u8, 15u8, 12u8, 13u8,
-                    14u8, 15u8,
-                ]
-                .simd_into(token);
-                let high =
-                    token.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(indices), high_pattern);
-                let high: u32x4<Avx2> = high.bitcast();
-                let high_zero = token.simd_eq_u32x4(high, token.splat_u32x4(0));
-                let indices = token.select_u32x4(high_zero, low, token.splat_u32x4(32));
-                let shifted = token.shrv_u32x4(table, indices);
-                let one = token.splat_u32x4(1);
-                let bit: u32x4<Avx2> = token.and_u32x4(shifted, one);
-                let bit: i32x4<Avx2> = bit.bitcast();
-                let result = token.neg_i32x4(bit);
-                let result: i64x2<Avx2> = result.bitcast();
-                token.from_vector_mask64x2(result)
+                {
+                    let idx: __m128i = indices.val.0;
+                    let low = _mm_shuffle_epi32::<0xA0>(idx);
+                    let ctrl = _mm_add_epi32(low, low);
+                    let selected =
+                        _mm_castps_si128(_mm_permutevar_ps(_mm_castsi128_ps(a.val.0), ctrl));
+                    let zero = _mm_setzero_si128();
+                    let limit = _mm_set1_epi64x(2);
+                    let high = _mm_shuffle_epi32::<0xF5>(idx);
+                    let high_zero = _mm_cmpeq_epi32(high, zero);
+                    let in_range = _mm_cmpgt_epi64(limit, idx);
+                    let valid = _mm_and_si128(high_zero, in_range);
+                    let out = _mm_and_si128(selected, valid);
+                    mask64x2 {
+                        val: crate::support::Aligned128(out),
+                        simd: token,
+                    }
+                }
             }
         );
         kernel(self, a, indices)
@@ -15063,35 +15054,23 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x4<Avx2>, indices: i64x4<Avx2>) -> mask64x4<Avx2> {
-                let table = token.splat_u32x8(token.to_bitmask_mask64x4(a) as u32);
-                let indices: u32x8<Avx2> = indices.bitcast();
-                let low_pattern: u8x32<Avx2> = [
-                    0u8, 1u8, 2u8, 3u8, 0u8, 1u8, 2u8, 3u8, 8u8, 9u8, 10u8, 11u8, 8u8, 9u8, 10u8,
-                    11u8, 0u8, 1u8, 2u8, 3u8, 0u8, 1u8, 2u8, 3u8, 8u8, 9u8, 10u8, 11u8, 8u8, 9u8,
-                    10u8, 11u8,
-                ]
-                .simd_into(token);
-                let low =
-                    token.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(indices), low_pattern);
-                let low: u32x8<Avx2> = low.bitcast();
-                let high_pattern: u8x32<Avx2> = [
-                    4u8, 5u8, 6u8, 7u8, 4u8, 5u8, 6u8, 7u8, 12u8, 13u8, 14u8, 15u8, 12u8, 13u8,
-                    14u8, 15u8, 4u8, 5u8, 6u8, 7u8, 4u8, 5u8, 6u8, 7u8, 12u8, 13u8, 14u8, 15u8,
-                    12u8, 13u8, 14u8, 15u8,
-                ]
-                .simd_into(token);
-                let high =
-                    token.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(indices), high_pattern);
-                let high: u32x8<Avx2> = high.bitcast();
-                let high_zero = token.simd_eq_u32x8(high, token.splat_u32x8(0));
-                let indices = token.select_u32x8(high_zero, low, token.splat_u32x8(32));
-                let shifted = token.shrv_u32x8(table, indices);
-                let one = token.splat_u32x8(1);
-                let bit: u32x8<Avx2> = token.and_u32x8(shifted, one);
-                let bit: i32x8<Avx2> = bit.bitcast();
-                let result = token.neg_i32x8(bit);
-                let result: i64x4<Avx2> = result.bitcast();
-                token.from_vector_mask64x4(result)
+                {
+                    let idx: __m256i = indices.val.0;
+                    let low = _mm256_shuffle_epi32::<0xA0>(idx);
+                    let ctrl = _mm256_add_epi32(low, low);
+                    let selected = _mm256_permutevar8x32_epi32(a.val.0, ctrl);
+                    let zero = _mm256_setzero_si256();
+                    let limit = _mm256_set1_epi64x(4);
+                    let high = _mm256_shuffle_epi32::<0xF5>(idx);
+                    let high_zero = _mm256_cmpeq_epi32(high, zero);
+                    let in_range = _mm256_cmpgt_epi64(limit, idx);
+                    let valid = _mm256_and_si256(high_zero, in_range);
+                    let out = _mm256_and_si256(selected, valid);
+                    mask64x4 {
+                        val: crate::support::Aligned256(out),
+                        simd: token,
+                    }
+                }
             }
         );
         kernel(self, a, indices)
@@ -16340,21 +16319,38 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: i16x32<Self>) -> mask16x32<Self> {
-        let indices = indices.cast_unsigned();
-        let valid = self.simd_lt_u16x32(indices, self.splat_u16x32(32usize as u16));
-        let scaled = self.shl_u16x32(indices, 1u32);
-        let controls = self.select_u16x32(valid, scaled, self.splat_u16x32(u16::MAX));
-        let pattern = [
-            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
-            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
-            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
-            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
-        ]
-        .simd_into(self);
-        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(controls), pattern);
-        let bytes = Bytes::to_bytes(self.to_vector_mask16x32(a));
-        let result = self.swizzle_dyn_precise_u8x64(bytes, controls);
-        self.from_vector_mask16x32(Bytes::from_bytes(result))
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Avx2, a: mask16x32<Avx2>, indices: i16x32<Avx2>) -> mask16x32<Avx2> {
+                let zero: __m256i = _mm256_setzero_si256();
+                let src_lo: __m256i = a.val.0[0];
+                let src_hi: __m256i = a.val.0[1];
+                let true_lo = _mm256_srai_epi16::<15>(src_lo);
+                let true_hi = _mm256_srai_epi16::<15>(src_hi);
+                let packed = _mm256_packs_epi16(true_lo, true_hi);
+                let packed = _mm256_permute4x64_epi64::<0xD8>(packed);
+                let bits = _mm256_movemask_epi8(packed) as u32;
+                let table = _mm256_set1_epi32(bits.cast_signed());
+                let one = _mm256_set1_epi32(1);
+                let swizzle = |idx: __m256i| {
+                    let idx_lo = _mm256_cvtepu16_epi32(_mm256_castsi256_si128(idx));
+                    let idx_hi = _mm256_cvtepu16_epi32(_mm256_extracti128_si256::<1>(idx));
+                    let bit_lo = _mm256_and_si256(_mm256_srlv_epi32(table, idx_lo), one);
+                    let bit_hi = _mm256_and_si256(_mm256_srlv_epi32(table, idx_hi), one);
+                    let lanes_lo = _mm256_sub_epi32(zero, bit_lo);
+                    let lanes_hi = _mm256_sub_epi32(zero, bit_hi);
+                    let packed = _mm256_packs_epi32(lanes_lo, lanes_hi);
+                    _mm256_permute4x64_epi64::<0xD8>(packed)
+                };
+                let out_lo = swizzle(indices.val.0[0]);
+                let out_hi = swizzle(indices.val.0[1]);
+                mask16x32 {
+                    val: crate::support::Aligned512([out_lo, out_hi]),
+                    simd: token,
+                }
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_mask16x32(self, a: mask16x32<Self>) -> (mask16x16<Self>, mask16x16<Self>) {
