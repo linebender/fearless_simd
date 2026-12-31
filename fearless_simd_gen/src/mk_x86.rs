@@ -2734,6 +2734,23 @@ impl X86 {
             });
         }
 
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 256 {
+            // At native width, mask lanes already live in the vector that vpermd consumes.
+            // Comparing against the last valid index via an unsigned minimum avoids moving
+            // the mask through a general-purpose register just to build a lookup table.
+            let max_valid = vec_ty.len - 1;
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m256i = indices.into();
+                    let max_valid = _mm256_set1_epi32(#max_valid as i32);
+                    let clamped = _mm256_min_epu32(indices, max_valid);
+                    let valid = _mm256_cmpeq_epi32(clamped, indices);
+                    let selected = _mm256_permutevar8x32_epi32(a.into(), indices);
+                    _mm256_and_si256(selected, valid).simd_into(#token)
+                }
+            });
+        }
+
         if *self == Self::Avx2 && matches!(vec_ty.scalar_bits, 32 | 64) {
             // Pack the source lanes into a bit table, broadcast it, and use a variable shift to
             // extract each selected bit. Out-of-range shift counts produce zero, and unused
