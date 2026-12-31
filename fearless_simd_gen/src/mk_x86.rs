@@ -1407,7 +1407,7 @@ fn avx2_shuffle_16_indices(
     let add = intrinsic_ident("add", "epi16", vec_ty.n_bits());
     let set1 = intrinsic_ident("set1", "epi16", vec_ty.n_bits());
     let clamped = if precise {
-        let len = Literal::i16_suffixed(total_len as i16);
+        let len = Literal::i16_suffixed(i16::try_from(total_len).unwrap());
         quote! { let indices = #min(indices, #set1(#len)); }
     } else {
         TokenStream::new()
@@ -1496,20 +1496,20 @@ fn sse42_shuffle_indices(
     let clamped = if precise {
         match width {
             2 => {
-                let len = Literal::i16_suffixed(total_len as i16);
+                let len = Literal::i16_suffixed(i16::try_from(total_len).unwrap());
                 quote! {
                     let indices = _mm_min_epu16(indices, _mm_set1_epi16(#len));
                 }
             }
             4 => {
-                let len = Literal::i32_suffixed(total_len as i32);
+                let len = Literal::i32_suffixed(i32::try_from(total_len).unwrap());
                 quote! {
                     let indices = _mm_min_epu32(indices, _mm_set1_epi32(#len));
                 }
             }
             8 => {
-                let invalid_mask = Literal::i64_suffixed(!((total_len - 1) as i64));
-                let sentinel = Literal::i64_suffixed(total_len as i64);
+                let invalid_mask = Literal::i64_suffixed(!i64::try_from(total_len - 1).unwrap());
+                let sentinel = Literal::i64_suffixed(i64::try_from(total_len).unwrap());
                 quote! {
                     let outside = _mm_and_si128(indices, _mm_set1_epi64x(#invalid_mask));
                     let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
@@ -1555,11 +1555,11 @@ fn sse42_shuffle_indices(
         }
         8 => {
             let replicate_control = (0..16)
-                .map(|i| if i < 8 { 0u8 } else { 8u8 })
-                .map(|b| Literal::i8_suffixed(b as i8));
+                .map(|i| if i < 8 { 0_u8 } else { 8_u8 })
+                .map(|b| Literal::i8_suffixed(i8::try_from(b).unwrap()));
             let offsets = (0..16)
                 .map(|i| (i % 8) as u8)
-                .map(|b| Literal::i8_suffixed(b as i8));
+                .map(|b| Literal::i8_suffixed(i8::try_from(b).unwrap()));
             quote! {
                 let replicate_control = _mm_setr_epi8(#(#replicate_control),*);
                 let offsets = _mm_setr_epi8(#(#offsets),*);
@@ -5765,7 +5765,8 @@ impl X86 {
         let make_half = |src_lo: &Ident, src_hi: &Ident, idx: &Ident| match vec_ty.scalar_bits {
             32 => {
                 let valid = if precise {
-                    let invalid_mask = Literal::i32_suffixed(!((total_len as i32) - 1));
+                    let invalid_mask =
+                        Literal::i32_suffixed(!(i32::try_from(total_len).unwrap() - 1));
                     quote! {
                         let valid = _mm256_cmpeq_epi32(
                             _mm256_and_si256(
@@ -5799,7 +5800,8 @@ impl X86 {
             }
             64 => {
                 let valid = if precise {
-                    let invalid_mask = Literal::i64_suffixed(!((total_len as i64) - 1));
+                    let invalid_mask =
+                        Literal::i64_suffixed(!(i64::try_from(total_len).unwrap() - 1));
                     quote! {
                         let valid = _mm256_cmpeq_epi64(
                             _mm256_and_si256(
@@ -5956,10 +5958,10 @@ impl X86 {
         let len = vec_ty.len;
         let level = self.token();
         let len_literal = match vec_ty.scalar_bits {
-            8 => Literal::u8_suffixed(len as u8),
-            16 => Literal::u16_suffixed(len as u16),
-            32 => Literal::u32_suffixed(len as u32),
-            64 => Literal::u64_suffixed(len as u64),
+            8 => Literal::u8_suffixed(u8::try_from(len).unwrap()),
+            16 => Literal::u16_suffixed(u16::try_from(len).unwrap()),
+            32 => Literal::u32_suffixed(u32::try_from(len).unwrap()),
+            64 => Literal::u64_suffixed(u64::try_from(len).unwrap()),
             _ => unreachable!(),
         };
 
@@ -5990,7 +5992,8 @@ impl X86 {
                     let permute = intrinsic_ident("permutex2var", suffix, n_bits);
                     let set1 = set1_intrinsic(&index_ty);
                     let setzero = intrinsic_ident("setzero", coarse_type(&index_ty), n_bits);
-                    let len_splat = signed_literal(len as u64, bits as u32);
+                    let len_splat =
+                        signed_literal(u64::try_from(len).unwrap(), u32::try_from(bits).unwrap());
                     quote! {
                         let clamped = #min(indices.val.0, #set1(#len_splat));
                         let permuted = #permute(source.val.0, clamped, #setzero());
@@ -6092,8 +6095,8 @@ impl X86 {
                         quote! { _mm256_setzero_si256() }
                     };
                     let invalid_mask = match bits {
-                        32 => Literal::i32_suffixed(!((len as i32) - 1)),
-                        64 => Literal::i64_suffixed(!((len as i64) - 1)),
+                        32 => Literal::i32_suffixed(!(i32::try_from(len).unwrap() - 1)),
+                        64 => Literal::i64_suffixed(!(i64::try_from(len).unwrap() - 1)),
                         _ => unreachable!(),
                     };
                     (

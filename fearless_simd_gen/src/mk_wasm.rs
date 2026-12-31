@@ -490,13 +490,13 @@ fn wasm_shuffle_indices(
     let clamped = if precise {
         match width {
             2 => {
-                let len = Literal::u16_suffixed(total_len as u16);
+                let len = Literal::u16_suffixed(u16::try_from(total_len).unwrap());
                 quote! {
                     let indices = u16x8_min(indices, u16x8_splat(#len));
                 }
             }
             4 => {
-                let len = Literal::u32_suffixed(total_len as u32);
+                let len = Literal::u32_suffixed(u32::try_from(total_len).unwrap());
                 quote! {
                     let indices = u32x4_min(indices, u32x4_splat(#len));
                 }

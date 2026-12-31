@@ -88,13 +88,13 @@ fn neon_shuffle_indices(
     let clamped = if precise {
         match width {
             2 => {
-                let len = Literal::u16_suffixed(total_len as u16);
+                let len = Literal::u16_suffixed(u16::try_from(total_len).unwrap());
                 quote! {
                     let indices = vminq_u16(indices, vdupq_n_u16(#len));
                 }
             }
             4 => {
-                let len = Literal::u32_suffixed(total_len as u32);
+                let len = Literal::u32_suffixed(u32::try_from(total_len).unwrap());
                 quote! {
                     let indices = vminq_u32(indices, vdupq_n_u32(#len));
                 }
@@ -153,7 +153,7 @@ fn neon_shuffle_indices(
         }
         8 => {
             let replicate_control = (0..16)
-                .map(|i| if i < 8 { 0u8 } else { 8u8 })
+                .map(|i| if i < 8 { 0_u8 } else { 8_u8 })
                 .collect::<Vec<_>>();
             let offsets = (0..16).map(|i| (i % 8) as u8).collect::<Vec<_>>();
             let replicate_control = replicate_control.iter().map(|b| Literal::u8_suffixed(*b));

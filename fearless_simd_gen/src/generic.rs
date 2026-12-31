@@ -101,10 +101,10 @@ pub(crate) fn shuffle_to_swizzle_method(op: &Op, vec_ty: &VecType) -> TokenStrea
         let mut transforms = vec![];
         if precise {
             let len = match vec_ty.scalar_bits {
-                8 => Literal::u8_suffixed(vec_ty.len as u8),
-                16 => Literal::u16_suffixed(vec_ty.len as u16),
-                32 => Literal::u32_suffixed(vec_ty.len as u32),
-                64 => Literal::u64_suffixed(vec_ty.len as u64),
+                8 => Literal::u8_suffixed(u8::try_from(vec_ty.len).unwrap()),
+                16 => Literal::u16_suffixed(u16::try_from(vec_ty.len).unwrap()),
+                32 => Literal::u32_suffixed(u32::try_from(vec_ty.len).unwrap()),
+                64 => Literal::u64_suffixed(u64::try_from(vec_ty.len).unwrap()),
                 _ => unreachable!(),
             };
             transforms.push(quote! { let indices = indices.min(#len); });
@@ -113,11 +113,11 @@ pub(crate) fn shuffle_to_swizzle_method(op: &Op, vec_ty: &VecType) -> TokenStrea
         transforms.push(quote! { let indices = indices << #scale_shift; });
         let mut bit_shift = 8;
         while bit_shift < vec_ty.scalar_bits {
-            let shift = Literal::u32_suffixed(bit_shift as u32);
+            let shift = Literal::u32_suffixed(u32::try_from(bit_shift).unwrap());
             transforms.push(quote! { let indices = indices | (indices << #shift); });
             bit_shift *= 2;
         }
-        let offsets = (0..width).fold(0u64, |acc, byte| acc | ((byte as u64) << (byte * 8)));
+        let offsets = (0..width).fold(0_u64, |acc, byte| acc | ((byte as u64) << (byte * 8)));
         let offsets = Literal::u64_unsuffixed(offsets);
         transforms.push(quote! {
             let indices = indices + #index_name::splat(self, #offsets);
