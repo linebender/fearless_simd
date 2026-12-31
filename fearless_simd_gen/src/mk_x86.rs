@@ -2679,7 +2679,7 @@ impl X86 {
                         let m2 = _mm_movemask_epi8(src[2]) as u32 as u64;
                         let m3 = _mm_movemask_epi8(src[3]) as u32 as u64;
                         let bits = m0 | (m1 << 16) | (m2 << 32) | (m3 << 48);
-                        let table = _mm_cvtsi64_si128(bits.cast_signed());
+                        let table = _mm_set_epi64x(0, bits.cast_signed());
                         let lut = _mm_set1_epi64x(0x8040_2010_0804_0201_u64.cast_signed());
                         let swizzle = |idx: __m128i| {
                             let byte = _mm_and_si128(
