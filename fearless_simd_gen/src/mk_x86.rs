@@ -12,7 +12,8 @@ use crate::generic::{
     generic_block_split, generic_clamp_int, generic_classify, generic_mask_from_bitmask,
     generic_mask_from_vector, generic_mask_set, generic_mask_to_vector, generic_op,
     generic_op_name, generic_round, generic_saturating_abs_neg, generic_to_degrees_radians,
-    integer_lane_mask_rotate, integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body,
+    integer_lane_mask_rotate, integer_lane_mask_splat_arg, mask_swizzle_bytes_method,
+    mask_swizzle_generic_method, mask_swizzle_value_method, recursive_swizzle_dyn_precise_body,
     reverse_method, reverse_vector_mask_method,
 };
 use crate::level::Level;
@@ -336,6 +337,7 @@ impl Level for X86 {
             OpSig::RotateElements { direction } => {
                 self.handle_mask_rotate_elements(op, vec_ty, direction)
             }
+            OpSig::MaskSwizzleDyn => self.handle_mask_swizzle_dyn(op, vec_ty),
             OpSig::PairwiseWideningAdd { target_ty } => {
                 self.handle_pairwise_widening_add(op, vec_ty, target_ty)
             }
@@ -2519,6 +2521,327 @@ impl X86 {
                 #result
             }
         }
+    }
+
+    fn handle_mask_swizzle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        assert_eq!(vec_ty.scalar, ScalarType::Mask);
+
+        if *self == Self::Avx512 {
+            // AVX-512 can move a mask register directly into an all-zero/all-ones vector,
+            // permute lanes with one instruction, and move the sign bits back to a mask
+            // register. Out-of-range controls wrap inside the permute, which selects an
+            // arbitrary source lane; the result is still a canonical mask lane. This avoids a
+            // round trip through a general-purpose register, which is needed by packed-bit
+            // shift formulations.
+            //
+            // AVX-512 has no 128-bit variable dword or qword permute. Widen those two cases
+            // to 256 bits; an out-of-range index can select an unused source lane there, which
+            // is allowed.
+            let lane_bits = vec_ty.scalar_bits;
+            let widen_to_256 = vec_ty.n_bits() == 128 && lane_bits >= 32;
+            let width = if widen_to_256 {
+                "256"
+            } else {
+                match vec_ty.n_bits() {
+                    128 => "",
+                    256 => "256",
+                    512 => "512",
+                    _ => unreachable!(),
+                }
+            };
+            let movm = format_ident!("_mm{}_movm_epi{}", width, lane_bits);
+            let permute = format_ident!("_mm{}_permutexvar_epi{}", width, lane_bits);
+            let to_mask = format_ident!("_mm{}_movepi{}_mask", width, lane_bits);
+            let ty = vec_ty.rust();
+            let indices = if widen_to_256 {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let indices = _mm256_zextsi128_si256(indices);
+                }
+            } else {
+                quote! { let indices = indices.into(); }
+            };
+
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    #indices
+                    let source = #movm(a.val);
+                    let selected = #permute(indices, source);
+                    #ty {
+                        val: #to_mask(selected),
+                        simd: #token,
+                    }
+                }
+            });
+        }
+
+        if matches!(*self, Self::Sse4_2 | Self::Avx2)
+            && vec_ty.scalar_bits == 16
+            && vec_ty.n_bits() == 128
+        {
+            // One 128-bit mask contains all eight source lanes, so pshufb can perform the
+            // selection directly. Scale each word index to the byte offset of its source
+            // lane and duplicate that byte control across the word. Both bytes of a mask
+            // lane are identical, so selecting only its first byte still produces a canonical
+            // lane; out-of-range controls select an arbitrary canonical lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let scaled = _mm_slli_epi16(indices, 1);
+                    let expand = _mm_setr_epi8(
+                        0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14,
+                    );
+                    let controls = _mm_shuffle_epi8(scaled, expand);
+                    _mm_shuffle_epi8(a.into(), controls).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 128 {
+            // Four 32-bit mask lanes fit in one 128-bit permute. vpermilps uses the low two
+            // bits of each index, so out-of-range indices wrap to an arbitrary source lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let selected = _mm_permutevar_ps(_mm_castsi128_ps(a.into()), indices);
+                    _mm_castps_si128(selected).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Sse4_2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 128 {
+            // SSE4.2 has no variable 128-bit dword permute. As with mask16x8, select the
+            // first byte of each source lane and duplicate that byte control across the lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let scaled = _mm_slli_epi32(indices, 2);
+                    let expand = _mm_setr_epi8(
+                        0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12,
+                    );
+                    let controls = _mm_shuffle_epi8(scaled, expand);
+                    _mm_shuffle_epi8(a.into(), controls).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 128 {
+            // vpermilpd selects between the two qword lanes using bit 1 of each control
+            // qword, so double each index to use its low bit as the lane selector.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let controls = _mm_slli_epi64::<1>(indices);
+                    let selected =
+                        _mm_permutevar_pd(_mm_castsi128_pd(a.into()), controls);
+                    _mm_castpd_si128(selected).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 256 {
+            // Mask lanes are canonical, so reproducing the low dword of each selected qword
+            // into both dword positions is enough. vpermd selects dword lanes; form
+            // repeated dword controls from each 64-bit index.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m256i = indices.into();
+                    let low = _mm256_shuffle_epi32::<0xA0>(indices);
+                    let controls = _mm256_add_epi32(low, low);
+                    _mm256_permutevar8x32_epi32(a.into(), controls).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Sse4_2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 128 {
+            // The two 64-bit mask lanes fit in one shuffle block. Select the first byte of
+            // each source lane; out-of-range controls select an arbitrary canonical lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let scaled = _mm_slli_epi64(indices, 3);
+                    let expand =
+                        _mm_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8);
+                    let controls = _mm_shuffle_epi8(scaled, expand);
+                    _mm_shuffle_epi8(a.into(), controls).simd_into(#token)
+                }
+            });
+        }
+
+        if vec_ty.scalar_bits == 8 {
+            if *self == Self::Sse4_2 && vec_ty.n_bits() == 512 {
+                let ty = vec_ty.rust();
+                return self.kernel_method(op, vec_ty, |token| {
+                    quote! {
+                        let src = a.val.0;
+                        let m0 = _mm_movemask_epi8(src[0]) as u32 as u64;
+                        let m1 = _mm_movemask_epi8(src[1]) as u32 as u64;
+                        let m2 = _mm_movemask_epi8(src[2]) as u32 as u64;
+                        let m3 = _mm_movemask_epi8(src[3]) as u32 as u64;
+                        let bits = m0 | (m1 << 16) | (m2 << 32) | (m3 << 48);
+                        let table = _mm_set_epi64x(0, bits.cast_signed());
+                        let lut = _mm_set1_epi64x(0x8040_2010_0804_0201_u64.cast_signed());
+                        let swizzle = |idx: __m128i| {
+                            let byte = _mm_and_si128(
+                                _mm_srli_epi16::<3>(idx),
+                                _mm_set1_epi8(15),
+                            );
+                            let ctrl = _mm_or_si128(
+                                byte,
+                                _mm_and_si128(idx, _mm_set1_epi8(-128)),
+                            );
+                            let selected = _mm_shuffle_epi8(table, ctrl);
+                            let bit = _mm_shuffle_epi8(
+                                lut,
+                                _mm_and_si128(idx, _mm_set1_epi8(7)),
+                            );
+                            _mm_cmpeq_epi8(_mm_and_si128(selected, bit), bit)
+                        };
+                        let idx = indices.val.0;
+                        let out_lo0 = swizzle(idx[0]);
+                        let out_lo1 = swizzle(idx[1]);
+                        let out_hi0 = swizzle(idx[2]);
+                        let out_hi1 = swizzle(idx[3]);
+                        #ty {
+                            val: crate::support::Aligned512([
+                                out_lo0, out_lo1, out_hi0, out_hi1,
+                            ]),
+                            simd: #token,
+                        }
+                    }
+                });
+            }
+            if *self == Self::Avx2 && vec_ty.n_bits() == 512 {
+                let u8_ty = vec_ty.reinterpret(ScalarType::Unsigned, 8);
+                let u64_ty = vec_ty.reinterpret(ScalarType::Unsigned, 64);
+                let u8_rust = u8_ty.rust();
+                let u64_rust = u64_ty.rust();
+                let level = self.token();
+                let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+                let shr = generic_op_name("shr", &u8_ty);
+                let and = generic_op_name("and", &u8_ty);
+                let or = generic_op_name("or", &u8_ty);
+                let splat_u8 = generic_op_name("splat", &u8_ty);
+                let splat_u64 = generic_op_name("splat", &u64_ty);
+                let swizzle = generic_op_name("swizzle_dyn_within_blocks", &u8_ty);
+                let eq = generic_op_name("simd_eq", &u8_ty);
+
+                return self.kernel_method(op, vec_ty, |token| {
+                    quote! {
+                        let bits = #token.#to_bitmask(a);
+                        let indices: #u8_rust<#level> = indices.bitcast();
+                        let table: #u64_rust<#level> =
+                            [bits, 0, bits, 0, bits, 0, bits, 0].simd_into(#token);
+                        let table: #u8_rust<#level> = table.bitcast();
+                        let lut: #u64_rust<#level> =
+                            #token.#splat_u64(0x8040_2010_0804_0201);
+                        let lut: #u8_rust<#level> = lut.bitcast();
+
+                        let byte = #token.#and(
+                            #token.#shr(indices, 3),
+                            #token.#splat_u8(15),
+                        );
+                        let ctrl = #token.#or(
+                            byte,
+                            #token.#and(indices, #token.#splat_u8(0x80)),
+                        );
+                        let selected = #token.#swizzle(table, ctrl);
+                        let bit_index = #token.#and(indices, #token.#splat_u8(7));
+                        let bit = #token.#swizzle(lut, bit_index);
+                        let matched = #token.#and(selected, bit);
+                        #token.#eq(matched, bit)
+                    }
+                });
+            }
+            return mask_swizzle_bytes_method(op, vec_ty);
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 16 && vec_ty.n_bits() == 512 {
+            // Pack the 32 source lanes into a bit table, then widen each 16-bit index to a
+            // dword so that one variable dword shift extracts the selected bit.
+            let ty = vec_ty.rust();
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let zero: __m256i = _mm256_setzero_si256();
+                    let src_lo: __m256i = a.val.0[0];
+                    let src_hi: __m256i = a.val.0[1];
+                    let true_lo = _mm256_srai_epi16::<15>(src_lo);
+                    let true_hi = _mm256_srai_epi16::<15>(src_hi);
+                    let packed = _mm256_packs_epi16(true_lo, true_hi);
+                    let packed = _mm256_permute4x64_epi64::<0xD8>(packed);
+                    let bits = _mm256_movemask_epi8(packed) as u32;
+                    let table = _mm256_set1_epi32(bits.cast_signed());
+                    let one = _mm256_set1_epi32(1);
+
+                    let swizzle = |idx: __m256i| {
+                        let idx_lo = _mm256_cvtepu16_epi32(_mm256_castsi256_si128(idx));
+                        let idx_hi =
+                            _mm256_cvtepu16_epi32(_mm256_extracti128_si256::<1>(idx));
+                        let bit_lo =
+                            _mm256_and_si256(_mm256_srlv_epi32(table, idx_lo), one);
+                        let bit_hi =
+                            _mm256_and_si256(_mm256_srlv_epi32(table, idx_hi), one);
+                        let lanes_lo = _mm256_sub_epi32(zero, bit_lo);
+                        let lanes_hi = _mm256_sub_epi32(zero, bit_hi);
+                        let packed = _mm256_packs_epi32(lanes_lo, lanes_hi);
+                        _mm256_permute4x64_epi64::<0xD8>(packed)
+                    };
+                    let out_lo = swizzle(indices.val.0[0]);
+                    let out_hi = swizzle(indices.val.0[1]);
+                    #ty {
+                        val: crate::support::Aligned512([out_lo, out_hi]),
+                        simd: #token,
+                    }
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 256 {
+            // At native width, mask lanes already live in the vector that vpermd consumes.
+            // Out-of-range controls wrap to an arbitrary source lane, still canonical.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m256i = indices.into();
+                    _mm256_permutevar8x32_epi32(a.into(), indices).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && matches!(vec_ty.scalar_bits, 32 | 64) {
+            // Pack the source lanes into a bit table, broadcast it, and use a variable shift to
+            // extract each selected bit. Out-of-range shift counts produce zero, and unused
+            // high bits of the table are zero, so no separate range check is needed.
+            let lane_bits = vec_ty.scalar_bits;
+            let unsigned_scalar = ScalarType::Unsigned.rust(lane_bits);
+            let int_ty = vec_ty.cast(ScalarType::Int);
+            let uint_ty = vec_ty.reinterpret(ScalarType::Unsigned, lane_bits);
+            let int_rust = int_ty.rust();
+            let uint_rust = uint_ty.rust();
+            let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+            let from_vector = generic_op_name("from_vector", vec_ty);
+            let splat = generic_op_name("splat", &uint_ty);
+            let shrv = generic_op_name("shrv", &uint_ty);
+            let and = generic_op_name("and", &uint_ty);
+            let neg = generic_op_name("neg", &int_ty);
+            let level = self.token();
+
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let table = #token.#splat(#token.#to_bitmask(a) as #unsigned_scalar);
+                    let indices: #uint_rust<#level> = indices.bitcast();
+                    let shifted = #token.#shrv(table, indices);
+                    let one = #token.#splat(1);
+                    let bit: #uint_rust<#level> = #token.#and(shifted, one);
+                    let bit: #int_rust<#level> = bit.bitcast();
+                    #token.#from_vector(#token.#neg(bit))
+                }
+            });
+        }
+
+        if *self != Self::Sse2 {
+            return mask_swizzle_value_method(op, vec_ty);
+        }
+        mask_swizzle_generic_method(op, vec_ty)
     }
 
     pub(crate) fn handle_mask_from_bitmask(&self, op: Op, vec_ty: &VecType) -> TokenStream {

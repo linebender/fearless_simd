@@ -1621,6 +1621,12 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self> {
+        let bytes = Bytes::to_bytes(self.to_vector_mask8x16(a));
+        let result = self.swizzle_dyn_u8x16(bytes, Bytes::to_bytes(indices));
+        self.from_vector_mask8x16(Bytes::from_bytes(result))
+    }
+    #[inline(always)]
     fn select_mask8x16(
         self,
         a: mask8x16<Self>,
@@ -2471,6 +2477,20 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: u16x8<Self>) -> mask16x8<Self> {
+        let scaled = self.shl_u16x8(indices, 1u32);
+        let pattern = [
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask16x8(a));
+        let result = self.swizzle_dyn_u8x16(bytes, controls);
+        let result: u16x8<_> = Bytes::from_bytes(result);
+        let result: i16x8<_> = result.bitcast();
+        self.from_vector_mask16x8(result)
+    }
+    #[inline(always)]
     fn select_mask16x8(
         self,
         a: mask16x8<Self>,
@@ -3317,6 +3337,20 @@ impl Simd for WasmSimd128 {
             val: crate::transmute::checked_transmute_copy(&reversed.val),
             simd: self,
         }
+    }
+    #[inline(always)]
+    fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: u32x4<Self>) -> mask32x4<Self> {
+        let scaled = self.shl_u32x4(indices, 2u32);
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask32x4(a));
+        let result = self.swizzle_dyn_u8x16(bytes, controls);
+        let result: u32x4<_> = Bytes::from_bytes(result);
+        let result: i32x4<_> = result.bitcast();
+        self.from_vector_mask32x4(result)
     }
     #[inline(always)]
     fn select_mask32x4(
@@ -4515,6 +4549,20 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: u64x2<Self>) -> mask64x2<Self> {
+        let scaled = self.shl_u64x2(indices, 3u32);
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask64x2(a));
+        let result = self.swizzle_dyn_u8x16(bytes, controls);
+        let result: u64x2<_> = Bytes::from_bytes(result);
+        let result: i64x2<_> = result.bitcast();
+        self.from_vector_mask64x2(result)
+    }
+    #[inline(always)]
     fn select_mask64x2(
         self,
         a: mask64x2<Self>,
@@ -4973,6 +5021,12 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self> {
+        let bytes = Bytes::to_bytes(self.to_vector_mask8x32(a));
+        let result = self.swizzle_dyn_u8x32(bytes, Bytes::to_bytes(indices));
+        self.from_vector_mask8x32(Bytes::from_bytes(result))
+    }
+    #[inline(always)]
     fn simd_ne_mask8x32(self, a: mask8x32<Self>, b: mask8x32<Self>) -> mask8x32<Self> {
         let (a0, a1) = self.split_mask8x32(a);
         let (b0, b1) = self.split_mask8x32(b);
@@ -5136,6 +5190,21 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: u16x16<Self>) -> mask16x16<Self> {
+        let scaled = self.shl_u16x16(indices, 1u32);
+        let pattern = [
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask16x16(a));
+        let result = self.swizzle_dyn_u8x32(bytes, controls);
+        let result: u16x16<_> = Bytes::from_bytes(result);
+        let result: i16x16<_> = result.bitcast();
+        self.from_vector_mask16x16(result)
+    }
+    #[inline(always)]
     fn simd_ne_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
         let (a0, a1) = self.split_mask16x16(a);
         let (b0, b1) = self.split_mask16x16(b);
@@ -5297,6 +5366,21 @@ impl Simd for WasmSimd128 {
             val: crate::transmute::checked_transmute_copy(&rotated.val),
             simd: self,
         }
+    }
+    #[inline(always)]
+    fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: u32x8<Self>) -> mask32x8<Self> {
+        let scaled = self.shl_u32x8(indices, 2u32);
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask32x8(a));
+        let result = self.swizzle_dyn_u8x32(bytes, controls);
+        let result: u32x8<_> = Bytes::from_bytes(result);
+        let result: i32x8<_> = result.bitcast();
+        self.from_vector_mask32x8(result)
     }
     #[inline(always)]
     fn simd_ne_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
@@ -5533,6 +5617,21 @@ impl Simd for WasmSimd128 {
             val: crate::transmute::checked_transmute_copy(&rotated.val),
             simd: self,
         }
+    }
+    #[inline(always)]
+    fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: u64x4<Self>) -> mask64x4<Self> {
+        let scaled = self.shl_u64x4(indices, 3u32);
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask64x4(a));
+        let result = self.swizzle_dyn_u8x32(bytes, controls);
+        let result: u64x4<_> = Bytes::from_bytes(result);
+        let result: i64x4<_> = result.bitcast();
+        self.from_vector_mask64x4(result)
     }
     #[inline(always)]
     fn simd_ne_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
@@ -5916,6 +6015,26 @@ impl Simd for WasmSimd128 {
         }
     }
     #[inline(always)]
+    fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: u8x64<Self>) -> mask8x64<Self> {
+        let bits = self.to_bitmask_mask8x64(a);
+        let indices: u8x64<Self> = indices.bitcast();
+        let table: u64x8<Self> = [bits, 0, bits, 0, bits, 0, bits, 0].simd_into(self);
+        let table: u8x64<Self> = table.bitcast();
+        let lut: u64x8<Self> = self.splat_u64x8(0x8040_2010_0804_0201);
+        let lut: u8x64<Self> = lut.bitcast();
+        let byte = self.and_u8x64(self.shr_u8x64(indices, 3), self.splat_u8x64(15));
+        let ctrl = self.or_u8x64(byte, self.and_u8x64(indices, self.splat_u8x64(0x80)));
+        let selected = self.swizzle_dyn_within_blocks_u8x64(table, ctrl);
+        let bit_index = self.and_u8x64(indices, self.splat_u8x64(7));
+        let bit = self.swizzle_dyn_within_blocks_u8x64(lut, bit_index);
+        let matched = self.and_u8x64(selected, bit);
+        let result = self.simd_eq_u8x64(matched, bit);
+        mask8x64 {
+            val: result.val,
+            simd: self,
+        }
+    }
+    #[inline(always)]
     fn simd_ne_mask8x64(self, a: mask8x64<Self>, b: mask8x64<Self>) -> mask8x64<Self> {
         let (a0, a1) = self.split_mask8x64(a);
         let (b0, b1) = self.split_mask8x64(b);
@@ -6056,6 +6175,23 @@ impl Simd for WasmSimd128 {
             val: crate::transmute::checked_transmute_copy(&rotated.val),
             simd: self,
         }
+    }
+    #[inline(always)]
+    fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: u16x32<Self>) -> mask16x32<Self> {
+        let scaled = self.shl_u16x32(indices, 1u32);
+        let pattern = [
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask16x32(a));
+        let result = self.swizzle_dyn_u8x64(bytes, controls);
+        let result: u16x32<_> = Bytes::from_bytes(result);
+        let result: i16x32<_> = result.bitcast();
+        self.from_vector_mask16x32(result)
     }
     #[inline(always)]
     fn simd_ne_mask16x32(self, a: mask16x32<Self>, b: mask16x32<Self>) -> mask16x32<Self> {
@@ -6201,6 +6337,23 @@ impl Simd for WasmSimd128 {
             val: crate::transmute::checked_transmute_copy(&rotated.val),
             simd: self,
         }
+    }
+    #[inline(always)]
+    fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: u32x16<Self>) -> mask32x16<Self> {
+        let scaled = self.shl_u32x16(indices, 2u32);
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask32x16(a));
+        let result = self.swizzle_dyn_u8x64(bytes, controls);
+        let result: u32x16<_> = Bytes::from_bytes(result);
+        let result: i32x16<_> = result.bitcast();
+        self.from_vector_mask32x16(result)
     }
     #[inline(always)]
     fn simd_ne_mask32x16(self, a: mask32x16<Self>, b: mask32x16<Self>) -> mask32x16<Self> {
@@ -6409,6 +6562,23 @@ impl Simd for WasmSimd128 {
             val: crate::transmute::checked_transmute_copy(&rotated.val),
             simd: self,
         }
+    }
+    #[inline(always)]
+    fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: u64x8<Self>) -> mask64x8<Self> {
+        let scaled = self.shl_u64x8(indices, 3u32);
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(scaled), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask64x8(a));
+        let result = self.swizzle_dyn_u8x64(bytes, controls);
+        let result: u64x8<_> = Bytes::from_bytes(result);
+        let result: i64x8<_> = result.bitcast();
+        self.from_vector_mask64x8(result)
     }
     #[inline(always)]
     fn simd_ne_mask64x8(self, a: mask64x8<Self>, b: mask64x8<Self>) -> mask64x8<Self> {

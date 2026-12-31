@@ -8,8 +8,8 @@ use crate::generic::{
     CompactOptions, byte_compact_op, compact_128_op, composed_compact_op, count_zeros_method,
     fallback_method, generic_clamp_int, generic_classify, generic_mask_from_vector,
     generic_mask_set, generic_mask_to_vector, generic_op_name, generic_to_degrees_radians,
-    integer_lane_mask_rotate, integer_lane_mask_splat_arg, reverse_method,
-    reverse_vector_mask_method,
+    integer_lane_mask_rotate, integer_lane_mask_splat_arg, mask_swizzle_bytes_method,
+    mask_swizzle_value_method, reverse_method, reverse_vector_mask_method,
 };
 use crate::level::Level;
 use crate::ops::{NarrowingMode, Op, SlideGranularity, relaxed_narrow_method};
@@ -384,6 +384,13 @@ impl Level for Neon {
                 self.kernel_method(op, vec_ty, |_| quote! { #reduce(a.into()) })
             }
             OpSig::RotateElements { .. } => integer_lane_mask_rotate(op, vec_ty),
+            OpSig::MaskSwizzleDyn => {
+                if vec_ty.scalar_bits == 8 {
+                    mask_swizzle_bytes_method(op, vec_ty)
+                } else {
+                    mask_swizzle_value_method(op, vec_ty)
+                }
+            }
             OpSig::LoadInterleaved {
                 block_size,
                 block_count,
