@@ -2526,6 +2526,61 @@ impl X86 {
     fn handle_mask_swizzle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
         assert_eq!(vec_ty.scalar, ScalarType::Mask);
 
+        if *self == Self::Avx512 {
+            // AVX-512 can move a mask register directly into an all-zero/all-ones vector,
+            // permute lanes with one instruction, and move the sign bits back to a mask
+            // register. Comparing the indices with the lane count masks out-of-range lanes;
+            // the permute itself wraps its controls. This avoids a round trip through a
+            // general-purpose register, which is needed by packed-bit shift formulations.
+            //
+            // AVX-512 has no 128-bit variable dword or qword permute. Widen those two cases
+            // to 256 bits; the unused source lanes are zero, so they cannot set result bits.
+            let lane_bits = vec_ty.scalar_bits;
+            let widen_to_256 = vec_ty.n_bits() == 128 && lane_bits >= 32;
+            let width = if widen_to_256 {
+                "256"
+            } else {
+                match vec_ty.n_bits() {
+                    128 => "",
+                    256 => "256",
+                    512 => "512",
+                    _ => unreachable!(),
+                }
+            };
+            let movm = format_ident!("_mm{}_movm_epi{}", width, lane_bits);
+            let permute = format_ident!("_mm{}_maskz_permutexvar_epi{}", width, lane_bits);
+            let to_mask = format_ident!("_mm{}_movepi{}_mask", width, lane_bits);
+            let compare = format_ident!("_mm{}_cmplt_epu{}_mask", width, lane_bits);
+            let set1 = if lane_bits == 64 && width != "512" {
+                format_ident!("_mm{}_set1_epi64x", width)
+            } else {
+                format_ident!("_mm{}_set1_epi{}", width, lane_bits)
+            };
+            let ty = vec_ty.rust();
+            let len = Literal::usize_unsuffixed(vec_ty.len);
+            let indices = if widen_to_256 {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let indices = _mm256_zextsi128_si256(indices);
+                }
+            } else {
+                quote! { let indices = indices.into(); }
+            };
+
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    #indices
+                    let source = #movm(a.val);
+                    let valid = #compare(indices, #set1(#len));
+                    let selected = #permute(valid, indices, source);
+                    #ty {
+                        val: #to_mask(selected),
+                        simd: #token,
+                    }
+                }
+            });
+        }
+
         if vec_ty.scalar_bits == 8 {
             if *self == Self::Sse4_2 && vec_ty.n_bits() == 512 {
                 let ty = vec_ty.rust();
