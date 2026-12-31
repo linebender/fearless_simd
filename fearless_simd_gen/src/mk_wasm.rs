@@ -11,8 +11,8 @@ use crate::generic::{
     generic_block_split, generic_clamp_int, generic_classify, generic_mask_from_vector,
     generic_mask_set, generic_mask_to_vector, generic_op_name, generic_round,
     generic_saturating_abs_neg, generic_to_degrees_radians, integer_lane_mask_rotate,
-    integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body, reverse_method,
-    reverse_vector_mask_method,
+    integer_lane_mask_splat_arg, mask_swizzle_bytes_method, mask_swizzle_generic_method,
+    recursive_swizzle_dyn_precise_body, reverse_method, reverse_vector_mask_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -975,6 +975,13 @@ impl Level for WasmSimd128 {
                 }
             }
             OpSig::RotateElements { .. } => integer_lane_mask_rotate(op, vec_ty),
+            OpSig::MaskSwizzleDyn => {
+                if vec_ty.scalar_bits == 8 {
+                    mask_swizzle_bytes_method(op, vec_ty)
+                } else {
+                    mask_swizzle_generic_method(op, vec_ty)
+                }
+            }
             OpSig::Select => {
                 // Rust includes unsigned versions of the lane select intrinsics, but they're
                 // just aliases for the signed ones

@@ -52,6 +52,7 @@ mod load_array_ref;
 mod load_four_interleaved;
 mod mask_casts;
 mod mask_from_to_vector;
+mod mask_swizzle;
 mod max;
 mod max_precise;
 mod min;

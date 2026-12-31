@@ -5,7 +5,8 @@ use crate::arch::fallback;
 use crate::generic::{
     byte_compact_op, generic_classify, generic_mask_from_bitmask, generic_mask_from_vector,
     generic_mask_set, generic_mask_to_bitmask, generic_mask_to_vector, generic_op, generic_op_name,
-    integer_lane_mask_rotate, integer_lane_mask_splat_arg,
+    integer_lane_mask_rotate, integer_lane_mask_splat_arg, mask_swizzle_bytes_method,
+    mask_swizzle_generic_method,
 };
 use crate::level::Level;
 use crate::ops::{NarrowingMode, Op, OpSig, relaxed_narrow_method};
@@ -187,6 +188,13 @@ impl Level for Fallback {
                 }
             }
             OpSig::RotateElements { .. } => integer_lane_mask_rotate(op, vec_ty),
+            OpSig::MaskSwizzleDyn => {
+                if vec_ty.scalar_bits == 8 {
+                    mask_swizzle_bytes_method(op, vec_ty)
+                } else {
+                    mask_swizzle_generic_method(op, vec_ty)
+                }
+            }
             OpSig::PairwiseWideningAdd { target_ty } => {
                 let scalar = target_ty.scalar.rust(target_ty.scalar_bits);
                 let items = make_list(

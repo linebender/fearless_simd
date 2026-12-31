@@ -92,6 +92,9 @@ pub(crate) enum OpSig {
     Slide { granularity: SlideGranularity },
     /// Takes a mask and a const generic offset, and rotates its logical lanes.
     RotateElements { direction: ElementDirection },
+    /// Takes a mask and an integer vector of the mask's lane type, and dynamically selects
+    /// logical mask lanes. Out-of-range indices produce false.
+    MaskSwizzleDyn,
     /// Takes a vector and a same-width byte-index vector, and returns the original vector type with its bytes
     /// dynamically swizzled within each 128-bit block.
     SwizzleDynWithinBlocks,
@@ -379,6 +382,10 @@ impl Op {
             }
             OpSig::Slide { .. } => (vec![vec.clone(), vec.clone()], vec),
             OpSig::RotateElements { .. } => (vec![vec.clone()], vec),
+            OpSig::MaskSwizzleDyn => {
+                let ints_ty = vec_ty.cast(ScalarType::Int).rust();
+                (vec![vec.clone(), quote! { #ints_ty<#simd_ty> }], vec)
+            }
             OpSig::SwizzleDynWithinBlocks | OpSig::SwizzleDyn | OpSig::SwizzleDynPrecise => {
                 let bytes_ty = vec_ty.bytes_ty().rust();
                 (vec![vec.clone(), quote! { #bytes_ty<#simd_ty> }], vec)
@@ -541,6 +548,11 @@ impl Op {
             OpSig::RotateElements { .. } => {
                 let arg0 = &arg_names[0];
                 quote! { <const OFFSET: usize>(#arg0) -> Self }
+            }
+            OpSig::MaskSwizzleDyn => {
+                let arg0 = &arg_names[0];
+                let arg1 = &arg_names[1];
+                quote! { (#arg0, #arg1: impl SimdInto<Self::Ints, S>) -> Self }
             }
             OpSig::SwizzleDynWithinBlocks | OpSig::SwizzleDyn | OpSig::SwizzleDynPrecise => {
                 let arg0 = &arg_names[0];
@@ -1542,6 +1554,14 @@ const MASK_OPS: &[Op] = &[
         "Reverse the order of the mask's logical lanes.",
     ),
     Op::new(
+        "swizzle_dyn",
+        OpKind::VecTraitMethod,
+        OpSig::MaskSwizzleDyn,
+        "Dynamically select this mask's logical lanes.\n\n\
+        The `indices` operand is an integer vector with the same lane type and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices, including negative values and values whose bit pattern is not a valid index, produce false.\n\n\
+        Index values are interpreted by their unsigned bit pattern.",
+    ),
+    Op::new(
         "select",
         OpKind::OwnTrait,
         OpSig::Select,
@@ -2166,6 +2186,7 @@ impl OpSig {
                 | Self::MaskSet
                 | Self::UnaryClassify
                 | Self::RotateElements { .. }
+                | Self::MaskSwizzleDyn
                 | Self::SwizzleDyn
                 | Self::SwizzleDynPrecise
                 | Self::ConcatSwizzleDyn
@@ -2217,9 +2238,10 @@ impl OpSig {
             | Self::MaskToBitmask
             | Self::MaskToVector
             | Self::UnaryClassify => &["a"],
-            Self::SwizzleDynWithinBlocks | Self::SwizzleDyn | Self::SwizzleDynPrecise => {
-                &["a", "indices"]
-            }
+            Self::SwizzleDynWithinBlocks
+            | Self::SwizzleDyn
+            | Self::SwizzleDynPrecise
+            | Self::MaskSwizzleDyn => &["a", "indices"],
             Self::ConcatSwizzleDyn | Self::ConcatSwizzleDynPrecise => &["a", "b", "indices"],
             Self::Compress { merge: false } | Self::Expand { merge: false } => &["values", "mask"],
             Self::Compress { merge: true } | Self::Expand { merge: true } => {
@@ -2268,9 +2290,10 @@ impl OpSig {
             | Self::PairwiseWideningAdd { .. }
             | Self::PairwiseDotProduct { .. } => &[],
             Self::Narrow { .. } => &[],
-            Self::SwizzleDynWithinBlocks | Self::SwizzleDyn | Self::SwizzleDynPrecise => {
-                &["self", "indices"]
-            }
+            Self::SwizzleDynWithinBlocks
+            | Self::SwizzleDyn
+            | Self::SwizzleDynPrecise
+            | Self::MaskSwizzleDyn => &["self", "indices"],
             Self::ConcatSwizzleDyn | Self::ConcatSwizzleDynPrecise => &["self", "rhs", "indices"],
             Self::Binary
             | Self::Compare
@@ -2324,6 +2347,11 @@ impl OpSig {
                 let arg1 = &arg_names[1];
                 let arg2 = &arg_names[2];
                 quote! { #arg0, #arg1.simd_into(self.simd), #arg2.simd_into(self.simd) }
+            }
+            Self::MaskSwizzleDyn => {
+                let arg0 = &arg_names[0];
+                let arg1 = &arg_names[1];
+                quote! { #arg0, #arg1.simd_into(self.simd) }
             }
             Self::Select
             | Self::Split { .. }

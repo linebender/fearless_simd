@@ -12,8 +12,9 @@ use crate::generic::{
     generic_block_split, generic_clamp_int, generic_classify, generic_mask_from_bitmask,
     generic_mask_from_vector, generic_mask_set, generic_mask_to_vector, generic_op,
     generic_op_name, generic_round, generic_saturating_abs_neg, generic_to_degrees_radians,
-    integer_lane_mask_rotate, integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body,
-    reverse_method, reverse_vector_mask_method,
+    integer_lane_mask_rotate, integer_lane_mask_splat_arg, mask_swizzle_bytes_method,
+    mask_swizzle_generic_method, recursive_swizzle_dyn_precise_body, reverse_method,
+    reverse_vector_mask_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -336,6 +337,7 @@ impl Level for X86 {
             OpSig::RotateElements { direction } => {
                 self.handle_mask_rotate_elements(op, vec_ty, direction)
             }
+            OpSig::MaskSwizzleDyn => self.handle_mask_swizzle_dyn(op, vec_ty),
             OpSig::PairwiseWideningAdd { target_ty } => {
                 self.handle_pairwise_widening_add(op, vec_ty, target_ty)
             }
@@ -2519,6 +2521,135 @@ impl X86 {
                 #result
             }
         }
+    }
+
+    fn handle_mask_swizzle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        assert_eq!(vec_ty.scalar, ScalarType::Mask);
+
+        if vec_ty.scalar_bits == 8 {
+            if *self == Self::Avx2 && vec_ty.n_bits() == 512 {
+                let u8_ty = vec_ty.reinterpret(ScalarType::Unsigned, 8);
+                let u64_ty = vec_ty.reinterpret(ScalarType::Unsigned, 64);
+                let u8_rust = u8_ty.rust();
+                let u64_rust = u64_ty.rust();
+                let level = self.token();
+                let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+                let shr = generic_op_name("shr", &u8_ty);
+                let and = generic_op_name("and", &u8_ty);
+                let or = generic_op_name("or", &u8_ty);
+                let splat_u8 = generic_op_name("splat", &u8_ty);
+                let splat_u64 = generic_op_name("splat", &u64_ty);
+                let swizzle = generic_op_name("swizzle_dyn_within_blocks", &u8_ty);
+                let eq = generic_op_name("simd_eq", &u8_ty);
+
+                return self.kernel_method(op, vec_ty, |token| {
+                    quote! {
+                        let bits = #token.#to_bitmask(a);
+                        let indices: #u8_rust<#level> = indices.bitcast();
+                        let table: #u64_rust<#level> =
+                            [bits, 0, bits, 0, bits, 0, bits, 0].simd_into(#token);
+                        let table: #u8_rust<#level> = table.bitcast();
+                        let lut: #u64_rust<#level> =
+                            #token.#splat_u64(0x8040_2010_0804_0201);
+                        let lut: #u8_rust<#level> = lut.bitcast();
+
+                        let byte = #token.#and(
+                            #token.#shr(indices, 3),
+                            #token.#splat_u8(15),
+                        );
+                        let ctrl = #token.#or(
+                            byte,
+                            #token.#and(indices, #token.#splat_u8(0x80)),
+                        );
+                        let selected = #token.#swizzle(table, ctrl);
+                        let bit_index = #token.#and(indices, #token.#splat_u8(7));
+                        let bit = #token.#swizzle(lut, bit_index);
+                        let matched = #token.#and(selected, bit);
+                        #token.#eq(matched, bit)
+                    }
+                });
+            }
+            return mask_swizzle_bytes_method(op, vec_ty);
+        }
+
+        if matches!(*self, Self::Avx2 | Self::Avx512) && vec_ty.scalar_bits == 32 {
+            let int_ty = vec_ty.cast(ScalarType::Int);
+            let u32_ty = int_ty.reinterpret(ScalarType::Unsigned, 32);
+            let i32_ty = int_ty.rust();
+            let u32_ty_rust = u32_ty.rust();
+            let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+            let from_vector = generic_op_name("from_vector", vec_ty);
+            let splat = generic_op_name("splat", &u32_ty);
+            let shrv = generic_op_name("shrv", &u32_ty);
+            let and = generic_op_name("and", &u32_ty);
+            let neg = generic_op_name("neg", &int_ty);
+            let level = self.token();
+
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let table = #token.#splat(#token.#to_bitmask(a) as u32);
+                    let indices: #u32_ty_rust<#level> = indices.bitcast();
+                    let shifted = #token.#shrv(table, indices);
+                    let one = #token.#splat(1);
+                    let bit: #u32_ty_rust<#level> = #token.#and(shifted, one);
+                    let bit: #i32_ty<#level> = bit.bitcast();
+                    #token.#from_vector(#token.#neg(bit))
+                }
+            });
+        }
+
+        if matches!(*self, Self::Avx2 | Self::Avx512) && vec_ty.scalar_bits == 64 {
+            let i64_ty = vec_ty.cast(ScalarType::Int);
+            let i32_ty = vec_ty.reinterpret(ScalarType::Int, 32);
+            let u32_ty = vec_ty.reinterpret(ScalarType::Unsigned, 32);
+            let u8_ty = vec_ty.reinterpret(ScalarType::Unsigned, 8);
+            let i32_rust = i32_ty.rust();
+            let i64_rust = i64_ty.rust();
+            let u32_rust = u32_ty.rust();
+            let u8_rust = u8_ty.rust();
+            let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+            let from_vector = generic_op_name("from_vector", vec_ty);
+            let splat = generic_op_name("splat", &u32_ty);
+            let shrv = generic_op_name("shrv", &u32_ty);
+            let and = generic_op_name("and", &u32_ty);
+            let neg = generic_op_name("neg", &i32_ty);
+            let swizzle = generic_op_name("swizzle_dyn_within_blocks", &u8_ty);
+            let eq = generic_op_name("simd_eq", &u32_ty);
+            let select = generic_op_name("select", &u32_ty);
+            let level = self.token();
+
+            let mut low_pattern = Vec::new();
+            let mut high_pattern = Vec::new();
+            for _ in 0..vec_ty.n_bits() / 128 {
+                low_pattern.extend([0_u8, 1, 2, 3, 0, 1, 2, 3, 8, 9, 10, 11, 8, 9, 10, 11]);
+                high_pattern.extend([4_u8, 5, 6, 7, 4, 5, 6, 7, 12, 13, 14, 15, 12, 13, 14, 15]);
+            }
+
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let table = #token.#splat(#token.#to_bitmask(a) as u32);
+                    let indices: #u32_rust<#level> = indices.bitcast();
+                    let low_pattern: #u8_rust<#level> = [#(#low_pattern),*].simd_into(#token);
+                    let low = #token.#swizzle(Bytes::to_bytes(indices), low_pattern);
+                    let low: #u32_rust<#level> = low.bitcast();
+                    let high_pattern: #u8_rust<#level> = [#(#high_pattern),*].simd_into(#token);
+                    let high = #token.#swizzle(Bytes::to_bytes(indices), high_pattern);
+                    let high: #u32_rust<#level> = high.bitcast();
+                    // A 64-bit index with a nonzero high dword is always out of range.
+                    let high_zero = #token.#eq(high, #token.#splat(0));
+                    let indices = #token.#select(high_zero, low, #token.#splat(32));
+                    let shifted = #token.#shrv(table, indices);
+                    let one = #token.#splat(1);
+                    let bit: #u32_rust<#level> = #token.#and(shifted, one);
+                    let bit: #i32_rust<#level> = bit.bitcast();
+                    let result = #token.#neg(bit);
+                    let result: #i64_rust<#level> = result.bitcast();
+                    #token.#from_vector(result)
+                }
+            });
+        }
+
+        mask_swizzle_generic_method(op, vec_ty)
     }
 
     pub(crate) fn handle_mask_from_bitmask(&self, op: Op, vec_ty: &VecType) -> TokenStream {

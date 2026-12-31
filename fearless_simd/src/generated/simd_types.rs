@@ -1338,6 +1338,11 @@ impl<S: Simd> SimdMask<S> for mask8x16<S> {
         self.simd.reverse_mask8x16(self)
     }
     #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask8x16(self, indices.simd_into(self.simd))
+    }
+    #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
         self.simd.simd_eq_mask8x16(self, rhs.simd_into(self.simd))
     }
@@ -2287,6 +2292,11 @@ impl<S: Simd> SimdMask<S> for mask16x8<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask16x8(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask16x8(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -3245,6 +3255,11 @@ impl<S: Simd> SimdMask<S> for mask32x4<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask32x4(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask32x4(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -4590,6 +4605,11 @@ impl<S: Simd> SimdMask<S> for mask64x2<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask64x2(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask64x2(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -5982,6 +6002,11 @@ impl<S: Simd> SimdMask<S> for mask8x32<S> {
         self.simd.reverse_mask8x32(self)
     }
     #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask8x32(self, indices.simd_into(self.simd))
+    }
+    #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
         self.simd.simd_eq_mask8x32(self, rhs.simd_into(self.simd))
     }
@@ -6936,6 +6961,11 @@ impl<S: Simd> SimdMask<S> for mask16x16<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask16x16(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask16x16(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -7908,6 +7938,11 @@ impl<S: Simd> SimdMask<S> for mask32x8<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask32x8(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask32x8(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -9245,6 +9280,11 @@ impl<S: Simd> SimdMask<S> for mask64x4<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask64x4(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask64x4(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -10699,6 +10739,11 @@ impl<S: Simd> SimdMask<S> for mask8x64<S> {
         self.simd.reverse_mask8x64(self)
     }
     #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask8x64(self, indices.simd_into(self.simd))
+    }
+    #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
         self.simd.simd_eq_mask8x64(self, rhs.simd_into(self.simd))
     }
@@ -11666,6 +11711,11 @@ impl<S: Simd> SimdMask<S> for mask16x32<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask16x32(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask16x32(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -12641,6 +12691,11 @@ impl<S: Simd> SimdMask<S> for mask32x16<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask32x16(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask32x16(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {
@@ -13996,6 +14051,11 @@ impl<S: Simd> SimdMask<S> for mask64x8<S> {
     #[inline(always)]
     fn reverse(self) -> Self {
         self.simd.reverse_mask64x8(self)
+    }
+    #[inline(always)]
+    fn swizzle_dyn(self, indices: impl SimdInto<Self::Ints, S>) -> Self {
+        self.simd
+            .swizzle_dyn_mask64x8(self, indices.simd_into(self.simd))
     }
     #[inline(always)]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self {

@@ -811,6 +811,7 @@ pub(crate) fn generic_op(op: &Op, ty: &VecType) -> TokenStream {
                 }
             }
         }
+        OpSig::MaskSwizzleDyn => mask_swizzle_generic_method(*op, ty),
         OpSig::Slide { granularity, .. } => {
             match (granularity, ty.n_bits()) {
                 (SlideGranularity::WithinBlocks, 128) => {
@@ -1293,6 +1294,60 @@ pub(crate) fn generic_block_combine(
     quote! {
         #method_sig {
             #expr
+        }
+    }
+}
+
+/// Implement dynamic mask lane selection by storing the indices and using the compact mask
+/// representation. This works on every backend and is the fallback for mask lane widths without
+/// a specialized instruction sequence.
+pub(crate) fn mask_swizzle_generic_method(op: Op, vec_ty: &VecType) -> TokenStream {
+    assert_eq!(vec_ty.scalar, ScalarType::Mask);
+    let method_sig = op.simd_trait_method_sig(vec_ty);
+    let len = vec_ty.len;
+    let unsigned_scalar = match vec_ty.scalar_bits {
+        8 => quote! { u8 },
+        16 => quote! { u16 },
+        32 => quote! { u32 },
+        64 => quote! { u64 },
+        _ => unreachable!(),
+    };
+    let to_bitmask = generic_op_name("to_bitmask", vec_ty);
+    let from_bitmask = generic_op_name("from_bitmask", vec_ty);
+    quote! {
+        #method_sig {
+            let bits = self.#to_bitmask(a);
+            let indices = indices.to_array();
+            let mut result = 0u64;
+            let mut lane = 0usize;
+            while lane < #len {
+                let index = indices[lane] as #unsigned_scalar as usize;
+                if index < #len && ((bits >> index) & 1) != 0 {
+                    result |= 1u64 << lane;
+                }
+                lane += 1;
+            }
+            self.#from_bitmask(result)
+        }
+    }
+}
+
+/// Implement dynamic byte-lane mask selection with the backend's precise byte swizzle. Mask
+/// bytes are canonical zero/all-ones values, so this preserves canonical mask lanes and gets
+/// out-of-range zeroing from the byte swizzle.
+pub(crate) fn mask_swizzle_bytes_method(op: Op, vec_ty: &VecType) -> TokenStream {
+    assert_eq!(vec_ty.scalar, ScalarType::Mask);
+    assert_eq!(vec_ty.scalar_bits, 8);
+    let method_sig = op.simd_trait_method_sig(vec_ty);
+    let bytes_ty = vec_ty.bytes_ty();
+    let to_vector = generic_op_name("to_vector", vec_ty);
+    let from_vector = generic_op_name("from_vector", vec_ty);
+    let swizzle = generic_op_name("swizzle_dyn_precise", &bytes_ty);
+    quote! {
+        #method_sig {
+            let bytes = Bytes::to_bytes(self.#to_vector(a));
+            let result = self.#swizzle(bytes, Bytes::to_bytes(indices));
+            self.#from_vector(Bytes::from_bytes(result))
         }
     }
 }
