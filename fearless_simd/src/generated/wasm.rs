@@ -3759,8 +3759,10 @@ impl Simd for WasmSimd128 {
                 let byte_indices = {
                     let indices = (indices).val.0;
                     let outside = v128_and(indices, u64x2_splat(18446744073709551614u64));
-                    let valid = i64x2_eq(outside, i64x2_splat(0));
-                    let indices = v128_bitselect(indices, u64x2_splat(2u64), valid);
+                    let negated = i64x2_sub(u64x2_splat(0), outside);
+                    let nonzero = v128_or(outside, negated);
+                    let invalid = i64x2_shr(nonzero, 63);
+                    let indices = v128_bitselect(u64x2_splat(2u64), indices, invalid);
                     let converted = i64x2_add(
                         i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                         i64x2_splat(506097522914230528i64),
@@ -4203,8 +4205,10 @@ impl Simd for WasmSimd128 {
                 let byte_indices = {
                     let indices = (indices).val.0;
                     let outside = v128_and(indices, u64x2_splat(18446744073709551614u64));
-                    let valid = i64x2_eq(outside, i64x2_splat(0));
-                    let indices = v128_bitselect(indices, u64x2_splat(2u64), valid);
+                    let negated = i64x2_sub(u64x2_splat(0), outside);
+                    let nonzero = v128_or(outside, negated);
+                    let invalid = i64x2_shr(nonzero, 63);
+                    let indices = v128_bitselect(u64x2_splat(2u64), indices, invalid);
                     let converted = i64x2_add(
                         i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                         i64x2_splat(506097522914230528i64),
@@ -4580,8 +4584,10 @@ impl Simd for WasmSimd128 {
                 let byte_indices = {
                     let indices = (indices).val.0;
                     let outside = v128_and(indices, u64x2_splat(18446744073709551614u64));
-                    let valid = i64x2_eq(outside, i64x2_splat(0));
-                    let indices = v128_bitselect(indices, u64x2_splat(2u64), valid);
+                    let negated = i64x2_sub(u64x2_splat(0), outside);
+                    let nonzero = v128_or(outside, negated);
+                    let invalid = i64x2_shr(nonzero, 63);
+                    let indices = v128_bitselect(u64x2_splat(2u64), indices, invalid);
                     let converted = i64x2_add(
                         i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                         i64x2_splat(506097522914230528i64),
@@ -6379,8 +6385,10 @@ impl Simd for WasmSimd128 {
                     let shuffle_bytes_low_2 = {
                         let indices = (shuffle_indices_low_0).val.0;
                         let outside = v128_and(indices, u64x2_splat(18446744073709551612u64));
-                        let valid = i64x2_eq(outside, i64x2_splat(0));
-                        let indices = v128_bitselect(indices, u64x2_splat(4u64), valid);
+                        let negated = i64x2_sub(u64x2_splat(0), outside);
+                        let nonzero = v128_or(outside, negated);
+                        let invalid = i64x2_shr(nonzero, 63);
+                        let indices = v128_bitselect(u64x2_splat(4u64), indices, invalid);
                         let converted = i64x2_add(
                             i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                             i64x2_splat(506097522914230528i64),
@@ -6393,8 +6401,10 @@ impl Simd for WasmSimd128 {
                     let shuffle_bytes_high_3 = {
                         let indices = (shuffle_indices_high_1).val.0;
                         let outside = v128_and(indices, u64x2_splat(18446744073709551612u64));
-                        let valid = i64x2_eq(outside, i64x2_splat(0));
-                        let indices = v128_bitselect(indices, u64x2_splat(4u64), valid);
+                        let negated = i64x2_sub(u64x2_splat(0), outside);
+                        let nonzero = v128_or(outside, negated);
+                        let invalid = i64x2_shr(nonzero, 63);
+                        let indices = v128_bitselect(u64x2_splat(4u64), indices, invalid);
                         let converted = i64x2_add(
                             i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                             i64x2_splat(506097522914230528i64),
@@ -6540,8 +6550,10 @@ impl Simd for WasmSimd128 {
                     let shuffle_bytes_low_2 = {
                         let indices = (shuffle_indices_low_0).val.0;
                         let outside = v128_and(indices, u64x2_splat(18446744073709551612u64));
-                        let valid = i64x2_eq(outside, i64x2_splat(0));
-                        let indices = v128_bitselect(indices, u64x2_splat(4u64), valid);
+                        let negated = i64x2_sub(u64x2_splat(0), outside);
+                        let nonzero = v128_or(outside, negated);
+                        let invalid = i64x2_shr(nonzero, 63);
+                        let indices = v128_bitselect(u64x2_splat(4u64), indices, invalid);
                         let converted = i64x2_add(
                             i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                             i64x2_splat(506097522914230528i64),
@@ -6554,8 +6566,10 @@ impl Simd for WasmSimd128 {
                     let shuffle_bytes_high_3 = {
                         let indices = (shuffle_indices_high_1).val.0;
                         let outside = v128_and(indices, u64x2_splat(18446744073709551612u64));
-                        let valid = i64x2_eq(outside, i64x2_splat(0));
-                        let indices = v128_bitselect(indices, u64x2_splat(4u64), valid);
+                        let negated = i64x2_sub(u64x2_splat(0), outside);
+                        let nonzero = v128_or(outside, negated);
+                        let invalid = i64x2_shr(nonzero, 63);
+                        let indices = v128_bitselect(u64x2_splat(4u64), indices, invalid);
                         let converted = i64x2_add(
                             i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                             i64x2_splat(506097522914230528i64),
@@ -6669,8 +6683,10 @@ impl Simd for WasmSimd128 {
                     let shuffle_bytes_low_2 = {
                         let indices = (shuffle_indices_low_0).val.0;
                         let outside = v128_and(indices, u64x2_splat(18446744073709551612u64));
-                        let valid = i64x2_eq(outside, i64x2_splat(0));
-                        let indices = v128_bitselect(indices, u64x2_splat(4u64), valid);
+                        let negated = i64x2_sub(u64x2_splat(0), outside);
+                        let nonzero = v128_or(outside, negated);
+                        let invalid = i64x2_shr(nonzero, 63);
+                        let indices = v128_bitselect(u64x2_splat(4u64), indices, invalid);
                         let converted = i64x2_add(
                             i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                             i64x2_splat(506097522914230528i64),
@@ -6683,8 +6699,10 @@ impl Simd for WasmSimd128 {
                     let shuffle_bytes_high_3 = {
                         let indices = (shuffle_indices_high_1).val.0;
                         let outside = v128_and(indices, u64x2_splat(18446744073709551612u64));
-                        let valid = i64x2_eq(outside, i64x2_splat(0));
-                        let indices = v128_bitselect(indices, u64x2_splat(4u64), valid);
+                        let negated = i64x2_sub(u64x2_splat(0), outside);
+                        let nonzero = v128_or(outside, negated);
+                        let invalid = i64x2_shr(nonzero, 63);
+                        let indices = v128_bitselect(u64x2_splat(4u64), indices, invalid);
                         let converted = i64x2_add(
                             i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                             i64x2_splat(506097522914230528i64),
@@ -8497,8 +8515,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_low_6 = {
                             let indices = (shuffle_indices_low_4).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8511,8 +8531,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_high_7 = {
                             let indices = (shuffle_indices_high_5).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8530,8 +8552,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_low_10 = {
                             let indices = (shuffle_indices_low_8).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8544,8 +8568,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_high_11 = {
                             let indices = (shuffle_indices_high_9).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8721,8 +8747,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_low_6 = {
                             let indices = (shuffle_indices_low_4).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8735,8 +8763,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_high_7 = {
                             let indices = (shuffle_indices_high_5).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8754,8 +8784,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_low_10 = {
                             let indices = (shuffle_indices_low_8).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8768,8 +8800,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_high_11 = {
                             let indices = (shuffle_indices_high_9).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8913,8 +8947,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_low_6 = {
                             let indices = (shuffle_indices_low_4).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8927,8 +8963,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_high_7 = {
                             let indices = (shuffle_indices_high_5).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8946,8 +8984,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_low_10 = {
                             let indices = (shuffle_indices_low_8).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),
@@ -8960,8 +9000,10 @@ impl Simd for WasmSimd128 {
                         let shuffle_bytes_high_11 = {
                             let indices = (shuffle_indices_high_9).val.0;
                             let outside = v128_and(indices, u64x2_splat(18446744073709551608u64));
-                            let valid = i64x2_eq(outside, i64x2_splat(0));
-                            let indices = v128_bitselect(indices, u64x2_splat(8u64), valid);
+                            let negated = i64x2_sub(u64x2_splat(0), outside);
+                            let nonzero = v128_or(outside, negated);
+                            let invalid = i64x2_shr(nonzero, 63);
+                            let indices = v128_bitselect(u64x2_splat(8u64), indices, invalid);
                             let converted = i64x2_add(
                                 i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
                                 i64x2_splat(506097522914230528i64),

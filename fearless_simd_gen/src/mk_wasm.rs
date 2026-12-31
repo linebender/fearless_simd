@@ -504,10 +504,15 @@ fn wasm_shuffle_indices(
             8 => {
                 let invalid_mask = Literal::u64_suffixed(!((total_len - 1) as u64));
                 let sentinel = Literal::u64_suffixed(total_len as u64);
+                // WebAssembly SIMD has no 64-bit lane comparison, so i64x2_eq
+                // scalarizes into per-lane extracts. Propagate whether any bit above
+                // the lane index bits is set into the sign bit with arithmetic instead.
                 quote! {
                     let outside = v128_and(indices, u64x2_splat(#invalid_mask));
-                    let valid = i64x2_eq(outside, i64x2_splat(0));
-                    let indices = v128_bitselect(indices, u64x2_splat(#sentinel), valid);
+                    let negated = i64x2_sub(u64x2_splat(0), outside);
+                    let nonzero = v128_or(outside, negated);
+                    let invalid = i64x2_shr(nonzero, 63);
+                    let indices = v128_bitselect(u64x2_splat(#sentinel), indices, invalid);
                 }
             }
             _ => unreachable!(),
