@@ -7588,7 +7588,7 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x2<Avx2>, indices: u64x2<Avx2>) -> mask64x2<Avx2> {
-                let table = token.splat_u64x2(token.to_bitmask_mask64x2(a));
+                let table = token.splat_u64x2(token.to_bitmask_mask64x2(a) as u64);
                 let indices: u64x2<Avx2> = indices.bitcast();
                 let shifted = token.shrv_u64x2(table, indices);
                 let one = token.splat_u64x2(1);
@@ -15046,7 +15046,7 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x4<Avx2>, indices: u64x4<Avx2>) -> mask64x4<Avx2> {
-                let table = token.splat_u64x4(token.to_bitmask_mask64x4(a));
+                let table = token.splat_u64x4(token.to_bitmask_mask64x4(a) as u64);
                 let indices: u64x4<Avx2> = indices.bitcast();
                 let shifted = token.shrv_u64x4(table, indices);
                 let one = token.splat_u64x4(1);
@@ -17149,7 +17149,7 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x8<Avx2>, indices: u64x8<Avx2>) -> mask64x8<Avx2> {
-                let table = token.splat_u64x8(token.to_bitmask_mask64x8(a));
+                let table = token.splat_u64x8(token.to_bitmask_mask64x8(a) as u64);
                 let indices: u64x8<Avx2> = indices.bitcast();
                 let shifted = token.shrv_u64x8(table, indices);
                 let one = token.splat_u64x8(1);

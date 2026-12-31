@@ -1334,8 +1334,9 @@ pub(crate) fn mask_swizzle_generic_method(op: Op, vec_ty: &VecType) -> TokenStre
 
 /// Implement dynamic mask lane selection for lanes wider than one byte by expanding each
 /// output lane's index into a byte control repeated across the lane, then using the backend's
-/// precise byte swizzle. Every byte of a mask lane is identical, so the repeated control only
-/// needs to select the first byte of the source lane.
+/// byte swizzle. Every byte of a mask lane is identical, so the repeated control only needs
+/// to select the first byte of the source lane. Out-of-range controls can select arbitrary
+/// bytes, so the result is masked by the original index validity mask.
 pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream {
     assert_eq!(vec_ty.scalar, ScalarType::Mask);
     assert!(matches!(vec_ty.scalar_bits, 16 | 32 | 64));

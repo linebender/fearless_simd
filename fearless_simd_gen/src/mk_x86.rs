@@ -2734,53 +2734,32 @@ impl X86 {
             });
         }
 
-        if matches!(*self, Self::Avx2 | Self::Avx512) && vec_ty.scalar_bits == 32 {
+        if *self == Self::Avx2 && matches!(vec_ty.scalar_bits, 32 | 64) {
+            // Pack the source lanes into a bit table, broadcast it, and use a variable shift to
+            // extract each selected bit. Out-of-range shift counts produce zero, and unused
+            // high bits of the table are zero, so no separate range check is needed.
+            let lane_bits = vec_ty.scalar_bits;
+            let unsigned_scalar = ScalarType::Unsigned.rust(lane_bits);
             let int_ty = vec_ty.cast(ScalarType::Int);
-            let u32_ty = int_ty.reinterpret(ScalarType::Unsigned, 32);
-            let i32_ty = int_ty.rust();
-            let u32_ty_rust = u32_ty.rust();
+            let uint_ty = vec_ty.reinterpret(ScalarType::Unsigned, lane_bits);
+            let int_rust = int_ty.rust();
+            let uint_rust = uint_ty.rust();
             let to_bitmask = generic_op_name("to_bitmask", vec_ty);
             let from_vector = generic_op_name("from_vector", vec_ty);
-            let splat = generic_op_name("splat", &u32_ty);
-            let shrv = generic_op_name("shrv", &u32_ty);
-            let and = generic_op_name("and", &u32_ty);
+            let splat = generic_op_name("splat", &uint_ty);
+            let shrv = generic_op_name("shrv", &uint_ty);
+            let and = generic_op_name("and", &uint_ty);
             let neg = generic_op_name("neg", &int_ty);
             let level = self.token();
 
             return self.kernel_method(op, vec_ty, |token| {
                 quote! {
-                    let table = #token.#splat(#token.#to_bitmask(a) as u32);
-                    let indices: #u32_ty_rust<#level> = indices.bitcast();
+                    let table = #token.#splat(#token.#to_bitmask(a) as #unsigned_scalar);
+                    let indices: #uint_rust<#level> = indices.bitcast();
                     let shifted = #token.#shrv(table, indices);
                     let one = #token.#splat(1);
-                    let bit: #u32_ty_rust<#level> = #token.#and(shifted, one);
-                    let bit: #i32_ty<#level> = bit.bitcast();
-                    #token.#from_vector(#token.#neg(bit))
-                }
-            });
-        }
-
-        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 {
-            let i64_ty = vec_ty.cast(ScalarType::Int);
-            let u64_ty = vec_ty.reinterpret(ScalarType::Unsigned, 64);
-            let i64_rust = i64_ty.rust();
-            let u64_rust = u64_ty.rust();
-            let to_bitmask = generic_op_name("to_bitmask", vec_ty);
-            let from_vector = generic_op_name("from_vector", vec_ty);
-            let splat = generic_op_name("splat", &u64_ty);
-            let shrv = generic_op_name("shrv", &u64_ty);
-            let and = generic_op_name("and", &u64_ty);
-            let neg = generic_op_name("neg", &i64_ty);
-            let level = self.token();
-
-            return self.kernel_method(op, vec_ty, |token| {
-                quote! {
-                    let table = #token.#splat(#token.#to_bitmask(a));
-                    let indices: #u64_rust<#level> = indices.bitcast();
-                    let shifted = #token.#shrv(table, indices);
-                    let one = #token.#splat(1);
-                    let bit: #u64_rust<#level> = #token.#and(shifted, one);
-                    let bit: #i64_rust<#level> = bit.bitcast();
+                    let bit: #uint_rust<#level> = #token.#and(shifted, one);
+                    let bit: #int_rust<#level> = bit.bitcast();
                     #token.#from_vector(#token.#neg(bit))
                 }
             });
