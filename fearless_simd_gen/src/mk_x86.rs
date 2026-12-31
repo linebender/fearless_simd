@@ -2529,12 +2529,14 @@ impl X86 {
         if *self == Self::Avx512 {
             // AVX-512 can move a mask register directly into an all-zero/all-ones vector,
             // permute lanes with one instruction, and move the sign bits back to a mask
-            // register. Comparing the indices with the lane count masks out-of-range lanes;
-            // the permute itself wraps its controls. This avoids a round trip through a
-            // general-purpose register, which is needed by packed-bit shift formulations.
+            // register. Out-of-range controls wrap inside the permute, which selects an
+            // arbitrary source lane; the result is still a canonical mask lane. This avoids a
+            // round trip through a general-purpose register, which is needed by packed-bit
+            // shift formulations.
             //
             // AVX-512 has no 128-bit variable dword or qword permute. Widen those two cases
-            // to 256 bits; the unused source lanes are zero, so they cannot set result bits.
+            // to 256 bits; an out-of-range index can select an unused source lane there, which
+            // is allowed.
             let lane_bits = vec_ty.scalar_bits;
             let widen_to_256 = vec_ty.n_bits() == 128 && lane_bits >= 32;
             let width = if widen_to_256 {
@@ -2548,16 +2550,9 @@ impl X86 {
                 }
             };
             let movm = format_ident!("_mm{}_movm_epi{}", width, lane_bits);
-            let permute = format_ident!("_mm{}_maskz_permutexvar_epi{}", width, lane_bits);
+            let permute = format_ident!("_mm{}_permutexvar_epi{}", width, lane_bits);
             let to_mask = format_ident!("_mm{}_movepi{}_mask", width, lane_bits);
-            let compare = format_ident!("_mm{}_cmplt_epu{}_mask", width, lane_bits);
-            let set1 = if lane_bits == 64 && width != "512" {
-                format_ident!("_mm{}_set1_epi64x", width)
-            } else {
-                format_ident!("_mm{}_set1_epi{}", width, lane_bits)
-            };
             let ty = vec_ty.rust();
-            let len = Literal::usize_unsuffixed(vec_ty.len);
             let indices = if widen_to_256 {
                 quote! {
                     let indices: __m128i = indices.into();
@@ -2571,8 +2566,7 @@ impl X86 {
                 quote! {
                     #indices
                     let source = #movm(a.val);
-                    let valid = #compare(indices, #set1(#len));
-                    let selected = #permute(valid, indices, source);
+                    let selected = #permute(indices, source);
                     #ty {
                         val: #to_mask(selected),
                         simd: #token,
@@ -2587,9 +2581,9 @@ impl X86 {
         {
             // One 128-bit mask contains all eight source lanes, so pshufb can perform the
             // selection directly. Scale each word index to the byte offset of its source
-            // lane, duplicate that byte control across the word, and zero out-of-range
-            // lanes with an unsigned saturating subtraction. Both bytes of a mask lane are
-            // identical, so selecting only its first byte still produces a canonical lane.
+            // lane and duplicate that byte control across the word. Both bytes of a mask
+            // lane are identical, so selecting only its first byte still produces a canonical
+            // lane; out-of-range controls select an arbitrary canonical lane.
             return self.kernel_method(op, vec_ty, |token| {
                 quote! {
                     let indices: __m128i = indices.into();
@@ -2598,21 +2592,26 @@ impl X86 {
                         0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14,
                     );
                     let controls = _mm_shuffle_epi8(scaled, expand);
-                    let selected = _mm_shuffle_epi8(a.into(), controls);
-                    let out_of_range = _mm_subs_epu16(indices, _mm_set1_epi16(7));
-                    let valid = _mm_cmpeq_epi16(out_of_range, _mm_setzero_si128());
-                    _mm_and_si128(selected, valid).simd_into(#token)
+                    _mm_shuffle_epi8(a.into(), controls).simd_into(#token)
                 }
             });
         }
 
-        if matches!(*self, Self::Sse4_2 | Self::Avx2)
-            && vec_ty.scalar_bits == 32
-            && vec_ty.n_bits() == 128
-        {
-            // Four 32-bit mask lanes fit in one 128-bit shuffle block. As with mask16x8,
-            // select the first byte of each source lane and duplicate that byte control
-            // across the output lane.
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 128 {
+            // Four 32-bit mask lanes fit in one 128-bit permute. vpermilps uses the low two
+            // bits of each index, so out-of-range indices wrap to an arbitrary source lane.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let selected = _mm_permutevar_ps(_mm_castsi128_ps(a.into()), indices);
+                    _mm_castps_si128(selected).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Sse4_2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 128 {
+            // SSE4.2 has no variable 128-bit dword permute. As with mask16x8, select the
+            // first byte of each source lane and duplicate that byte control across the lane.
             return self.kernel_method(op, vec_ty, |token| {
                 quote! {
                     let indices: __m128i = indices.into();
@@ -2621,19 +2620,42 @@ impl X86 {
                         0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12,
                     );
                     let controls = _mm_shuffle_epi8(scaled, expand);
-                    let selected = _mm_shuffle_epi8(a.into(), controls);
-                    let valid = _mm_cmpeq_epi32(
-                        _mm_min_epu32(indices, _mm_set1_epi32(3)),
-                        indices,
-                    );
-                    _mm_and_si128(selected, valid).simd_into(#token)
+                    _mm_shuffle_epi8(a.into(), controls).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 128 {
+            // vpermilpd selects between the two qword lanes using bit 1 of each control
+            // qword, so double each index to use its low bit as the lane selector.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let controls = _mm_slli_epi64::<1>(indices);
+                    let selected =
+                        _mm_permutevar_pd(_mm_castsi128_pd(a.into()), controls);
+                    _mm_castpd_si128(selected).simd_into(#token)
+                }
+            });
+        }
+
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 256 {
+            // Mask lanes are canonical, so reproducing the low dword of each selected qword
+            // into both dword positions is enough. vpermd selects dword lanes; form
+            // repeated dword controls from each 64-bit index.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m256i = indices.into();
+                    let low = _mm256_shuffle_epi32::<0xA0>(indices);
+                    let controls = _mm256_add_epi32(low, low);
+                    _mm256_permutevar8x32_epi32(a.into(), controls).simd_into(#token)
                 }
             });
         }
 
         if *self == Self::Sse4_2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 128 {
             // The two 64-bit mask lanes fit in one shuffle block. Select the first byte of
-            // each source lane and compare the indices as unsigned 64-bit integers.
+            // each source lane; out-of-range controls select an arbitrary canonical lane.
             return self.kernel_method(op, vec_ty, |token| {
                 quote! {
                     let indices: __m128i = indices.into();
@@ -2641,12 +2663,7 @@ impl X86 {
                     let expand =
                         _mm_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8);
                     let controls = _mm_shuffle_epi8(scaled, expand);
-                    let selected = _mm_shuffle_epi8(a.into(), controls);
-                    let sign = _mm_set1_epi64x(i64::MIN);
-                    let biased = _mm_xor_si128(indices, sign);
-                    let limit = _mm_set1_epi64x((2u64 ^ 0x8000_0000_0000_0000) as i64);
-                    let valid = _mm_cmpgt_epi64(limit, biased);
-                    _mm_and_si128(selected, valid).simd_into(#token)
+                    _mm_shuffle_epi8(a.into(), controls).simd_into(#token)
                 }
             });
         }
@@ -2781,17 +2798,11 @@ impl X86 {
 
         if *self == Self::Avx2 && vec_ty.scalar_bits == 32 && vec_ty.n_bits() == 256 {
             // At native width, mask lanes already live in the vector that vpermd consumes.
-            // Comparing against the last valid index via an unsigned minimum avoids moving
-            // the mask through a general-purpose register just to build a lookup table.
-            let max_valid = vec_ty.len - 1;
+            // Out-of-range controls wrap to an arbitrary source lane, still canonical.
             return self.kernel_method(op, vec_ty, |token| {
                 quote! {
                     let indices: __m256i = indices.into();
-                    let max_valid = _mm256_set1_epi32(#max_valid as i32);
-                    let clamped = _mm256_min_epu32(indices, max_valid);
-                    let valid = _mm256_cmpeq_epi32(clamped, indices);
-                    let selected = _mm256_permutevar8x32_epi32(a.into(), indices);
-                    _mm256_and_si256(selected, valid).simd_into(#token)
+                    _mm256_permutevar8x32_epi32(a.into(), indices).simd_into(#token)
                 }
             });
         }

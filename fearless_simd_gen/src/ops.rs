@@ -93,7 +93,7 @@ pub(crate) enum OpSig {
     /// Takes a mask and a const generic offset, and rotates its logical lanes.
     RotateElements { direction: ElementDirection },
     /// Takes a mask and an integer vector of the mask's lane type, and dynamically selects
-    /// logical mask lanes. Out-of-range indices produce false.
+    /// logical mask lanes. Out-of-range indices produce arbitrary mask lane values.
     MaskSwizzleDyn,
     /// Takes a vector and a same-width byte-index vector, and returns the original vector type with its bytes
     /// dynamically swizzled within each 128-bit block.
@@ -1558,7 +1558,7 @@ const MASK_OPS: &[Op] = &[
         OpKind::VecTraitMethod,
         OpSig::MaskSwizzleDyn,
         "Dynamically select this mask's logical lanes.\n\n\
-        The `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false.",
+        The `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values.",
     ),
     Op::new(
         "select",

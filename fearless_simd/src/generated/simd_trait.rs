@@ -895,7 +895,7 @@ pub trait Simd:
     fn not_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self>;
     #[doc = "Reverse the order of the mask's logical lanes."]
     fn reverse_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self>;
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     fn select_mask8x16(
@@ -1390,7 +1390,7 @@ pub trait Simd:
     fn not_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self>;
     #[doc = "Reverse the order of the mask's logical lanes."]
     fn reverse_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self>;
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: u16x8<Self>) -> mask16x8<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     fn select_mask16x8(
@@ -1891,7 +1891,7 @@ pub trait Simd:
     fn not_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self>;
     #[doc = "Reverse the order of the mask's logical lanes."]
     fn reverse_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self>;
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: u32x4<Self>) -> mask32x4<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     fn select_mask32x4(
@@ -2610,7 +2610,7 @@ pub trait Simd:
     fn not_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self>;
     #[doc = "Reverse the order of the mask's logical lanes."]
     fn reverse_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self>;
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: u64x2<Self>) -> mask64x2<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     fn select_mask64x2(
@@ -4066,7 +4066,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask8x32(a);
         self.combine_mask8x16(self.reverse_mask8x16(a1), self.reverse_mask8x16(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -5173,7 +5173,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask16x16(a);
         self.combine_mask16x8(self.reverse_mask16x8(a1), self.reverse_mask16x8(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: u16x16<Self>) -> mask16x16<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -6291,7 +6291,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask32x8(a);
         self.combine_mask32x4(self.reverse_mask32x4(a1), self.reverse_mask32x4(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: u32x8<Self>) -> mask32x8<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -7829,7 +7829,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask64x4(a);
         self.combine_mask64x2(self.reverse_mask64x2(a1), self.reverse_mask64x2(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: u64x4<Self>) -> mask64x4<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -9330,7 +9330,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask8x64(a);
         self.combine_mask8x32(self.reverse_mask8x32(a1), self.reverse_mask8x32(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: u8x64<Self>) -> mask8x64<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -10449,7 +10449,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask16x32(a);
         self.combine_mask16x16(self.reverse_mask16x16(a1), self.reverse_mask16x16(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: u16x32<Self>) -> mask16x32<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -11572,7 +11572,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask32x16(a);
         self.combine_mask32x8(self.reverse_mask32x8(a1), self.reverse_mask32x8(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: u32x16<Self>) -> mask32x16<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -13102,7 +13102,7 @@ pub trait Simd:
         let (a0, a1) = self.split_mask64x8(a);
         self.combine_mask64x4(self.reverse_mask64x4(a1), self.reverse_mask64x4(a0))
     }
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: u64x8<Self>) -> mask64x8<Self>;
     #[doc = "Select elements from `b` and `c` based on the mask operand `a`.\n\nThis operation's behavior is unspecified if a was constructed from signed integer lanes that are neither all-zeroes (integer value 0) nor all-ones (integer value -1). See the [`Select`] trait's documentation for more information."]
     #[inline(always)]
@@ -14239,7 +14239,7 @@ pub trait SimdMask<S: Simd>:
     fn rotate_elements_right<const OFFSET: usize>(self) -> Self;
     #[doc = "Reverse the order of the mask's logical lanes."]
     fn reverse(self) -> Self;
-    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce false."]
+    #[doc = "Dynamically select this mask's logical lanes.\n\nThe `indices` operand is an unsigned integer vector with the same lane width and lane count as the mask. For each output lane, index values within `0..Self::LEN` select the corresponding lane of this mask. Out-of-range indices produce arbitrary mask lane values."]
     fn swizzle_dyn(self, indices: impl SimdInto<Self::UInts, S>) -> Self;
     #[doc = "Compare two vectors element-wise for equality.\n\nReturns a mask where each logical lane is true if the corresponding elements are equal, and false if not."]
     fn simd_eq(self, rhs: impl SimdInto<Self, S>) -> Self;

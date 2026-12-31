@@ -2644,8 +2644,7 @@ impl Simd for Avx512 {
             ) -> mask8x16<Avx512> {
                 let indices = indices.into();
                 let source = _mm_movm_epi8(a.val);
-                let valid = _mm_cmplt_epu8_mask(indices, _mm_set1_epi8(16));
-                let selected = _mm_maskz_permutexvar_epi8(valid, indices, source);
+                let selected = _mm_permutexvar_epi8(indices, source);
                 mask8x16 {
                     val: _mm_movepi8_mask(selected),
                     simd: token,
@@ -4158,8 +4157,7 @@ impl Simd for Avx512 {
             ) -> mask16x8<Avx512> {
                 let indices = indices.into();
                 let source = _mm_movm_epi16(a.val);
-                let valid = _mm_cmplt_epu16_mask(indices, _mm_set1_epi16(8));
-                let selected = _mm_maskz_permutexvar_epi16(valid, indices, source);
+                let selected = _mm_permutexvar_epi16(indices, source);
                 mask16x8 {
                     val: _mm_movepi16_mask(selected),
                     simd: token,
@@ -5638,8 +5636,7 @@ impl Simd for Avx512 {
                 let indices: __m128i = indices.into();
                 let indices = _mm256_zextsi128_si256(indices);
                 let source = _mm256_movm_epi32(a.val);
-                let valid = _mm256_cmplt_epu32_mask(indices, _mm256_set1_epi32(4));
-                let selected = _mm256_maskz_permutexvar_epi32(valid, indices, source);
+                let selected = _mm256_permutexvar_epi32(indices, source);
                 mask32x4 {
                     val: _mm256_movepi32_mask(selected),
                     simd: token,
@@ -7654,8 +7651,7 @@ impl Simd for Avx512 {
                 let indices: __m128i = indices.into();
                 let indices = _mm256_zextsi128_si256(indices);
                 let source = _mm256_movm_epi64(a.val);
-                let valid = _mm256_cmplt_epu64_mask(indices, _mm256_set1_epi64x(2));
-                let selected = _mm256_maskz_permutexvar_epi64(valid, indices, source);
+                let selected = _mm256_permutexvar_epi64(indices, source);
                 mask64x2 {
                     val: _mm256_movepi64_mask(selected),
                     simd: token,
@@ -9906,8 +9902,7 @@ impl Simd for Avx512 {
             ) -> mask8x32<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi8(a.val);
-                let valid = _mm256_cmplt_epu8_mask(indices, _mm256_set1_epi8(32));
-                let selected = _mm256_maskz_permutexvar_epi8(valid, indices, source);
+                let selected = _mm256_permutexvar_epi8(indices, source);
                 mask8x32 {
                     val: _mm256_movepi8_mask(selected),
                     simd: token,
@@ -11414,8 +11409,7 @@ impl Simd for Avx512 {
             ) -> mask16x16<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi16(a.val);
-                let valid = _mm256_cmplt_epu16_mask(indices, _mm256_set1_epi16(16));
-                let selected = _mm256_maskz_permutexvar_epi16(valid, indices, source);
+                let selected = _mm256_permutexvar_epi16(indices, source);
                 mask16x16 {
                     val: _mm256_movepi16_mask(selected),
                     simd: token,
@@ -12871,8 +12865,7 @@ impl Simd for Avx512 {
             ) -> mask32x8<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi32(a.val);
-                let valid = _mm256_cmplt_epu32_mask(indices, _mm256_set1_epi32(8));
-                let selected = _mm256_maskz_permutexvar_epi32(valid, indices, source);
+                let selected = _mm256_permutexvar_epi32(indices, source);
                 mask32x8 {
                     val: _mm256_movepi32_mask(selected),
                     simd: token,
@@ -14862,8 +14855,7 @@ impl Simd for Avx512 {
             ) -> mask64x4<Avx512> {
                 let indices = indices.into();
                 let source = _mm256_movm_epi64(a.val);
-                let valid = _mm256_cmplt_epu64_mask(indices, _mm256_set1_epi64x(4));
-                let selected = _mm256_maskz_permutexvar_epi64(valid, indices, source);
+                let selected = _mm256_permutexvar_epi64(indices, source);
                 mask64x4 {
                     val: _mm256_movepi64_mask(selected),
                     simd: token,
@@ -17131,8 +17123,7 @@ impl Simd for Avx512 {
             ) -> mask8x64<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi8(a.val);
-                let valid = _mm512_cmplt_epu8_mask(indices, _mm512_set1_epi8(64));
-                let selected = _mm512_maskz_permutexvar_epi8(valid, indices, source);
+                let selected = _mm512_permutexvar_epi8(indices, source);
                 mask8x64 {
                     val: _mm512_movepi8_mask(selected),
                     simd: token,
@@ -18660,8 +18651,7 @@ impl Simd for Avx512 {
             ) -> mask16x32<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi16(a.val);
-                let valid = _mm512_cmplt_epu16_mask(indices, _mm512_set1_epi16(32));
-                let selected = _mm512_maskz_permutexvar_epi16(valid, indices, source);
+                let selected = _mm512_permutexvar_epi16(indices, source);
                 mask16x32 {
                     val: _mm512_movepi16_mask(selected),
                     simd: token,
@@ -20150,8 +20140,7 @@ impl Simd for Avx512 {
             ) -> mask32x16<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi32(a.val);
-                let valid = _mm512_cmplt_epu32_mask(indices, _mm512_set1_epi32(16));
-                let selected = _mm512_maskz_permutexvar_epi32(valid, indices, source);
+                let selected = _mm512_permutexvar_epi32(indices, source);
                 mask32x16 {
                     val: _mm512_movepi32_mask(selected),
                     simd: token,
@@ -22145,8 +22134,7 @@ impl Simd for Avx512 {
             ) -> mask64x8<Avx512> {
                 let indices = indices.into();
                 let source = _mm512_movm_epi64(a.val);
-                let valid = _mm512_cmplt_epu64_mask(indices, _mm512_set1_epi64(8));
-                let selected = _mm512_maskz_permutexvar_epi64(valid, indices, source);
+                let selected = _mm512_permutexvar_epi64(indices, source);
                 mask64x8 {
                     val: _mm512_movepi64_mask(selected),
                     simd: token,

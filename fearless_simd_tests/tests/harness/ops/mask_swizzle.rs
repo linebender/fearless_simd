@@ -12,7 +12,8 @@ fn swizzle_dyn_mask8x16<S: Simd>(simd: S) {
         &[15, 0, 3, 2, 3, 16, 255, 127, 8, 7, 4, 1, 14, 13, 12, 128],
     );
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x240b);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x7f1f, 0x240b);
     let lanes: [i8; 16] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -28,7 +29,8 @@ fn swizzle_dyn_mask8x32<S: Simd>(simd: S) {
         ],
     );
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0xab86_241d);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0xffff_7f1f, 0xab86_241d);
     let lanes: [i8; 32] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -45,7 +47,11 @@ fn swizzle_dyn_mask8x64<S: Simd>(simd: S) {
         ],
     );
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0xe246_8acf_7357_0b1f);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(
+        result.to_bitmask() & 0xffff_ffff_ffff_7f1f,
+        0xe246_8acf_7357_0b1f
+    );
     let lanes: [i8; 64] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -55,7 +61,8 @@ fn swizzle_dyn_mask16x8<S: Simd>(simd: S) {
     let mask = mask16x8::from_bitmask(simd, 0x96);
     let indices = u16x8::from_slice(simd, &[7, 0, 1, 8, u16::MAX, 3, 3, 32767]);
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x5);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x67, 0x5);
     let lanes: [i16; 8] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -68,7 +75,8 @@ fn swizzle_dyn_mask16x16<S: Simd>(simd: S) {
         &[15, 0, 1, 16, u16::MAX, 3, 3, 32767, 8, 7, 6, 5, 4, 2, 2, 14],
     );
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x7961);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0xff67, 0x7961);
     let lanes: [i16; 16] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -114,7 +122,8 @@ fn swizzle_dyn_mask16x32<S: Simd>(simd: S) {
         ],
     );
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x4246_090b);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0xffff_7f1f, 0x4246_090b);
     let lanes: [i16; 32] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -124,7 +133,8 @@ fn swizzle_dyn_mask32x4<S: Simd>(simd: S) {
     let mask = mask32x4::from_bitmask(simd, 0xb);
     let indices = u32x4::from_slice(simd, &[3, 0, 4, u32::MAX]);
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x3);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x3, 0x3);
     let lanes: [i32; 4] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -134,7 +144,8 @@ fn swizzle_dyn_mask32x8<S: Simd>(simd: S) {
     let mask = mask32x8::from_bitmask(simd, 0xb5);
     let indices = u32x8::from_slice(simd, &[7, 0, 6, 8, u32::MAX, 2, 2, 0x8000_0000]);
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x63);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x67, 0x63);
     let lanes: [i32; 8] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -164,7 +175,8 @@ fn swizzle_dyn_mask32x16<S: Simd>(simd: S) {
         ],
     );
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x3);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x7f67, 0x3);
     let lanes: [i32; 16] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
@@ -174,17 +186,18 @@ fn swizzle_dyn_mask64x2<S: Simd>(simd: S) {
     let mask = mask64x2::from_bitmask(simd, 0b10);
     let indices = u64x2::from_slice(simd, &[2, 1]);
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x2);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x2, 0x2);
     let lanes: [i64; 2] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 
     let swapped = mask.swizzle_dyn(u64x2::from_slice(simd, &[1, 0]));
     assert_eq!(swapped.to_bitmask(), 0x1);
 
-    // A nonzero high dword makes the index out of range even when the low
-    // dword would otherwise name a selected lane.
+    // A nonzero high dword is out of range; the result is arbitrary but canonical.
     let high_dword = mask.swizzle_dyn(u64x2::from_slice(simd, &[1_u64 << 32, u64::MAX]));
-    assert_eq!(high_dword.to_bitmask(), 0);
+    let high_lanes: [i64; 2] = high_dword.into();
+    assert!(high_lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
 
 #[simd_test]
@@ -192,14 +205,17 @@ fn swizzle_dyn_mask64x4<S: Simd>(simd: S) {
     let mask = mask64x4::from_bitmask(simd, 0b1010);
     let indices = u64x4::from_slice(simd, &[3, 0, 4, u64::MAX]);
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0x1);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0x3, 0x1);
     let lanes: [i64; 4] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 
-    // A nonzero high dword makes the index out of range even when the low
-    // dword would otherwise name a selected lane.
+    // A nonzero high dword is out of range; out-of-range lanes are arbitrary,
+    // but the in-range lanes still select lane zero.
     let high_dword = mask.swizzle_dyn(u64x4::from_slice(simd, &[1_u64 << 32, u64::MAX, 0, 0]));
-    assert_eq!(high_dword.to_bitmask(), 0);
+    assert_eq!(high_dword.to_bitmask() & 0xc, 0);
+    let high_lanes: [i64; 4] = high_dword.into();
+    assert!(high_lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }
 
 #[simd_test]
@@ -207,7 +223,8 @@ fn swizzle_dyn_mask64x8<S: Simd>(simd: S) {
     let mask = mask64x8::from_bitmask(simd, 0xa5);
     let indices = u64x8::from_slice(simd, &[7, 0, 8, 6, 63, u64::MAX, 2, 2]);
     let result = mask.swizzle_dyn(indices);
-    assert_eq!(result.to_bitmask(), 0xc3);
+    // Out-of-range indices produce arbitrary lanes; check the in-range lanes.
+    assert_eq!(result.to_bitmask() & 0xcb, 0xc3);
     let lanes: [i64; 8] = result.into();
     assert!(lanes.iter().all(|&lane| lane == 0 || lane == -1));
 }

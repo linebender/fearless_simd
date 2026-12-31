@@ -2426,7 +2426,7 @@ impl Simd for Avx2 {
     #[inline(always)]
     fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x16(a));
-        let result = self.swizzle_dyn_precise_u8x16(bytes, Bytes::to_bytes(indices));
+        let result = self.swizzle_dyn_u8x16(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x16(Bytes::from_bytes(result))
     }
     #[inline(always)]
@@ -3964,10 +3964,7 @@ impl Simd for Avx2 {
                 let scaled = _mm_slli_epi16(indices, 1);
                 let expand = _mm_setr_epi8(0, 0, 2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 12, 12, 14, 14);
                 let controls = _mm_shuffle_epi8(scaled, expand);
-                let selected = _mm_shuffle_epi8(a.into(), controls);
-                let out_of_range = _mm_subs_epu16(indices, _mm_set1_epi16(7));
-                let valid = _mm_cmpeq_epi16(out_of_range, _mm_setzero_si128());
-                _mm_and_si128(selected, valid).simd_into(token)
+                _mm_shuffle_epi8(a.into(), controls).simd_into(token)
             }
         );
         kernel(self, a, indices)
@@ -5468,12 +5465,8 @@ impl Simd for Avx2 {
             #[inline(always)]
             fn kernel(token: Avx2, a: mask32x4<Avx2>, indices: u32x4<Avx2>) -> mask32x4<Avx2> {
                 let indices: __m128i = indices.into();
-                let scaled = _mm_slli_epi32(indices, 2);
-                let expand = _mm_setr_epi8(0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 12, 12, 12, 12);
-                let controls = _mm_shuffle_epi8(scaled, expand);
-                let selected = _mm_shuffle_epi8(a.into(), controls);
-                let valid = _mm_cmpeq_epi32(_mm_min_epu32(indices, _mm_set1_epi32(3)), indices);
-                _mm_and_si128(selected, valid).simd_into(token)
+                let selected = _mm_permutevar_ps(_mm_castsi128_ps(a.into()), indices);
+                _mm_castps_si128(selected).simd_into(token)
             }
         );
         kernel(self, a, indices)
@@ -7588,13 +7581,10 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x2<Avx2>, indices: u64x2<Avx2>) -> mask64x2<Avx2> {
-                let table = token.splat_u64x2(token.to_bitmask_mask64x2(a) as u64);
-                let indices: u64x2<Avx2> = indices.bitcast();
-                let shifted = token.shrv_u64x2(table, indices);
-                let one = token.splat_u64x2(1);
-                let bit: u64x2<Avx2> = token.and_u64x2(shifted, one);
-                let bit: i64x2<Avx2> = bit.bitcast();
-                token.from_vector_mask64x2(token.neg_i64x2(bit))
+                let indices: __m128i = indices.into();
+                let controls = _mm_slli_epi64::<1>(indices);
+                let selected = _mm_permutevar_pd(_mm_castsi128_pd(a.into()), controls);
+                _mm_castpd_si128(selected).simd_into(token)
             }
         );
         kernel(self, a, indices)
@@ -9963,7 +9953,7 @@ impl Simd for Avx2 {
     #[inline(always)]
     fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x32(a));
-        let result = self.swizzle_dyn_precise_u8x32(bytes, Bytes::to_bytes(indices));
+        let result = self.swizzle_dyn_u8x32(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x32(Bytes::from_bytes(result))
     }
     #[inline(always)]
@@ -11426,7 +11416,6 @@ impl Simd for Avx2 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: u16x16<Self>) -> mask16x16<Self> {
-        let valid = self.simd_lt_u16x16(indices, self.splat_u16x16(16usize as u16));
         let scaled = self.shl_u16x16(indices, 1u32);
         let pattern = [
             0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
@@ -11437,8 +11426,7 @@ impl Simd for Avx2 {
         let bytes = Bytes::to_bytes(self.to_vector_mask16x16(a));
         let result = self.swizzle_dyn_u8x32(bytes, controls);
         let result: u16x16<_> = Bytes::from_bytes(result);
-        let valid: u16x16<_> = self.to_vector_mask16x16(valid).bitcast();
-        let result: i16x16<_> = self.and_u16x16(result, valid).bitcast();
+        let result: i16x16<_> = result.bitcast();
         self.from_vector_mask16x16(result)
     }
     #[inline(always)]
@@ -12943,11 +12931,7 @@ impl Simd for Avx2 {
             #[inline(always)]
             fn kernel(token: Avx2, a: mask32x8<Avx2>, indices: u32x8<Avx2>) -> mask32x8<Avx2> {
                 let indices: __m256i = indices.into();
-                let max_valid = _mm256_set1_epi32(7usize as i32);
-                let clamped = _mm256_min_epu32(indices, max_valid);
-                let valid = _mm256_cmpeq_epi32(clamped, indices);
-                let selected = _mm256_permutevar8x32_epi32(a.into(), indices);
-                _mm256_and_si256(selected, valid).simd_into(token)
+                _mm256_permutevar8x32_epi32(a.into(), indices).simd_into(token)
             }
         );
         kernel(self, a, indices)
@@ -15045,13 +15029,10 @@ impl Simd for Avx2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Avx2, a: mask64x4<Avx2>, indices: u64x4<Avx2>) -> mask64x4<Avx2> {
-                let table = token.splat_u64x4(token.to_bitmask_mask64x4(a) as u64);
-                let indices: u64x4<Avx2> = indices.bitcast();
-                let shifted = token.shrv_u64x4(table, indices);
-                let one = token.splat_u64x4(1);
-                let bit: u64x4<Avx2> = token.and_u64x4(shifted, one);
-                let bit: i64x4<Avx2> = bit.bitcast();
-                token.from_vector_mask64x4(token.neg_i64x4(bit))
+                let indices: __m256i = indices.into();
+                let low = _mm256_shuffle_epi32::<0xA0>(indices);
+                let controls = _mm256_add_epi32(low, low);
+                _mm256_permutevar8x32_epi32(a.into(), controls).simd_into(token)
             }
         );
         kernel(self, a, indices)

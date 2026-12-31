@@ -1335,8 +1335,9 @@ pub(crate) fn mask_swizzle_generic_method(op: Op, vec_ty: &VecType) -> TokenStre
 /// Implement dynamic mask lane selection for lanes wider than one byte by expanding each
 /// output lane's index into a byte control repeated across the lane, then using the backend's
 /// byte swizzle. Every byte of a mask lane is identical, so the repeated control only needs
-/// to select the first byte of the source lane. Out-of-range controls can select arbitrary
-/// bytes, so the result is masked by the original index validity mask.
+/// to select the first byte of the source lane. Out-of-range controls may select arbitrary
+/// bytes, but each source mask byte is canonical (zero or all-ones), so the repeated result
+/// is still a canonical mask lane.
 pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream {
     assert_eq!(vec_ty.scalar, ScalarType::Mask);
     assert!(matches!(vec_ty.scalar_bits, 16 | 32 | 64));
@@ -1346,20 +1347,12 @@ pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream
     let uint_rust = uint_ty.rust();
     let int_ty = vec_ty.cast(ScalarType::Int);
     let int_rust = int_ty.rust();
-    let unsigned_scalar = ScalarType::Unsigned.rust(vec_ty.scalar_bits);
-    let mask_ty = vec_ty.mask_ty();
-    let to_mask_vector = generic_op_name("to_vector", &mask_ty);
     let to_vector = generic_op_name("to_vector", vec_ty);
     let from_vector = generic_op_name("from_vector", vec_ty);
-    let splat = generic_op_name("splat", &uint_ty);
-    let simd_lt = generic_op_name("simd_lt", &uint_ty);
     let shl = generic_op_name("shl", &uint_ty);
-    let and = generic_op_name("and", &uint_ty);
     let swizzle_within = generic_op_name("swizzle_dyn_within_blocks", &bytes_ty);
     let swizzle = generic_op_name("swizzle_dyn", &bytes_ty);
 
-    let len = vec_ty.len;
-    let limit = quote! { #len as #unsigned_scalar };
     let bytes_per_lane = vec_ty.scalar_bits / 8;
     let shift = bytes_per_lane.trailing_zeros();
     let mut pattern = Vec::new();
@@ -1375,25 +1368,21 @@ pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream
 
     quote! {
         #method_sig {
-            let valid = self.#simd_lt(indices, self.#splat(#limit));
             let scaled = self.#shl(indices, #shift);
             let pattern = [#(#pattern),*].simd_into(self);
             let controls = self.#swizzle_within(Bytes::to_bytes(scaled), pattern);
             let bytes = Bytes::to_bytes(self.#to_vector(a));
-            // Out-of-range controls may select any byte. The swizzle is safe for them, and
-            // masking the result by the original validity mask keeps only in-range lanes.
             let result = self.#swizzle(bytes, controls);
             let result: #uint_rust<_> = Bytes::from_bytes(result);
-            let valid: #uint_rust<_> = self.#to_mask_vector(valid).bitcast();
-            let result: #int_rust<_> = self.#and(result, valid).bitcast();
+            let result: #int_rust<_> = result.bitcast();
             self.#from_vector(result)
         }
     }
 }
 
-/// Implement dynamic byte-lane mask selection with the backend's precise byte swizzle. Mask
-/// bytes are canonical zero/all-ones values, so this preserves canonical mask lanes and gets
-/// out-of-range zeroing from the byte swizzle.
+/// Implement dynamic byte-lane mask selection with the backend's byte swizzle. Mask bytes are
+/// canonical zero/all-ones values, so any selected source byte or implementation-defined
+/// out-of-range byte still produces a canonical mask lane.
 pub(crate) fn mask_swizzle_bytes_method(op: Op, vec_ty: &VecType) -> TokenStream {
     assert_eq!(vec_ty.scalar, ScalarType::Mask);
     assert_eq!(vec_ty.scalar_bits, 8);
@@ -1401,7 +1390,7 @@ pub(crate) fn mask_swizzle_bytes_method(op: Op, vec_ty: &VecType) -> TokenStream
     let bytes_ty = vec_ty.bytes_ty();
     let to_vector = generic_op_name("to_vector", vec_ty);
     let from_vector = generic_op_name("from_vector", vec_ty);
-    let swizzle = generic_op_name("swizzle_dyn_precise", &bytes_ty);
+    let swizzle = generic_op_name("swizzle_dyn", &bytes_ty);
     quote! {
         #method_sig {
             let bytes = Bytes::to_bytes(self.#to_vector(a));

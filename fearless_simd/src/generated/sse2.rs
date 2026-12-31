@@ -2650,7 +2650,7 @@ impl Simd for Sse2 {
     #[inline(always)]
     fn swizzle_dyn_mask8x16(self, a: mask8x16<Self>, indices: u8x16<Self>) -> mask8x16<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x16(a));
-        let result = self.swizzle_dyn_precise_u8x16(bytes, Bytes::to_bytes(indices));
+        let result = self.swizzle_dyn_u8x16(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x16(Bytes::from_bytes(result))
     }
     #[inline(always)]
@@ -8194,7 +8194,7 @@ impl Simd for Sse2 {
     #[inline(always)]
     fn swizzle_dyn_mask8x32(self, a: mask8x32<Self>, indices: u8x32<Self>) -> mask8x32<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x32(a));
-        let result = self.swizzle_dyn_precise_u8x32(bytes, Bytes::to_bytes(indices));
+        let result = self.swizzle_dyn_u8x32(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x32(Bytes::from_bytes(result))
     }
     #[inline(always)]
@@ -9087,7 +9087,7 @@ impl Simd for Sse2 {
     #[inline(always)]
     fn swizzle_dyn_mask8x64(self, a: mask8x64<Self>, indices: u8x64<Self>) -> mask8x64<Self> {
         let bytes = Bytes::to_bytes(self.to_vector_mask8x64(a));
-        let result = self.swizzle_dyn_precise_u8x64(bytes, Bytes::to_bytes(indices));
+        let result = self.swizzle_dyn_u8x64(bytes, Bytes::to_bytes(indices));
         self.from_vector_mask8x64(Bytes::from_bytes(result))
     }
     #[inline(always)]
