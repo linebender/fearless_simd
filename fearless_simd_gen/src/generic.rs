@@ -1332,6 +1332,56 @@ pub(crate) fn mask_swizzle_generic_method(op: Op, vec_ty: &VecType) -> TokenStre
     }
 }
 
+/// Implement dynamic mask lane selection for lanes wider than one byte by expanding each
+/// output lane's index into a byte control repeated across the lane, then using the backend's
+/// precise byte swizzle. Every byte of a mask lane is identical, so the repeated control only
+/// needs to select the first byte of the source lane.
+pub(crate) fn mask_swizzle_value_method(op: Op, vec_ty: &VecType) -> TokenStream {
+    assert_eq!(vec_ty.scalar, ScalarType::Mask);
+    assert!(matches!(vec_ty.scalar_bits, 16 | 32 | 64));
+    let method_sig = op.simd_trait_method_sig(vec_ty);
+    let bytes_ty = vec_ty.bytes_ty();
+    let uint_ty = vec_ty.reinterpret(ScalarType::Unsigned, vec_ty.scalar_bits);
+    let unsigned_scalar = ScalarType::Unsigned.rust(vec_ty.scalar_bits);
+    let to_vector = generic_op_name("to_vector", vec_ty);
+    let from_vector = generic_op_name("from_vector", vec_ty);
+    let splat = generic_op_name("splat", &uint_ty);
+    let simd_lt = generic_op_name("simd_lt", &uint_ty);
+    let shl = generic_op_name("shl", &uint_ty);
+    let select = generic_op_name("select", &uint_ty);
+    let swizzle_within = generic_op_name("swizzle_dyn_within_blocks", &bytes_ty);
+    let swizzle_precise = generic_op_name("swizzle_dyn_precise", &bytes_ty);
+
+    let len = vec_ty.len;
+    let limit = quote! { #len as #unsigned_scalar };
+    let bytes_per_lane = vec_ty.scalar_bits / 8;
+    let shift = bytes_per_lane.trailing_zeros();
+    let mut pattern = Vec::new();
+    for _ in 0..vec_ty.n_bits() / 128 {
+        for lane in 0..16 / bytes_per_lane {
+            let offset = lane * bytes_per_lane;
+            pattern.extend(std::iter::repeat_n(
+                u8::try_from(offset).unwrap(),
+                bytes_per_lane,
+            ));
+        }
+    }
+
+    quote! {
+        #method_sig {
+            let indices = indices.cast_unsigned();
+            let valid = self.#simd_lt(indices, self.#splat(#limit));
+            let scaled = self.#shl(indices, #shift);
+            let controls = self.#select(valid, scaled, self.#splat(#unsigned_scalar::MAX));
+            let pattern = [#(#pattern),*].simd_into(self);
+            let controls = self.#swizzle_within(Bytes::to_bytes(controls), pattern);
+            let bytes = Bytes::to_bytes(self.#to_vector(a));
+            let result = self.#swizzle_precise(bytes, controls);
+            self.#from_vector(Bytes::from_bytes(result))
+        }
+    }
+}
+
 /// Implement dynamic byte-lane mask selection with the backend's precise byte swizzle. Mask
 /// bytes are canonical zero/all-ones values, so this preserves canonical mask lanes and gets
 /// out-of-range zeroing from the byte swizzle.

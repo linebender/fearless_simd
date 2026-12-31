@@ -13,8 +13,8 @@ use crate::generic::{
     generic_mask_from_vector, generic_mask_set, generic_mask_to_vector, generic_op,
     generic_op_name, generic_round, generic_saturating_abs_neg, generic_to_degrees_radians,
     integer_lane_mask_rotate, integer_lane_mask_splat_arg, mask_swizzle_bytes_method,
-    mask_swizzle_generic_method, recursive_swizzle_dyn_precise_body, reverse_method,
-    reverse_vector_mask_method,
+    mask_swizzle_generic_method, mask_swizzle_value_method, recursive_swizzle_dyn_precise_body,
+    reverse_method, reverse_vector_mask_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -2649,6 +2649,9 @@ impl X86 {
             });
         }
 
+        if *self != Self::Sse2 {
+            return mask_swizzle_value_method(op, vec_ty);
+        }
         mask_swizzle_generic_method(op, vec_ty)
     }
 

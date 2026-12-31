@@ -2478,18 +2478,18 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask16x8(self, a: mask16x8<Self>, indices: i16x8<Self>) -> mask16x8<Self> {
-        let bits = self.to_bitmask_mask16x8(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 8usize {
-            let index = indices[lane] as u16 as usize;
-            if index < 8usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask16x8(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u16x8(indices, self.splat_u16x8(8usize as u16));
+        let scaled = self.shl_u16x8(indices, 1u32);
+        let controls = self.select_u16x8(valid, scaled, self.splat_u16x8(u16::MAX));
+        let pattern = [
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask16x8(a));
+        let result = self.swizzle_dyn_precise_u8x16(bytes, controls);
+        self.from_vector_mask16x8(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn select_mask16x8(
@@ -3341,18 +3341,18 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask32x4(self, a: mask32x4<Self>, indices: i32x4<Self>) -> mask32x4<Self> {
-        let bits = self.to_bitmask_mask32x4(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 4usize {
-            let index = indices[lane] as u32 as usize;
-            if index < 4usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask32x4(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u32x4(indices, self.splat_u32x4(4usize as u32));
+        let scaled = self.shl_u32x4(indices, 2u32);
+        let controls = self.select_u32x4(valid, scaled, self.splat_u32x4(u32::MAX));
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask32x4(a));
+        let result = self.swizzle_dyn_precise_u8x16(bytes, controls);
+        self.from_vector_mask32x4(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn select_mask32x4(
@@ -4552,18 +4552,18 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: i64x2<Self>) -> mask64x2<Self> {
-        let bits = self.to_bitmask_mask64x2(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 2usize {
-            let index = indices[lane] as u64 as usize;
-            if index < 2usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask64x2(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u64x2(indices, self.splat_u64x2(2usize as u64));
+        let scaled = self.shl_u64x2(indices, 3u32);
+        let controls = self.select_u64x2(valid, scaled, self.splat_u64x2(u64::MAX));
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask64x2(a));
+        let result = self.swizzle_dyn_precise_u8x16(bytes, controls);
+        self.from_vector_mask64x2(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn select_mask64x2(
@@ -5194,18 +5194,19 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask16x16(self, a: mask16x16<Self>, indices: i16x16<Self>) -> mask16x16<Self> {
-        let bits = self.to_bitmask_mask16x16(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 16usize {
-            let index = indices[lane] as u16 as usize;
-            if index < 16usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask16x16(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u16x16(indices, self.splat_u16x16(16usize as u16));
+        let scaled = self.shl_u16x16(indices, 1u32);
+        let controls = self.select_u16x16(valid, scaled, self.splat_u16x16(u16::MAX));
+        let pattern = [
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask16x16(a));
+        let result = self.swizzle_dyn_precise_u8x32(bytes, controls);
+        self.from_vector_mask16x16(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn simd_ne_mask16x16(self, a: mask16x16<Self>, b: mask16x16<Self>) -> mask16x16<Self> {
@@ -5372,18 +5373,19 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask32x8(self, a: mask32x8<Self>, indices: i32x8<Self>) -> mask32x8<Self> {
-        let bits = self.to_bitmask_mask32x8(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 8usize {
-            let index = indices[lane] as u32 as usize;
-            if index < 8usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask32x8(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u32x8(indices, self.splat_u32x8(8usize as u32));
+        let scaled = self.shl_u32x8(indices, 2u32);
+        let controls = self.select_u32x8(valid, scaled, self.splat_u32x8(u32::MAX));
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask32x8(a));
+        let result = self.swizzle_dyn_precise_u8x32(bytes, controls);
+        self.from_vector_mask32x8(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn simd_ne_mask32x8(self, a: mask32x8<Self>, b: mask32x8<Self>) -> mask32x8<Self> {
@@ -5623,18 +5625,19 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask64x4(self, a: mask64x4<Self>, indices: i64x4<Self>) -> mask64x4<Self> {
-        let bits = self.to_bitmask_mask64x4(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 4usize {
-            let index = indices[lane] as u64 as usize;
-            if index < 4usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask64x4(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u64x4(indices, self.splat_u64x4(4usize as u64));
+        let scaled = self.shl_u64x4(indices, 3u32);
+        let controls = self.select_u64x4(valid, scaled, self.splat_u64x4(u64::MAX));
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x32(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask64x4(a));
+        let result = self.swizzle_dyn_precise_u8x32(bytes, controls);
+        self.from_vector_mask64x4(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn simd_ne_mask64x4(self, a: mask64x4<Self>, b: mask64x4<Self>) -> mask64x4<Self> {
@@ -6167,18 +6170,21 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask16x32(self, a: mask16x32<Self>, indices: i16x32<Self>) -> mask16x32<Self> {
-        let bits = self.to_bitmask_mask16x32(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 32usize {
-            let index = indices[lane] as u16 as usize;
-            if index < 32usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask16x32(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u16x32(indices, self.splat_u16x32(32usize as u16));
+        let scaled = self.shl_u16x32(indices, 1u32);
+        let controls = self.select_u16x32(valid, scaled, self.splat_u16x32(u16::MAX));
+        let pattern = [
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+            0u8, 0u8, 2u8, 2u8, 4u8, 4u8, 6u8, 6u8, 8u8, 8u8, 10u8, 10u8, 12u8, 12u8, 14u8, 14u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask16x32(a));
+        let result = self.swizzle_dyn_precise_u8x64(bytes, controls);
+        self.from_vector_mask16x32(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn simd_ne_mask16x32(self, a: mask16x32<Self>, b: mask16x32<Self>) -> mask16x32<Self> {
@@ -6327,18 +6333,21 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask32x16(self, a: mask32x16<Self>, indices: i32x16<Self>) -> mask32x16<Self> {
-        let bits = self.to_bitmask_mask32x16(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 16usize {
-            let index = indices[lane] as u32 as usize;
-            if index < 16usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask32x16(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u32x16(indices, self.splat_u32x16(16usize as u32));
+        let scaled = self.shl_u32x16(indices, 2u32);
+        let controls = self.select_u32x16(valid, scaled, self.splat_u32x16(u32::MAX));
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+            0u8, 0u8, 0u8, 0u8, 4u8, 4u8, 4u8, 4u8, 8u8, 8u8, 8u8, 8u8, 12u8, 12u8, 12u8, 12u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask32x16(a));
+        let result = self.swizzle_dyn_precise_u8x64(bytes, controls);
+        self.from_vector_mask32x16(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn simd_ne_mask32x16(self, a: mask32x16<Self>, b: mask32x16<Self>) -> mask32x16<Self> {
@@ -6550,18 +6559,21 @@ impl Simd for WasmSimd128 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask64x8(self, a: mask64x8<Self>, indices: i64x8<Self>) -> mask64x8<Self> {
-        let bits = self.to_bitmask_mask64x8(a);
-        let indices = indices.to_array();
-        let mut result = 0u64;
-        let mut lane = 0usize;
-        while lane < 8usize {
-            let index = indices[lane] as u64 as usize;
-            if index < 8usize && ((bits >> index) & 1) != 0 {
-                result |= 1u64 << lane;
-            }
-            lane += 1;
-        }
-        self.from_bitmask_mask64x8(result)
+        let indices = indices.cast_unsigned();
+        let valid = self.simd_lt_u64x8(indices, self.splat_u64x8(8usize as u64));
+        let scaled = self.shl_u64x8(indices, 3u32);
+        let controls = self.select_u64x8(valid, scaled, self.splat_u64x8(u64::MAX));
+        let pattern = [
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 0u8, 0u8, 0u8,
+            0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+        ]
+        .simd_into(self);
+        let controls = self.swizzle_dyn_within_blocks_u8x64(Bytes::to_bytes(controls), pattern);
+        let bytes = Bytes::to_bytes(self.to_vector_mask64x8(a));
+        let result = self.swizzle_dyn_precise_u8x64(bytes, controls);
+        self.from_vector_mask64x8(Bytes::from_bytes(result))
     }
     #[inline(always)]
     fn simd_ne_mask64x8(self, a: mask64x8<Self>, b: mask64x8<Self>) -> mask64x8<Self> {
