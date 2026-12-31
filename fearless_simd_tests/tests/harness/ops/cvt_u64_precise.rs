@@ -174,7 +174,7 @@ fn cvt_u64_precise_f64_all_exponents_and_special_values<S: Simd>(simd: S) {
                 0x7fff_ffff_ffff_ffff,
                 0xffff_ffff_ffff_ffff,
             ];
-            for (group_index, bits) in boundary_bits.chunks_exact(8).enumerate() {
+            for (group_index, bits) in boundary_bits.as_chunks::<8>().0.iter().enumerate() {
                 let values: [f64; 8] = core::array::from_fn(|lane| f64::from_bits(bits[lane]));
                 let expected = values.map(|value| value as u64);
                 let result = f64x8::from_slice(simd, &values).to_int_precise::<u64x8<_>>();

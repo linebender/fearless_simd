@@ -143,8 +143,8 @@ fn cvt_f64_i64_u64_adversarial<S: Simd>(simd: S) {
                 0x5555_aaaa_ffff_0001,
                 0xaaaa_5555_0000_ffff,
             ];
-            for (group_index, values) in unsigned_boundaries.chunks_exact(4).enumerate() {
-                let values = [values[0], values[1], values[2], values[3]];
+            for (group_index, values) in unsigned_boundaries.as_chunks::<4>().0.iter().enumerate() {
+                let values = *values;
                 let expected = values.map(u64_to_f64_bits);
 
                 let result_x4 = u64x4::from_slice(simd, &values).to_float::<f64x4<_>>();
@@ -192,8 +192,8 @@ fn cvt_f64_i64_u64_adversarial<S: Simd>(simd: S) {
                 0x5555_aaaa_ffff_0001,
                 -0x5555_aaaa_ffff_0001,
             ];
-            for (group_index, values) in signed_boundaries.chunks_exact(4).enumerate() {
-                let values = [values[0], values[1], values[2], values[3]];
+            for (group_index, values) in signed_boundaries.as_chunks::<4>().0.iter().enumerate() {
+                let values = *values;
                 let expected = values.map(i64_to_f64_bits);
 
                 let result_x4 = i64x4::from_slice(simd, &values).to_float::<f64x4<_>>();
