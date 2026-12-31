@@ -2631,6 +2631,26 @@ impl X86 {
             });
         }
 
+        if *self == Self::Sse4_2 && vec_ty.scalar_bits == 64 && vec_ty.n_bits() == 128 {
+            // The two 64-bit mask lanes fit in one shuffle block. Select the first byte of
+            // each source lane and compare the indices as unsigned 64-bit integers.
+            return self.kernel_method(op, vec_ty, |token| {
+                quote! {
+                    let indices: __m128i = indices.into();
+                    let scaled = _mm_slli_epi64(indices, 3);
+                    let expand =
+                        _mm_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8);
+                    let controls = _mm_shuffle_epi8(scaled, expand);
+                    let selected = _mm_shuffle_epi8(a.into(), controls);
+                    let sign = _mm_set1_epi64x(i64::MIN);
+                    let biased = _mm_xor_si128(indices, sign);
+                    let limit = _mm_set1_epi64x((2u64 ^ 0x8000_0000_0000_0000) as i64);
+                    let valid = _mm_cmpgt_epi64(limit, biased);
+                    _mm_and_si128(selected, valid).simd_into(#token)
+                }
+            });
+        }
+
         if vec_ty.scalar_bits == 8 {
             if *self == Self::Sse4_2 && vec_ty.n_bits() == 512 {
                 let ty = vec_ty.rust();

@@ -7484,19 +7484,26 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn swizzle_dyn_mask64x2(self, a: mask64x2<Self>, indices: u64x2<Self>) -> mask64x2<Self> {
-        let valid = self.simd_lt_u64x2(indices, self.splat_u64x2(2usize as u64));
-        let scaled = self.shl_u64x2(indices, 3u32);
-        let pattern = [
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-        ]
-        .simd_into(self);
-        let controls = self.swizzle_dyn_within_blocks_u8x16(Bytes::to_bytes(scaled), pattern);
-        let bytes = Bytes::to_bytes(self.to_vector_mask64x2(a));
-        let result = self.swizzle_dyn_u8x16(bytes, controls);
-        let result: u64x2<_> = Bytes::from_bytes(result);
-        let valid: u64x2<_> = self.to_vector_mask64x2(valid).bitcast();
-        let result: i64x2<_> = self.and_u64x2(result, valid).bitcast();
-        self.from_vector_mask64x2(result)
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(
+                token: Sse4_2,
+                a: mask64x2<Sse4_2>,
+                indices: u64x2<Sse4_2>,
+            ) -> mask64x2<Sse4_2> {
+                let indices: __m128i = indices.into();
+                let scaled = _mm_slli_epi64(indices, 3);
+                let expand = _mm_setr_epi8(0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8);
+                let controls = _mm_shuffle_epi8(scaled, expand);
+                let selected = _mm_shuffle_epi8(a.into(), controls);
+                let sign = _mm_set1_epi64x(i64::MIN);
+                let biased = _mm_xor_si128(indices, sign);
+                let limit = _mm_set1_epi64x((2u64 ^ 0x8000_0000_0000_0000) as i64);
+                let valid = _mm_cmpgt_epi64(limit, biased);
+                _mm_and_si128(selected, valid).simd_into(token)
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn select_mask64x2(
