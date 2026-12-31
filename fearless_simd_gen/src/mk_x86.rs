@@ -5936,11 +5936,10 @@ impl X86 {
         }
 
         let native = match *self {
-            Self::Avx512 => match vec_ty.scalar_bits {
-                8 | 16 => matches!(vec_ty.n_bits(), 128 | 256 | 512),
-                32 | 64 => matches!(vec_ty.n_bits(), 256 | 512),
-                _ => false,
-            },
+            Self::Avx512 => {
+                matches!(vec_ty.scalar_bits, 8 | 16 | 32 | 64)
+                    && matches!(vec_ty.n_bits(), 128 | 256 | 512)
+            }
             Self::Avx2 => {
                 matches!(vec_ty.scalar_bits, 32 | 64) && matches!(vec_ty.n_bits(), 128 | 256)
             }
@@ -5956,12 +5955,60 @@ impl X86 {
         let wrapper = index_ty.aligned_wrapper();
         let len = vec_ty.len;
         let level = self.token();
+        let len_literal = match vec_ty.scalar_bits {
+            8 => Literal::u8_suffixed(len as u8),
+            16 => Literal::u16_suffixed(len as u16),
+            32 => Literal::u32_suffixed(len as u32),
+            64 => Literal::u64_suffixed(len as u64),
+            _ => unreachable!(),
+        };
 
         self.kernel_method(op, vec_ty, |token| {
             let source = quote! {
                 let source: #index_name<#level> = a.bitcast();
             };
             let permuted = match (*self, vec_ty.scalar_bits, vec_ty.n_bits()) {
+                // AVX-512 compares into mask registers and permutes both use port 5 on
+                // older Intel cores, bottlenecking at two cycles. Clamping instead lets
+                // the minimum use the other vector ports; the clamped index selects the
+                // first byte of a second, all-zero table. Keep compare-and-mask for
+                // 64-bit lanes, where Zen 4/5 prefer it and Intel ties.
+                (Self::Avx512, bits, n_bits) if precise && bits != 64 => {
+                    let suffix = match bits {
+                        8 => "epi8",
+                        16 => "epi16",
+                        32 => "epi32",
+                        _ => unreachable!(),
+                    };
+                    let min_suffix = match bits {
+                        8 => "epu8",
+                        16 => "epu16",
+                        32 => "epu32",
+                        _ => unreachable!(),
+                    };
+                    let min = intrinsic_ident("min", min_suffix, n_bits);
+                    let permute = intrinsic_ident("permutex2var", suffix, n_bits);
+                    let set1 = set1_intrinsic(&index_ty);
+                    let setzero = intrinsic_ident("setzero", coarse_type(&index_ty), n_bits);
+                    let len_splat = signed_literal(len as u64, bits as u32);
+                    quote! {
+                        let clamped = #min(indices.val.0, #set1(#len_splat));
+                        let permuted = #permute(source.val.0, clamped, #setzero());
+                    }
+                }
+                // AVX-512 has no 128-bit VPERMD/VPERMQ. A relaxed 32-bit shuffle can
+                // use AVX VPERMILPS, while 64-bit uses a concatenated pair of copies of
+                // the source through VPERMT2Q.
+                (Self::Avx512, 32, 128) => quote! {
+                    let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                        _mm_castsi128_ps(source.val.0),
+                        indices.val.0,
+                    ));
+                },
+                (Self::Avx512, 64, 128) => quote! {
+                    let permuted =
+                        _mm_permutex2var_epi64(source.val.0, indices.val.0, source.val.0);
+                },
                 (Self::Avx512, bits, n_bits) => {
                     let suffix = match bits {
                         8 => "epi8",
@@ -6009,14 +6056,8 @@ impl X86 {
                 },
                 _ => unreachable!(),
             };
-            let len_literal = match vec_ty.scalar_bits {
-                8 => Literal::u8_suffixed(len as u8),
-                16 => Literal::u16_suffixed(len as u16),
-                32 => Literal::u32_suffixed(len as u32),
-                64 => Literal::u64_suffixed(len as u64),
-                _ => unreachable!(),
-            };
-            let (validity, select) = if precise {
+            let needs_select = precise && !(*self == Self::Avx512 && vec_ty.scalar_bits != 64);
+            let (validity, select) = if needs_select {
                 if *self == Self::Avx512 {
                     (
                         quote! { let valid = indices.simd_lt(#len_literal); },
