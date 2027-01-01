@@ -366,7 +366,12 @@ fn mk_simd_base() -> TokenStream {
             ///
             /// For integer vectors this is the corresponding unsigned integer vector; for
             /// floating-point vectors this is their bit representation.
-            type Uints;
+            type Uints: SimdInt<
+                S,
+                ByteVector = Self::ByteVector,
+                Mask = Self::Mask,
+                Unsigned = Self::Uints,
+            >;
             /// This vector type's lane count. This is useful when you're
             /// working with a native-width vector (e.g. [`Simd::f32s`]) and
             /// want to process data in native-width chunks.
