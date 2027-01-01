@@ -13,7 +13,7 @@ use crate::generic::{
     generic_mask_from_vector, generic_mask_set, generic_mask_to_vector, generic_op,
     generic_op_name, generic_round, generic_saturating_abs_neg, generic_to_degrees_radians,
     integer_lane_mask_rotate, integer_lane_mask_splat_arg, recursive_swizzle_dyn_precise_body,
-    reverse_method, reverse_vector_mask_method,
+    reverse_method, reverse_vector_mask_method, shuffle_to_swizzle_method,
 };
 use crate::level::Level;
 use crate::ops::{
@@ -366,6 +366,7 @@ impl Level for X86 {
             OpSig::SwizzleDynWithinBlocks => self.handle_swizzle_dyn_within_blocks(op, vec_ty),
             OpSig::SwizzleDyn => self.handle_swizzle_dyn(op, vec_ty),
             OpSig::SwizzleDynPrecise => self.handle_swizzle_dyn_precise(op, vec_ty),
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => self.handle_shuffle_dyn(op, vec_ty),
             OpSig::ConcatSwizzleDyn => self.handle_concat_swizzle_dyn(op, vec_ty),
             OpSig::ConcatSwizzleDynPrecise => self.handle_concat_swizzle_dyn_precise(op, vec_ty),
             OpSig::Compress { .. } | OpSig::Expand { .. } => {
@@ -1346,6 +1347,239 @@ fn expand_16_control(block_bits: TokenStream) -> TokenStream {
         let high_control = high_control + high_base;
         let control = _mm_set_epi64x(high_control.cast_signed(), low_control.cast_signed());
     }
+}
+
+/// Convert 16-bit element indices into byte indices for an AVX2 shuffle.
+///
+/// AVX2 has native unsigned 16-bit minimum and packed 16-bit multiply, so each index is
+/// clamped (when precise) and converted to two byte indices with two vector instructions.
+fn avx2_shuffle_16_indices(
+    vec_ty: &VecType,
+    indices: &TokenStream,
+    precise: bool,
+    total_len: usize,
+    token: &Ident,
+    counter: &mut usize,
+) -> TokenStream {
+    if vec_ty.n_bits() > 256 {
+        let index_ty = vec_ty.cast(ScalarType::Unsigned);
+        let half_ty = VecType::new(ScalarType::Unsigned, 16, vec_ty.len / 2);
+        let half_bytes_ty = VecType::new(ScalarType::Unsigned, 8, vec_ty.bytes_ty().len / 2);
+        let split = generic_op_name("split", &index_ty);
+        let combine = generic_op_name("combine", &half_bytes_ty);
+        let low = format_ident!("shuffle_indices_low_{}", *counter);
+        *counter += 1;
+        let high = format_ident!("shuffle_indices_high_{}", *counter);
+        *counter += 1;
+        let low_bytes = format_ident!("shuffle_bytes_low_{}", *counter);
+        *counter += 1;
+        let high_bytes = format_ident!("shuffle_bytes_high_{}", *counter);
+        *counter += 1;
+        let low_converted = avx2_shuffle_16_indices(
+            &half_ty,
+            &quote! { #low },
+            precise,
+            total_len,
+            token,
+            counter,
+        );
+        let high_converted = avx2_shuffle_16_indices(
+            &half_ty,
+            &quote! { #high },
+            precise,
+            total_len,
+            token,
+            counter,
+        );
+        return quote! {{
+            let (#low, #high) = #token.#split(#indices);
+            let #low_bytes = #low_converted;
+            let #high_bytes = #high_converted;
+            #token.#combine(#low_bytes, #high_bytes)
+        }};
+    }
+
+    let index_ty = vec_ty.cast(ScalarType::Unsigned);
+    let index_name = index_ty.rust();
+    let index_wrapper = index_ty.aligned_wrapper();
+    let min = intrinsic_ident("min", "epu16", vec_ty.n_bits());
+    let mul = intrinsic_ident("mullo", "epi16", vec_ty.n_bits());
+    let add = intrinsic_ident("add", "epi16", vec_ty.n_bits());
+    let set1 = intrinsic_ident("set1", "epi16", vec_ty.n_bits());
+    let clamped = if precise {
+        let len = Literal::i16_suffixed(i16::try_from(total_len).unwrap());
+        quote! { let indices = #min(indices, #set1(#len)); }
+    } else {
+        TokenStream::new()
+    };
+    let coefficient = Literal::i16_suffixed(0x0202);
+    let offsets = Literal::i16_suffixed(0x0100);
+    quote! {{
+        let indices = (#indices).val.0;
+        #clamped
+        let converted = #add(
+            #mul(indices, #set1(#coefficient)),
+            #set1(#offsets),
+        );
+        let converted = #index_name {
+            val: #index_wrapper(converted),
+            simd: #token,
+        };
+        Bytes::to_bytes(converted)
+    }}
+}
+
+/// Convert element indices into byte indices for an SSE4.2 shuffle.
+///
+/// The 16/32-bit paths use packed multiply-add with native packed minimum for the precise
+/// clamp. The 64-bit path has no packed multiply or unsigned minimum, so it replicates each
+/// lane's low byte with PSHUFB, scales pairs of bytes with a 16-bit shift, and uses a bitmask
+/// comparison plus blend for the precise clamp.
+fn sse42_shuffle_indices(
+    vec_ty: &VecType,
+    indices: &TokenStream,
+    precise: bool,
+    total_len: usize,
+    token: &Ident,
+    counter: &mut usize,
+) -> TokenStream {
+    if vec_ty.n_bits() > 128 {
+        let index_ty = vec_ty.cast(ScalarType::Unsigned);
+        let half_ty = VecType::new(ScalarType::Unsigned, vec_ty.scalar_bits, vec_ty.len / 2);
+        let half_bytes_ty = VecType::new(ScalarType::Unsigned, 8, vec_ty.bytes_ty().len / 2);
+        let split = generic_op_name("split", &index_ty);
+        let combine = generic_op_name("combine", &half_bytes_ty);
+        let low = format_ident!("shuffle_indices_low_{}", *counter);
+        *counter += 1;
+        let high = format_ident!("shuffle_indices_high_{}", *counter);
+        *counter += 1;
+        let low_bytes = format_ident!("shuffle_bytes_low_{}", *counter);
+        *counter += 1;
+        let high_bytes = format_ident!("shuffle_bytes_high_{}", *counter);
+        *counter += 1;
+        let low_converted = sse42_shuffle_indices(
+            &half_ty,
+            &quote! { #low },
+            precise,
+            total_len,
+            token,
+            counter,
+        );
+        let high_converted = sse42_shuffle_indices(
+            &half_ty,
+            &quote! { #high },
+            precise,
+            total_len,
+            token,
+            counter,
+        );
+        return quote! {{
+            let (#low, #high) = #token.#split(#indices);
+            let #low_bytes = #low_converted;
+            let #high_bytes = #high_converted;
+            #token.#combine(#low_bytes, #high_bytes)
+        }};
+    }
+
+    let width = vec_ty.scalar_bits / 8;
+    if width == 1 {
+        return indices.clone();
+    }
+
+    let index_ty = vec_ty.cast(ScalarType::Unsigned);
+    let index_name = index_ty.rust();
+    let index_wrapper = index_ty.aligned_wrapper();
+    let bytes_ty = vec_ty.bytes_ty();
+    let bytes_name = bytes_ty.rust();
+    let bytes_wrapper = bytes_ty.aligned_wrapper();
+
+    let clamped = if precise {
+        match width {
+            2 => {
+                let len = Literal::i16_suffixed(i16::try_from(total_len).unwrap());
+                quote! {
+                    let indices = _mm_min_epu16(indices, _mm_set1_epi16(#len));
+                }
+            }
+            4 => {
+                let len = Literal::i32_suffixed(i32::try_from(total_len).unwrap());
+                quote! {
+                    let indices = _mm_min_epu32(indices, _mm_set1_epi32(#len));
+                }
+            }
+            8 => {
+                let invalid_mask = Literal::i64_suffixed(!i64::try_from(total_len - 1).unwrap());
+                let sentinel = Literal::i64_suffixed(i64::try_from(total_len).unwrap());
+                quote! {
+                    let outside = _mm_and_si128(indices, _mm_set1_epi64x(#invalid_mask));
+                    let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                    let indices = _mm_blendv_epi8(_mm_set1_epi64x(#sentinel), indices, valid);
+                }
+            }
+            _ => unreachable!(),
+        }
+    } else {
+        TokenStream::new()
+    };
+
+    let conversion = match width {
+        2 => {
+            let coefficient = Literal::i16_suffixed(0x0202);
+            let offsets = Literal::i16_suffixed(0x0100);
+            quote! {
+                let converted = _mm_add_epi16(
+                    _mm_mullo_epi16(indices, _mm_set1_epi16(#coefficient)),
+                    _mm_set1_epi16(#offsets),
+                );
+                let converted = #index_name {
+                    val: #index_wrapper(converted),
+                    simd: #token,
+                };
+                Bytes::to_bytes(converted)
+            }
+        }
+        4 => {
+            let coefficient = Literal::i32_suffixed(0x0404_0404);
+            let offsets = Literal::i32_suffixed(0x0302_0100);
+            quote! {
+                let converted = _mm_add_epi32(
+                    _mm_mullo_epi32(indices, _mm_set1_epi32(#coefficient)),
+                    _mm_set1_epi32(#offsets),
+                );
+                let converted = #index_name {
+                    val: #index_wrapper(converted),
+                    simd: #token,
+                };
+                Bytes::to_bytes(converted)
+            }
+        }
+        8 => {
+            let replicate_control = (0..16)
+                .map(|i| if i < 8 { 0_u8 } else { 8_u8 })
+                .map(|b| Literal::i8_suffixed(i8::try_from(b).unwrap()));
+            let offsets = (0..16)
+                .map(|i| (i % 8) as u8)
+                .map(|b| Literal::i8_suffixed(i8::try_from(b).unwrap()));
+            quote! {
+                let replicate_control = _mm_setr_epi8(#(#replicate_control),*);
+                let offsets = _mm_setr_epi8(#(#offsets),*);
+                let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                let scaled = _mm_slli_epi16::<3>(replicated);
+                let converted = _mm_add_epi8(scaled, offsets);
+                #bytes_name {
+                    val: #bytes_wrapper(converted),
+                    simd: #token,
+                }
+            }
+        }
+        _ => unreachable!(),
+    };
+
+    quote! {{
+        let indices = (#indices).val.0;
+        #clamped
+        #conversion
+    }}
 }
 
 impl X86 {
@@ -5494,6 +5728,441 @@ impl X86 {
             quote! {
                 #body
                 Bytes::from_bytes(result_bytes)
+            }
+        })
+    }
+
+    pub(crate) fn handle_avx2_shuffle_wide(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        let index_ty = vec_ty.cast(ScalarType::Unsigned);
+        let index_name = index_ty.rust();
+        let half_ty = VecType::new(ScalarType::Unsigned, vec_ty.scalar_bits, vec_ty.len / 2);
+        let half_name = half_ty.rust();
+        let split = generic_op_name("split", &index_ty);
+        let combine = generic_op_name("combine", &half_ty);
+        let level = self.token();
+        let total_len = vec_ty.len;
+        let (result_lo, result_hi, source_lo, source_hi, indices_lo, indices_hi) =
+            match vec_ty.scalar_bits {
+                32 => (
+                    format_ident!("shuffle_result_low"),
+                    format_ident!("shuffle_result_high"),
+                    format_ident!("shuffle_source_low"),
+                    format_ident!("shuffle_source_high"),
+                    format_ident!("shuffle_indices_low"),
+                    format_ident!("shuffle_indices_high"),
+                ),
+                64 => (
+                    format_ident!("shuffle_result_low"),
+                    format_ident!("shuffle_result_high"),
+                    format_ident!("shuffle_source_low"),
+                    format_ident!("shuffle_source_high"),
+                    format_ident!("shuffle_indices_low"),
+                    format_ident!("shuffle_indices_high"),
+                ),
+                _ => unreachable!(),
+            };
+        let make_half = |src_lo: &Ident, src_hi: &Ident, idx: &Ident| match vec_ty.scalar_bits {
+            32 => {
+                let valid = if precise {
+                    let invalid_mask =
+                        Literal::i32_suffixed(!(i32::try_from(total_len).unwrap() - 1));
+                    quote! {
+                        let valid = _mm256_cmpeq_epi32(
+                            _mm256_and_si256(
+                                #idx.val.0,
+                                _mm256_set1_epi32(#invalid_mask),
+                            ),
+                            _mm256_setzero_si256(),
+                        );
+                        let result = _mm256_and_si256(result, valid);
+                    }
+                } else {
+                    TokenStream::new()
+                };
+                quote! {{
+                    let low_candidate =
+                        _mm256_permutevar8x32_epi32(#src_lo.val.0, #idx.val.0);
+                    let high_candidate =
+                        _mm256_permutevar8x32_epi32(#src_hi.val.0, #idx.val.0);
+                    let select_high = _mm256_slli_epi32::<28>(#idx.val.0);
+                    let result = _mm256_castps_si256(_mm256_blendv_ps(
+                        _mm256_castsi256_ps(low_candidate),
+                        _mm256_castsi256_ps(high_candidate),
+                        _mm256_castsi256_ps(select_high),
+                    ));
+                    #valid
+                    #half_name {
+                        val: crate::support::Aligned256(result),
+                        simd: token,
+                    }
+                }}
+            }
+            64 => {
+                let valid = if precise {
+                    let invalid_mask =
+                        Literal::i64_suffixed(!(i64::try_from(total_len).unwrap() - 1));
+                    quote! {
+                        let valid = _mm256_cmpeq_epi64(
+                            _mm256_and_si256(
+                                #idx.val.0,
+                                _mm256_set1_epi64x(#invalid_mask),
+                            ),
+                            _mm256_setzero_si256(),
+                        );
+                        let result = _mm256_and_si256(result, valid);
+                    }
+                } else {
+                    TokenStream::new()
+                };
+                quote! {{
+                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(#idx.val.0);
+                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
+                    let dword_indices = _mm256_or_si256(
+                        dword_indices,
+                        _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1),
+                    );
+                    let low_candidate = _mm256_permutevar8x32_epi32(
+                        #src_lo.val.0,
+                        dword_indices,
+                    );
+                    let high_candidate = _mm256_permutevar8x32_epi32(
+                        #src_hi.val.0,
+                        dword_indices,
+                    );
+                    let select_high = _mm256_slli_epi64::<61>(#idx.val.0);
+                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
+                        _mm256_castsi256_pd(low_candidate),
+                        _mm256_castsi256_pd(high_candidate),
+                        _mm256_castsi256_pd(select_high),
+                    ));
+                    #valid
+                    #half_name {
+                        val: crate::support::Aligned256(result),
+                        simd: token,
+                    }
+                }}
+            }
+            _ => unreachable!(),
+        };
+        let result_lo_expr = make_half(&source_lo, &source_hi, &indices_lo);
+        let result_hi_expr = make_half(&source_lo, &source_hi, &indices_hi);
+        self.kernel_method(op, vec_ty, |_| {
+            quote! {
+                let source: #index_name<#level> = a.bitcast();
+                let (#source_lo, #source_hi) = token.#split(source);
+                let (#indices_lo, #indices_hi) = token.#split(indices);
+                let #result_lo = #result_lo_expr;
+                let #result_hi = #result_hi_expr;
+                let result = token.#combine(#result_lo, #result_hi);
+                result.bitcast()
+            }
+        })
+    }
+
+    pub(crate) fn handle_avx2_shuffle_16(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        let bytes_ty = vec_ty.bytes_ty();
+        let swizzle = generic_op_name(
+            if precise {
+                "swizzle_dyn_precise"
+            } else {
+                "swizzle_dyn"
+            },
+            &bytes_ty,
+        );
+        let total_len = vec_ty.len;
+
+        self.kernel_method(op, vec_ty, |token| {
+            let mut counter = 0;
+            let byte_indices = avx2_shuffle_16_indices(
+                vec_ty,
+                &quote! { indices },
+                precise,
+                total_len,
+                token,
+                &mut counter,
+            );
+            quote! {
+                let byte_indices = #byte_indices;
+                Bytes::from_bytes(token.#swizzle(Bytes::to_bytes(a), byte_indices))
+            }
+        })
+    }
+
+    pub(crate) fn handle_sse42_shuffle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        if vec_ty.scalar_bits == 64 && vec_ty.len == 2 {
+            let level = self.token();
+            return self.kernel_method(op, vec_ty, |_| {
+                // Valid indices are 0 or 1, so each output lane either comes from the same
+                // lane of `a` or from the swapped lane. Compare against the lane indices
+                // [1, 0] to get the swap mask; use the sign-bit lane blend to avoid the
+                // byte-index construction and byte swizzle.
+                let select = quote! {
+                    let source: u64x2<#level> = a.bitcast();
+                    let indices = indices.val.0;
+                    let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                    let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                    let selected = _mm_castpd_si128(_mm_blendv_pd(
+                        _mm_castsi128_pd(source.val.0),
+                        _mm_castsi128_pd(swapped),
+                        _mm_castsi128_pd(choose_swap),
+                    ));
+                };
+                let result = if precise {
+                    quote! {
+                        let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
+                        let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                        let result = _mm_and_si128(selected, valid);
+                    }
+                } else {
+                    quote! {
+                        let result = selected;
+                    }
+                };
+                quote! {
+                    #select
+                    #result
+                    u64x2 {
+                        val: crate::support::Aligned128(result),
+                        simd: token,
+                    }.bitcast()
+                }
+            });
+        }
+        let bytes_ty = vec_ty.bytes_ty();
+        let swizzle = generic_op_name(
+            if precise {
+                "swizzle_dyn_precise"
+            } else {
+                "swizzle_dyn"
+            },
+            &bytes_ty,
+        );
+        let total_len = vec_ty.len;
+
+        self.kernel_method(op, vec_ty, |token| {
+            let mut counter = 0;
+            let byte_indices = sse42_shuffle_indices(
+                vec_ty,
+                &quote! { indices },
+                precise,
+                total_len,
+                token,
+                &mut counter,
+            );
+            quote! {
+                let byte_indices = #byte_indices;
+                Bytes::from_bytes(token.#swizzle(Bytes::to_bytes(a), byte_indices))
+            }
+        })
+    }
+
+    pub(crate) fn handle_shuffle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
+        if *self == Self::Sse2 {
+            return fallback_method(op, vec_ty);
+        }
+        if *self == Self::Sse4_2 {
+            return self.handle_sse42_shuffle_dyn(op, vec_ty);
+        }
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 16 {
+            return self.handle_avx2_shuffle_16(op, vec_ty);
+        }
+        if *self == Self::Avx2 && vec_ty.scalar_bits == 8 {
+            return shuffle_to_swizzle_method(&op, vec_ty);
+        }
+        if *self == Self::Avx2 && matches!(vec_ty.scalar_bits, 32 | 64) && vec_ty.n_bits() == 512 {
+            return self.handle_avx2_shuffle_wide(op, vec_ty);
+        }
+
+        let native = match *self {
+            Self::Avx512 => {
+                matches!(vec_ty.scalar_bits, 8 | 16 | 32 | 64)
+                    && matches!(vec_ty.n_bits(), 128 | 256 | 512)
+            }
+            Self::Avx2 => {
+                matches!(vec_ty.scalar_bits, 32 | 64) && matches!(vec_ty.n_bits(), 128 | 256)
+            }
+            _ => false,
+        };
+        if !native {
+            return shuffle_to_swizzle_method(&op, vec_ty);
+        }
+
+        let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        let index_ty = vec_ty.cast(ScalarType::Unsigned);
+        let index_name = index_ty.rust();
+        let wrapper = index_ty.aligned_wrapper();
+        let len = vec_ty.len;
+        let level = self.token();
+        let len_literal = match vec_ty.scalar_bits {
+            8 => Literal::u8_suffixed(u8::try_from(len).unwrap()),
+            16 => Literal::u16_suffixed(u16::try_from(len).unwrap()),
+            32 => Literal::u32_suffixed(u32::try_from(len).unwrap()),
+            64 => Literal::u64_suffixed(u64::try_from(len).unwrap()),
+            _ => unreachable!(),
+        };
+
+        self.kernel_method(op, vec_ty, |token| {
+            let source = quote! {
+                let source: #index_name<#level> = a.bitcast();
+            };
+            let permuted = match (*self, vec_ty.scalar_bits, vec_ty.n_bits()) {
+                // AVX-512 compares into mask registers and permutes both use port 5 on
+                // older Intel cores, bottlenecking at two cycles. Clamping instead lets
+                // the minimum use the other vector ports; the clamped index selects the
+                // first byte of a second, all-zero table. Keep compare-and-mask for
+                // 64-bit lanes, where Zen 4/5 prefer it and Intel ties.
+                (Self::Avx512, bits, n_bits) if precise && bits != 64 => {
+                    let suffix = match bits {
+                        8 => "epi8",
+                        16 => "epi16",
+                        32 => "epi32",
+                        _ => unreachable!(),
+                    };
+                    let min_suffix = match bits {
+                        8 => "epu8",
+                        16 => "epu16",
+                        32 => "epu32",
+                        _ => unreachable!(),
+                    };
+                    let min = intrinsic_ident("min", min_suffix, n_bits);
+                    let permute = intrinsic_ident("permutex2var", suffix, n_bits);
+                    let set1 = set1_intrinsic(&index_ty);
+                    let setzero = intrinsic_ident("setzero", coarse_type(&index_ty), n_bits);
+                    let len_splat =
+                        signed_literal(u64::try_from(len).unwrap(), u32::try_from(bits).unwrap());
+                    quote! {
+                        let clamped = #min(indices.val.0, #set1(#len_splat));
+                        let permuted = #permute(source.val.0, clamped, #setzero());
+                    }
+                }
+                // AVX-512 has no 128-bit VPERMD/VPERMQ. A relaxed 32-bit shuffle can
+                // use AVX VPERMILPS, while 64-bit uses a concatenated pair of copies of
+                // the source through VPERMT2Q.
+                (Self::Avx512, 32, 128) => quote! {
+                    let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                        _mm_castsi128_ps(source.val.0),
+                        indices.val.0,
+                    ));
+                },
+                (Self::Avx512, 64, 128) => quote! {
+                    let permuted =
+                        _mm_permutex2var_epi64(source.val.0, indices.val.0, source.val.0);
+                },
+                (Self::Avx512, bits, n_bits) => {
+                    let suffix = match bits {
+                        8 => "epi8",
+                        16 => "epi16",
+                        32 => "epi32",
+                        64 => "epi64",
+                        _ => unreachable!(),
+                    };
+                    let permute = intrinsic_ident("permutexvar", suffix, n_bits);
+                    quote! {
+                        let permuted = #permute(indices.val.0, source.val.0);
+                    }
+                }
+                (Self::Avx2, 32, 128) => quote! {
+                    let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                        _mm_castsi128_ps(source.val.0),
+                        indices.val.0,
+                    ));
+                },
+                (Self::Avx2, 32, 256) => quote! {
+                    let permuted =
+                        _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
+                },
+                (Self::Avx2, 64, 128) => quote! {
+                    let dword_indices = _mm_shuffle_epi32::<0xA0>(indices.val.0);
+                    let dword_indices = _mm_slli_epi32::<1>(dword_indices);
+                    let dword_indices = _mm_or_si128(
+                        dword_indices,
+                        _mm_setr_epi32(0, 1, 0, 1),
+                    );
+                    let permuted = _mm_castps_si128(_mm_permutevar_ps(
+                        _mm_castsi128_ps(source.val.0),
+                        dword_indices,
+                    ));
+                },
+                (Self::Avx2, 64, 256) => quote! {
+                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(indices.val.0);
+                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
+                    let dword_indices = _mm256_or_si256(
+                        dword_indices,
+                        _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1),
+                    );
+                    let permuted =
+                        _mm256_permutevar8x32_epi32(source.val.0, dword_indices);
+                },
+                _ => unreachable!(),
+            };
+            let needs_select = precise && !(*self == Self::Avx512 && vec_ty.scalar_bits != 64);
+            let (validity, select) = if needs_select {
+                if *self == Self::Avx512 {
+                    (
+                        quote! { let valid = indices.simd_lt(#len_literal); },
+                        quote! {
+                            let zero = #index_name::splat(#token, 0);
+                            let permuted = valid.select(permuted, zero);
+                        },
+                    )
+                } else {
+                    // Lane counts are powers of two, so an index is valid iff it has no
+                    // bits above the lane-index bits set. Emit the bitmask test directly so
+                    // LLVM does not turn it into a longer signed-compare sequence.
+                    let bits = vec_ty.scalar_bits;
+                    let n_bits = vec_ty.n_bits();
+                    let bit_suffix = match bits {
+                        32 => "epi32",
+                        64 => "epi64",
+                        _ => unreachable!(),
+                    };
+                    let set1_suffix = match bits {
+                        32 => "epi32",
+                        64 => "epi64x",
+                        _ => unreachable!(),
+                    };
+                    let and_suffix = if n_bits == 128 { "si128" } else { "si256" };
+                    let and = intrinsic_ident("and", and_suffix, n_bits);
+                    let set1 = intrinsic_ident("set1", set1_suffix, n_bits);
+                    let cmp = intrinsic_ident("cmpeq", bit_suffix, n_bits);
+                    let zero = if n_bits == 128 {
+                        quote! { _mm_setzero_si128() }
+                    } else {
+                        quote! { _mm256_setzero_si256() }
+                    };
+                    let invalid_mask = match bits {
+                        32 => Literal::i32_suffixed(!(i32::try_from(len).unwrap() - 1)),
+                        64 => Literal::i64_suffixed(!(i64::try_from(len).unwrap() - 1)),
+                        _ => unreachable!(),
+                    };
+                    (
+                        quote! {
+                            let outside = #and(indices.val.0, #set1(#invalid_mask));
+                            let valid = #cmp(outside, #zero);
+                            let permuted = #index_name {
+                                val: #wrapper(#and(permuted.val.0, valid)),
+                                simd: #token,
+                            };
+                        },
+                        TokenStream::new(),
+                    )
+                }
+            } else {
+                (TokenStream::new(), TokenStream::new())
+            };
+            quote! {
+                #source
+                #permuted
+                let permuted = #index_name {
+                    val: #wrapper(permuted),
+                    simd: #token,
+                };
+                #validity
+                #select
+                permuted.bitcast()
             }
         })
     }

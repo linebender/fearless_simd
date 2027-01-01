@@ -92,6 +92,8 @@ mod shl;
 mod shlv;
 mod shr;
 mod shrv;
+mod shuffle_dyn;
+mod shuffle_dyn_precise;
 mod simd_eq;
 mod simd_from;
 mod simd_ge;

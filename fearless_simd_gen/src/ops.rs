@@ -101,6 +101,13 @@ pub(crate) enum OpSig {
     /// Takes a vector and a same-width byte-index vector, and returns the original vector type with its bytes
     /// dynamically swizzled across the whole vector. Out-of-range indices produce zero.
     SwizzleDynPrecise,
+    /// Takes a vector and a same-width unsigned lane-index vector, and returns the original vector type with its
+    /// elements dynamically shuffled across the whole vector. Out-of-range indices produce implementation-defined
+    /// values.
+    ShuffleDyn,
+    /// Takes a vector and a same-width unsigned lane-index vector, and returns the original vector type with its
+    /// elements dynamically shuffled across the whole vector. Out-of-range indices produce zero.
+    ShuffleDynPrecise,
     /// Takes two vectors and a same-width byte-index vector, and returns the original vector type with its bytes
     /// dynamically selected from the concatenation of both vectors. Out-of-range indices produce
     /// implementation-defined bytes.
@@ -383,6 +390,10 @@ impl Op {
                 let bytes_ty = vec_ty.bytes_ty().rust();
                 (vec![vec.clone(), quote! { #bytes_ty<#simd_ty> }], vec)
             }
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => {
+                let uints_ty = vec_ty.cast(ScalarType::Unsigned).rust();
+                (vec![vec.clone(), quote! { #uints_ty<#simd_ty> }], vec)
+            }
             OpSig::ConcatSwizzleDyn | OpSig::ConcatSwizzleDynPrecise => {
                 let bytes_ty = vec_ty.bytes_ty().rust();
                 (
@@ -546,6 +557,11 @@ impl Op {
                 let arg0 = &arg_names[0];
                 let arg1 = &arg_names[1];
                 quote! { (#arg0, #arg1: impl SimdInto<Self::Bytes, S>) -> Self }
+            }
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => {
+                let arg0 = &arg_names[0];
+                let arg1 = &arg_names[1];
+                quote! { (#arg0, #arg1: impl SimdInto<Self::Uints, S>) -> Self }
             }
             OpSig::ConcatSwizzleDyn | OpSig::ConcatSwizzleDynPrecise => {
                 let arg0 = &arg_names[0];
@@ -773,6 +789,21 @@ const BASE_OPS: &[Op] = &[
         OpSig::SwizzleDynPrecise,
         "Dynamically swizzle this vector's bytes across the whole vector.\n\n\
         The `indices` operand is a same-width byte vector. For each output byte, index values within the vector's byte length select the corresponding byte from the input vector. Out-of-range indices produce zero.",
+    ),
+    Op::new(
+        "shuffle_dyn",
+        OpKind::BaseTraitMethod,
+        OpSig::ShuffleDyn,
+        "Dynamically shuffle this vector's elements across the whole vector.\n\n\
+        The `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\n\
+        Use [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero.",
+    ),
+    Op::new(
+        "shuffle_dyn_precise",
+        OpKind::BaseTraitMethod,
+        OpSig::ShuffleDynPrecise,
+        "Dynamically shuffle this vector's elements across the whole vector.\n\n\
+        The `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero.",
     ),
     Op::new(
         "concat_swizzle_dyn",
@@ -2168,6 +2199,8 @@ impl OpSig {
                 | Self::RotateElements { .. }
                 | Self::SwizzleDyn
                 | Self::SwizzleDynPrecise
+                | Self::ShuffleDyn
+                | Self::ShuffleDynPrecise
                 | Self::ConcatSwizzleDyn
                 | Self::ConcatSwizzleDynPrecise
                 | Self::Compress { .. }
@@ -2217,9 +2250,11 @@ impl OpSig {
             | Self::MaskToBitmask
             | Self::MaskToVector
             | Self::UnaryClassify => &["a"],
-            Self::SwizzleDynWithinBlocks | Self::SwizzleDyn | Self::SwizzleDynPrecise => {
-                &["a", "indices"]
-            }
+            Self::SwizzleDynWithinBlocks
+            | Self::SwizzleDyn
+            | Self::SwizzleDynPrecise
+            | Self::ShuffleDyn
+            | Self::ShuffleDynPrecise => &["a", "indices"],
             Self::ConcatSwizzleDyn | Self::ConcatSwizzleDynPrecise => &["a", "b", "indices"],
             Self::Compress { merge: false } | Self::Expand { merge: false } => &["values", "mask"],
             Self::Compress { merge: true } | Self::Expand { merge: true } => {
@@ -2268,9 +2303,11 @@ impl OpSig {
             | Self::PairwiseWideningAdd { .. }
             | Self::PairwiseDotProduct { .. } => &[],
             Self::Narrow { .. } => &[],
-            Self::SwizzleDynWithinBlocks | Self::SwizzleDyn | Self::SwizzleDynPrecise => {
-                &["self", "indices"]
-            }
+            Self::SwizzleDynWithinBlocks
+            | Self::SwizzleDyn
+            | Self::SwizzleDynPrecise
+            | Self::ShuffleDyn
+            | Self::ShuffleDynPrecise => &["self", "indices"],
             Self::ConcatSwizzleDyn | Self::ConcatSwizzleDynPrecise => &["self", "rhs", "indices"],
             Self::Binary
             | Self::Compare
@@ -2345,6 +2382,8 @@ impl OpSig {
             | Self::SwizzleDynWithinBlocks
             | Self::SwizzleDyn
             | Self::SwizzleDynPrecise
+            | Self::ShuffleDyn
+            | Self::ShuffleDynPrecise
             | Self::Slide { .. } => return None,
             Self::Compress { merge: false } | Self::Expand { merge: false } => {
                 quote! { self, mask }

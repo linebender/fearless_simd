@@ -1258,6 +1258,16 @@ impl Simd for Neon {
         kernel(self, a, indices)
     }
     #[inline(always)]
+    fn shuffle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
         self,
         a: u8x16<Self>,
@@ -2639,6 +2649,47 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u16x8<Neon>, indices: u16x8<Neon>) -> u16x8<Neon> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let converted =
+                        vaddq_u16(vmulq_u16(indices, vdupq_n_u16(514u16)), vdupq_n_u16(256u16));
+                    let converted = u16x8 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u16x8<Neon>, indices: u16x8<Neon>) -> u16x8<Neon> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let indices = vminq_u16(indices, vdupq_n_u16(8u16));
+                    let converted =
+                        vaddq_u16(vmulq_u16(indices, vdupq_n_u16(514u16)), vdupq_n_u16(256u16));
+                    let converted = u16x8 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn compress_merge_u16x8(
         self,
         values: u16x8<Self>,
@@ -3994,6 +4045,51 @@ impl Simd for Neon {
             val: crate::support::Aligned128(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u32x4<Neon>, indices: u32x4<Neon>) -> u32x4<Neon> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let converted = vaddq_u32(
+                        vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                        vdupq_n_u32(50462976u32),
+                    );
+                    let converted = u32x4 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u32x4<Neon>, indices: u32x4<Neon>) -> u32x4<Neon> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let indices = vminq_u32(indices, vdupq_n_u32(4u32));
+                    let converted = vaddq_u32(
+                        vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                        vdupq_n_u32(50462976u32),
+                    );
+                    let converted = u32x4 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn compress_merge_u32x4(
@@ -5860,6 +5956,51 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u64x2<Neon>, indices: u64x2<Neon>) -> u64x2<Neon> {
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let mask = vreinterpretq_u64_s64(vnegq_s64(vreinterpretq_s64_u64(indices)));
+                let b0 = vdupq_laneq_u64::<0>(a);
+                let b1 = vdupq_laneq_u64::<1>(a);
+                let result = vbslq_u64(mask, b1, b0);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u64x2<Neon>, indices: u64x2<Neon>) -> u64x2<Neon> {
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let lane_ids =
+                    crate::transmute::checked_transmute_copy::<[u64; 2], uint64x2_t>(&[1, 0]);
+                let choose_swap = vceqq_u64(indices, lane_ids);
+                let swapped = vextq_u64::<1>(a, a);
+                let selected = vbslq_u64(choose_swap, swapped, a);
+                let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1));
+                let result = vbicq_u64(selected, out_of_range);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn compress_merge_u64x2(
         self,
         values: u64x2<Self>,
@@ -6761,6 +6902,16 @@ impl Simd for Neon {
         kernel(self, a, indices)
     }
     #[inline(always)]
+    fn shuffle_dyn_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
         self,
         a: u8x32<Self>,
@@ -7140,6 +7291,78 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u16x16<Neon>, indices: u16x16<Neon>) -> u16x16<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let converted =
+                            vaddq_u16(vmulq_u16(indices, vdupq_n_u16(514u16)), vdupq_n_u16(256u16));
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let converted =
+                            vaddq_u16(vmulq_u16(indices, vdupq_n_u16(514u16)), vdupq_n_u16(256u16));
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u16x16<Neon>, indices: u16x16<Neon>) -> u16x16<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let indices = vminq_u16(indices, vdupq_n_u16(16u16));
+                        let converted =
+                            vaddq_u16(vmulq_u16(indices, vdupq_n_u16(514u16)), vdupq_n_u16(256u16));
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let indices = vminq_u16(indices, vdupq_n_u16(16u16));
+                        let converted =
+                            vaddq_u16(vmulq_u16(indices, vdupq_n_u16(514u16)), vdupq_n_u16(256u16));
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn combine_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x32<Self> {
         u16x32 {
             val: crate::support::Aligned512(uint16x8x4_t(
@@ -7348,6 +7571,86 @@ impl Simd for Neon {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u32x8<Neon>, indices: u32x8<Neon>) -> u32x8<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let converted = vaddq_u32(
+                            vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                            vdupq_n_u32(50462976u32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let converted = vaddq_u32(
+                            vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                            vdupq_n_u32(50462976u32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u32x8<Neon>, indices: u32x8<Neon>) -> u32x8<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let indices = vminq_u32(indices, vdupq_n_u32(8u32));
+                        let converted = vaddq_u32(
+                            vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                            vdupq_n_u32(50462976u32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let indices = vminq_u32(indices, vdupq_n_u32(8u32));
+                        let converted = vaddq_u32(
+                            vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                            vdupq_n_u32(50462976u32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn combine_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x16<Self> {
@@ -7649,6 +7952,156 @@ impl Simd for Neon {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u64x4<Neon>, indices: u64x4<Neon>) -> u64x4<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x4(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let replicate_control = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+                                8u8, 8u8, 8u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let offsets = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8,
+                                5u8, 6u8, 7u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let replicated =
+                            vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                        let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                        let converted = vaddq_u8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let replicate_control = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+                                8u8, 8u8, 8u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let offsets = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8,
+                                5u8, 6u8, 7u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let replicated =
+                            vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                        let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                        let converted = vaddq_u8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u64x4<Neon>, indices: u64x4<Neon>) -> u64x4<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x4(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let out_of_range = vcgtq_u64(indices, vdupq_n_u64(3u64));
+                        let indices = vbslq_u64(out_of_range, vdupq_n_u64(4u64), indices);
+                        let replicate_control = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+                                8u8, 8u8, 8u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let offsets = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8,
+                                5u8, 6u8, 7u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let replicated =
+                            vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                        let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                        let converted = vaddq_u8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let out_of_range = vcgtq_u64(indices, vdupq_n_u64(3u64));
+                        let indices = vbslq_u64(out_of_range, vdupq_n_u64(4u64), indices);
+                        let replicate_control = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8,
+                                8u8, 8u8, 8u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let offsets = u8x16::simd_from(
+                            token,
+                            [
+                                0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8,
+                                5u8, 6u8, 7u8,
+                            ],
+                        )
+                        .val
+                        .0;
+                        let replicated =
+                            vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                        let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                        let converted = vaddq_u8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn combine_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x8<Self> {
@@ -8011,6 +8464,16 @@ impl Simd for Neon {
             }
         );
         kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        let byte_indices = Bytes::to_bytes(indices);
+        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x64(
@@ -8408,6 +8871,156 @@ impl Simd for Neon {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u16x32<Neon>, indices: u16x32<Neon>) -> u16x32<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x32(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u16x16(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u16x16(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u16x32<Neon>, indices: u16x32<Neon>) -> u16x32<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x32(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u16x16(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let indices = vminq_u16(indices, vdupq_n_u16(32u16));
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let indices = vminq_u16(indices, vdupq_n_u16(32u16));
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u16x16(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let indices = vminq_u16(indices, vdupq_n_u16(32u16));
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let indices = vminq_u16(indices, vdupq_n_u16(32u16));
+                            let converted = vaddq_u16(
+                                vmulq_u16(indices, vdupq_n_u16(514u16)),
+                                vdupq_n_u16(256u16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
         (
             u16x16 {
@@ -8630,6 +9243,156 @@ impl Simd for Neon {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u32x16<Neon>, indices: u32x16<Neon>) -> u32x16<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u32x8(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u32x8(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u32x16<Neon>, indices: u32x16<Neon>) -> u32x16<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u32x8(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let indices = vminq_u32(indices, vdupq_n_u32(16u32));
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let indices = vminq_u32(indices, vdupq_n_u32(16u32));
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u32x8(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let indices = vminq_u32(indices, vdupq_n_u32(16u32));
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let indices = vminq_u32(indices, vdupq_n_u32(16u32));
+                            let converted = vaddq_u32(
+                                vmulq_u32(indices, vdupq_n_u32(67372036u32)),
+                                vdupq_n_u32(50462976u32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_u32x16(self, a: u32x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
@@ -8954,6 +9717,296 @@ impl Simd for Neon {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u64x8<Neon>, indices: u64x8<Neon>) -> u64x8<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u64x4(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u64x4(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Neon, a: u64x8<Neon>, indices: u64x8<Neon>) -> u64x8<Neon> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u64x4(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let out_of_range = vcgtq_u64(indices, vdupq_n_u64(7u64));
+                            let indices = vbslq_u64(out_of_range, vdupq_n_u64(8u64), indices);
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let out_of_range = vcgtq_u64(indices, vdupq_n_u64(7u64));
+                            let indices = vbslq_u64(out_of_range, vdupq_n_u64(8u64), indices);
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u64x4(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let out_of_range = vcgtq_u64(indices, vdupq_n_u64(7u64));
+                            let indices = vbslq_u64(out_of_range, vdupq_n_u64(8u64), indices);
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let out_of_range = vcgtq_u64(indices, vdupq_n_u64(7u64));
+                            let indices = vbslq_u64(out_of_range, vdupq_n_u64(8u64), indices);
+                            let replicate_control = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8,
+                                    8u8, 8u8, 8u8, 8u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let offsets = u8x16::simd_from(
+                                token,
+                                [
+                                    0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8,
+                                    4u8, 5u8, 6u8, 7u8,
+                                ],
+                            )
+                            .val
+                            .0;
+                            let replicated =
+                                vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
+                            let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
+                            let converted = vaddq_u8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_u64x8(self, a: u64x8<Self>) -> (u64x4<Self>, u64x4<Self>) {

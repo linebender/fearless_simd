@@ -513,6 +513,41 @@ impl Level for Fallback {
                     }
                 }
             }
+            OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise => {
+                let precise = matches!(sig, OpSig::ShuffleDynPrecise);
+                let len = vec_ty.len;
+                let assign = if precise {
+                    // This formulation requests branchless selection on scalar targets
+                    // and autovectorizes on RISC-V.
+                    quote! {
+                        // Keep the load unconditionally in bounds so LLVM can always execute it,
+                        // and select zero afterwards. This avoids a branch that could be mispredicted.
+                        // Compare before truncating to usize: on 32-bit targets a u64 index can
+                        // otherwise wrap to an in-range value and fail to produce zero.
+                        let value = source[(index as usize) % #len];
+                        output[lane] = core::hint::select_unpredictable(
+                            index < #len as _,
+                            value,
+                            Default::default(),
+                        );
+                    }
+                } else {
+                    quote! {
+                        output[lane] = source[(index as usize) % #len];
+                    }
+                };
+                quote! {
+                    #method_sig {
+                        let source = a.to_array();
+                        let mut output = [Default::default(); #len];
+                        for lane in 0..#len {
+                            let index = indices[lane];
+                            #assign
+                        }
+                        output.simd_into(self)
+                    }
+                }
+            }
             OpSig::SwizzleDyn => {
                 let bytes_ty = vec_ty.bytes_ty();
                 let bytes_rust = bytes_ty.rust();

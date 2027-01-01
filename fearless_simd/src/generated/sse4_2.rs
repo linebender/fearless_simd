@@ -1541,6 +1541,28 @@ impl Simd for Sse4_2 {
         kernel(self, a, indices)
     }
     #[inline(always)]
+    fn shuffle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, indices: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
+                let byte_indices = indices;
+                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, indices: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
+                let byte_indices = indices;
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
         self,
         a: u8x16<Self>,
@@ -3168,6 +3190,51 @@ impl Simd for Sse4_2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, indices: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let converted = _mm_add_epi16(
+                        _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                        _mm_set1_epi16(256i16),
+                    );
+                    let converted = u16x8 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x8(self, a: u16x8<Self>, indices: u16x8<Self>) -> u16x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, indices: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let indices = _mm_min_epu16(indices, _mm_set1_epi16(8i16));
+                    let converted = _mm_add_epi16(
+                        _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                        _mm_set1_epi16(256i16),
+                    );
+                    let converted = u16x8 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -4687,6 +4754,51 @@ impl Simd for Sse4_2 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, indices: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let converted = _mm_add_epi32(
+                        _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                        _mm_set1_epi32(50462976i32),
+                    );
+                    let converted = u32x4 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x4(self, a: u32x4<Self>, indices: u32x4<Self>) -> u32x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, indices: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
+                let byte_indices = {
+                    let indices = (indices).val.0;
+                    let indices = _mm_min_epu32(indices, _mm_set1_epi32(4i32));
+                    let converted = _mm_add_epi32(
+                        _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                        _mm_set1_epi32(50462976i32),
+                    );
+                    let converted = u32x4 {
+                        val: crate::support::Aligned128(converted),
+                        simd: token,
+                    };
+                    Bytes::to_bytes(converted)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -6758,6 +6870,56 @@ impl Simd for Sse4_2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x2(self, a: u64x2<Self>, indices: u64x2<Self>) -> u64x2<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
+                let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                let result = _mm_and_si128(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -7684,6 +7846,40 @@ impl Simd for Sse4_2 {
         kernel(self, a, indices)
     }
     #[inline(always)]
+    fn shuffle_dyn_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u8x32<Sse4_2>, indices: u8x32<Sse4_2>) -> u8x32<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u8x32(indices);
+                    let shuffle_bytes_low_2 = shuffle_indices_low_0;
+                    let shuffle_bytes_high_3 = shuffle_indices_high_1;
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u8x32<Sse4_2>, indices: u8x32<Sse4_2>) -> u8x32<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u8x32(indices);
+                    let shuffle_bytes_low_2 = shuffle_indices_low_0;
+                    let shuffle_bytes_high_3 = shuffle_indices_high_1;
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
         self,
         a: u8x32<Self>,
@@ -8101,6 +8297,86 @@ impl Simd for Sse4_2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u16x16<Sse4_2>, indices: u16x16<Sse4_2>) -> u16x16<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let converted = _mm_add_epi16(
+                            _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                            _mm_set1_epi16(256i16),
+                        );
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let converted = _mm_add_epi16(
+                            _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                            _mm_set1_epi16(256i16),
+                        );
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x16(self, a: u16x16<Self>, indices: u16x16<Self>) -> u16x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u16x16<Sse4_2>, indices: u16x16<Sse4_2>) -> u16x16<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let indices = _mm_min_epu16(indices, _mm_set1_epi16(16i16));
+                        let converted = _mm_add_epi16(
+                            _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                            _mm_set1_epi16(256i16),
+                        );
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let indices = _mm_min_epu16(indices, _mm_set1_epi16(16i16));
+                        let converted = _mm_add_epi16(
+                            _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                            _mm_set1_epi16(256i16),
+                        );
+                        let converted = u16x8 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn combine_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x32<Self> {
         u16x32 {
             val: crate::support::Aligned512([a.val.0[0], a.val.0[1], b.val.0[0], b.val.0[1]]),
@@ -8259,6 +8535,86 @@ impl Simd for Sse4_2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u32x8<Sse4_2>, indices: u32x8<Sse4_2>) -> u32x8<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let converted = _mm_add_epi32(
+                            _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                            _mm_set1_epi32(50462976i32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let converted = _mm_add_epi32(
+                            _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                            _mm_set1_epi32(50462976i32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x8(self, a: u32x8<Self>, indices: u32x8<Self>) -> u32x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u32x8<Sse4_2>, indices: u32x8<Sse4_2>) -> u32x8<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let indices = _mm_min_epu32(indices, _mm_set1_epi32(8i32));
+                        let converted = _mm_add_epi32(
+                            _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                            _mm_set1_epi32(50462976i32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let indices = _mm_min_epu32(indices, _mm_set1_epi32(8i32));
+                        let converted = _mm_add_epi32(
+                            _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                            _mm_set1_epi32(50462976i32),
+                        );
+                        let converted = u32x4 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        };
+                        Bytes::to_bytes(converted)
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn combine_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x16<Self> {
@@ -8480,6 +8836,114 @@ impl Simd for Sse4_2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u64x4<Sse4_2>, indices: u64x4<Sse4_2>) -> u64x4<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x4(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let replicate_control = _mm_setr_epi8(
+                            0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                            8i8, 8i8,
+                        );
+                        let offsets = _mm_setr_epi8(
+                            0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8,
+                            6i8, 7i8,
+                        );
+                        let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                        let scaled = _mm_slli_epi16::<3>(replicated);
+                        let converted = _mm_add_epi8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let replicate_control = _mm_setr_epi8(
+                            0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                            8i8, 8i8,
+                        );
+                        let offsets = _mm_setr_epi8(
+                            0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8,
+                            6i8, 7i8,
+                        );
+                        let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                        let scaled = _mm_slli_epi16::<3>(replicated);
+                        let converted = _mm_add_epi8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x4(self, a: u64x4<Self>, indices: u64x4<Self>) -> u64x4<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u64x4<Sse4_2>, indices: u64x4<Sse4_2>) -> u64x4<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x4(indices);
+                    let shuffle_bytes_low_2 = {
+                        let indices = (shuffle_indices_low_0).val.0;
+                        let outside = _mm_and_si128(indices, _mm_set1_epi64x(-4i64));
+                        let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                        let indices = _mm_blendv_epi8(_mm_set1_epi64x(4i64), indices, valid);
+                        let replicate_control = _mm_setr_epi8(
+                            0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                            8i8, 8i8,
+                        );
+                        let offsets = _mm_setr_epi8(
+                            0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8,
+                            6i8, 7i8,
+                        );
+                        let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                        let scaled = _mm_slli_epi16::<3>(replicated);
+                        let converted = _mm_add_epi8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let indices = (shuffle_indices_high_1).val.0;
+                        let outside = _mm_and_si128(indices, _mm_set1_epi64x(-4i64));
+                        let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                        let indices = _mm_blendv_epi8(_mm_set1_epi64x(4i64), indices, valid);
+                        let replicate_control = _mm_setr_epi8(
+                            0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                            8i8, 8i8,
+                        );
+                        let offsets = _mm_setr_epi8(
+                            0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8,
+                            6i8, 7i8,
+                        );
+                        let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                        let scaled = _mm_slli_epi16::<3>(replicated);
+                        let converted = _mm_add_epi8(scaled, offsets);
+                        u8x16 {
+                            val: crate::support::Aligned128(converted),
+                            simd: token,
+                        }
+                    };
+                    token.combine_u8x16(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn combine_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x8<Self> {
@@ -8715,6 +9179,64 @@ impl Simd for Sse4_2 {
                 let output_high = token.or_u8x32(output_high_from_low, output_high_from_high);
                 let result_bytes = token.combine_u8x32(output_low, output_high);
                 Bytes::from_bytes(result_bytes)
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u8x64<Sse4_2>, indices: u8x64<Sse4_2>) -> u8x64<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u8x64(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u8x32(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = shuffle_indices_low_4;
+                        let shuffle_bytes_high_7 = shuffle_indices_high_5;
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u8x32(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = shuffle_indices_low_8;
+                        let shuffle_bytes_high_11 = shuffle_indices_high_9;
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u8x64<Sse4_2>, indices: u8x64<Sse4_2>) -> u8x64<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u8x64(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u8x32(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = shuffle_indices_low_4;
+                        let shuffle_bytes_high_7 = shuffle_indices_high_5;
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u8x32(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = shuffle_indices_low_8;
+                        let shuffle_bytes_high_11 = shuffle_indices_high_9;
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
             }
         );
         kernel(self, a, indices)
@@ -9331,6 +9853,156 @@ impl Simd for Sse4_2 {
         })
     }
     #[inline(always)]
+    fn shuffle_dyn_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u16x32<Sse4_2>, indices: u16x32<Sse4_2>) -> u16x32<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x32(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u16x16(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u16x16(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u16x32(self, a: u16x32<Self>, indices: u16x32<Self>) -> u16x32<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u16x32<Sse4_2>, indices: u16x32<Sse4_2>) -> u16x32<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u16x32(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u16x16(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let indices = _mm_min_epu16(indices, _mm_set1_epi16(32i16));
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let indices = _mm_min_epu16(indices, _mm_set1_epi16(32i16));
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u16x16(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let indices = _mm_min_epu16(indices, _mm_set1_epi16(32i16));
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let indices = _mm_min_epu16(indices, _mm_set1_epi16(32i16));
+                            let converted = _mm_add_epi16(
+                                _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
+                                _mm_set1_epi16(256i16),
+                            );
+                            let converted = u16x8 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
         (
             u16x16 {
@@ -9471,6 +10143,156 @@ impl Simd for Sse4_2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u32x16<Sse4_2>, indices: u32x16<Sse4_2>) -> u32x16<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u32x8(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u32x8(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u32x16(self, a: u32x16<Self>, indices: u32x16<Self>) -> u32x16<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u32x16<Sse4_2>, indices: u32x16<Sse4_2>) -> u32x16<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u32x16(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u32x8(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let indices = _mm_min_epu32(indices, _mm_set1_epi32(16i32));
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let indices = _mm_min_epu32(indices, _mm_set1_epi32(16i32));
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u32x8(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let indices = _mm_min_epu32(indices, _mm_set1_epi32(16i32));
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let indices = _mm_min_epu32(indices, _mm_set1_epi32(16i32));
+                            let converted = _mm_add_epi32(
+                                _mm_mullo_epi32(indices, _mm_set1_epi32(67372036i32)),
+                                _mm_set1_epi32(50462976i32),
+                            );
+                            let converted = u32x4 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            };
+                            Bytes::to_bytes(converted)
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_u32x16(self, a: u32x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
@@ -9664,6 +10486,212 @@ impl Simd for Sse4_2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
+    }
+    #[inline(always)]
+    fn shuffle_dyn_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u64x8<Sse4_2>, indices: u64x8<Sse4_2>) -> u64x8<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u64x4(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u64x4(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
+    }
+    #[inline(always)]
+    fn shuffle_dyn_precise_u64x8(self, a: u64x8<Self>, indices: u64x8<Self>) -> u64x8<Self> {
+        crate::kernel!(
+            #[inline(always)]
+            fn kernel(token: Sse4_2, a: u64x8<Sse4_2>, indices: u64x8<Sse4_2>) -> u64x8<Sse4_2> {
+                let byte_indices = {
+                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
+                        token.split_u64x8(indices);
+                    let shuffle_bytes_low_2 = {
+                        let (shuffle_indices_low_4, shuffle_indices_high_5) =
+                            token.split_u64x4(shuffle_indices_low_0);
+                        let shuffle_bytes_low_6 = {
+                            let indices = (shuffle_indices_low_4).val.0;
+                            let outside = _mm_and_si128(indices, _mm_set1_epi64x(-8i64));
+                            let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                            let indices = _mm_blendv_epi8(_mm_set1_epi64x(8i64), indices, valid);
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_7 = {
+                            let indices = (shuffle_indices_high_5).val.0;
+                            let outside = _mm_and_si128(indices, _mm_set1_epi64x(-8i64));
+                            let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                            let indices = _mm_blendv_epi8(_mm_set1_epi64x(8i64), indices, valid);
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_6, shuffle_bytes_high_7)
+                    };
+                    let shuffle_bytes_high_3 = {
+                        let (shuffle_indices_low_8, shuffle_indices_high_9) =
+                            token.split_u64x4(shuffle_indices_high_1);
+                        let shuffle_bytes_low_10 = {
+                            let indices = (shuffle_indices_low_8).val.0;
+                            let outside = _mm_and_si128(indices, _mm_set1_epi64x(-8i64));
+                            let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                            let indices = _mm_blendv_epi8(_mm_set1_epi64x(8i64), indices, valid);
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        let shuffle_bytes_high_11 = {
+                            let indices = (shuffle_indices_high_9).val.0;
+                            let outside = _mm_and_si128(indices, _mm_set1_epi64x(-8i64));
+                            let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                            let indices = _mm_blendv_epi8(_mm_set1_epi64x(8i64), indices, valid);
+                            let replicate_control = _mm_setr_epi8(
+                                0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8,
+                                8i8, 8i8, 8i8,
+                            );
+                            let offsets = _mm_setr_epi8(
+                                0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8,
+                                5i8, 6i8, 7i8,
+                            );
+                            let replicated = _mm_shuffle_epi8(indices, replicate_control);
+                            let scaled = _mm_slli_epi16::<3>(replicated);
+                            let converted = _mm_add_epi8(scaled, offsets);
+                            u8x16 {
+                                val: crate::support::Aligned128(converted),
+                                simd: token,
+                            }
+                        };
+                        token.combine_u8x16(shuffle_bytes_low_10, shuffle_bytes_high_11)
+                    };
+                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
+                };
+                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
+            }
+        );
+        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_u64x8(self, a: u64x8<Self>) -> (u64x4<Self>, u64x4<Self>) {

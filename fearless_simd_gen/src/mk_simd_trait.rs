@@ -8,6 +8,7 @@ use crate::{
     generic::{
         byte_swizzle_op, compact_trait_default_body, generic_mask_cast_body,
         generic_mask_casts_methods, generic_op, generic_op_name, reversed_compare_op,
+        shuffle_trait_default_body,
     },
     ops::{
         CoreOpTrait, OpKind, OpSig, TyFlavor, base_trait_ops, ops_for_type, overloaded_ops_for,
@@ -90,6 +91,14 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
                 methods.extend(quote! {
                     #[doc = #doc]
                     #doc_alias
+                    #[inline(always)]
+                    #method_sig {
+                        #body
+                    }
+                });
+            } else if let Some(body) = shuffle_trait_default_body(op, vec_ty) {
+                methods.extend(quote! {
+                    #attrs
                     #[inline(always)]
                     #method_sig {
                         #body
@@ -362,6 +371,16 @@ fn mk_simd_base() -> TokenStream {
             /// Self::ByteVector>` supertrait bound ensures that the two types are identical.
             /// Generic callers should normally use [`Bytes::Bytes`], not this associated type.
             type ByteVector: SimdBase<S, Element = u8, ByteVector = Self::ByteVector>;
+            /// The same-width SIMD vector of unsigned integers with the same lane count as this vector.
+            ///
+            /// For integer vectors this is the corresponding unsigned integer vector; for
+            /// floating-point vectors this is their bit representation.
+            type Uints: SimdInt<
+                S,
+                ByteVector = Self::ByteVector,
+                Mask = Self::Mask,
+                Unsigned = Self::Uints,
+            >;
             /// This vector type's lane count. This is useful when you're
             /// working with a native-width vector (e.g. [`Simd::f32s`]) and
             /// want to process data in native-width chunks.
@@ -494,7 +513,7 @@ fn mk_simd_float() -> TokenStream {
         .flat_map(|core_op| core_op.trait_bounds());
     quote! {
         /// Functionality implemented by floating-point SIMD vectors.
-        pub trait SimdFloat<S: Simd>: SimdBase<S, Element: SimdFloatElement> + Seal
+        pub trait SimdFloat<S: Simd>: SimdBase<S, Element: SimdFloatElement, Uints = Self::Bits> + Seal
             #(+ #op_traits)*
         {
             /// Bit representation of this SIMD float vector type.
@@ -564,7 +583,7 @@ fn mk_simd_int() -> TokenStream {
         .flat_map(|core_op| core_op.trait_bounds());
     quote! {
         /// Functionality implemented by (signed and unsigned) integer SIMD vectors.
-        pub trait SimdInt<S: Simd>: SimdBase<S, Element: SimdIntElement> + Seal
+        pub trait SimdInt<S: Simd>: SimdBase<S, Element: SimdIntElement, Uints = Self::Unsigned> + Seal
             #(+ #op_traits)*
         {
             /// Corresponding unsigned integer SIMD vector type. E.g. `u8x16` for `i8x16`.

@@ -155,7 +155,7 @@ fn generic_four_interleaved_color_transform<S: Simd, V: SimdInterleaved<S>>(
         V::store_four_interleaved([blue, green, red, alpha], chunk);
     }
 
-    for pixel in chunks.into_remainder().chunks_exact_mut(4) {
+    for pixel in chunks.into_remainder().as_chunks_mut::<4>().0 {
         pixel.swap(0, 2);
     }
 }
