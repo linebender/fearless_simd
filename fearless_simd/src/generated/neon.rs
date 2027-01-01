@@ -5067,35 +5067,18 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: f64x2<Neon>, indices: u64x2<Neon>) -> f64x2<Neon> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let replicate_control = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-                            8u8, 8u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let offsets = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8,
-                            6u8, 7u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let replicated = vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
-                    let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
-                    let converted = vaddq_u8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let mask = vreinterpretq_u64_s64(vnegq_s64(vreinterpretq_s64_u64(indices)));
+                let b0 = vdupq_laneq_u64::<0>(a);
+                let b1 = vdupq_laneq_u64::<1>(a);
+                let result = vbslq_u64(mask, b1, b0);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -5105,37 +5088,21 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: f64x2<Neon>, indices: u64x2<Neon>) -> f64x2<Neon> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1u64));
-                    let indices = vbslq_u64(out_of_range, vdupq_n_u64(2u64), indices);
-                    let replicate_control = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-                            8u8, 8u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let offsets = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8,
-                            6u8, 7u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let replicated = vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
-                    let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
-                    let converted = vaddq_u8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let lane_ids =
+                    crate::transmute::checked_transmute_copy::<[u64; 2], uint64x2_t>(&[1, 0]);
+                let choose_swap = vceqq_u64(indices, lane_ids);
+                let swapped = vextq_u64::<1>(a, a);
+                let selected = vbslq_u64(choose_swap, swapped, a);
+                let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1));
+                let result = vbicq_u64(selected, out_of_range);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -5728,35 +5695,18 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: i64x2<Neon>, indices: u64x2<Neon>) -> i64x2<Neon> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let replicate_control = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-                            8u8, 8u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let offsets = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8,
-                            6u8, 7u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let replicated = vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
-                    let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
-                    let converted = vaddq_u8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let mask = vreinterpretq_u64_s64(vnegq_s64(vreinterpretq_s64_u64(indices)));
+                let b0 = vdupq_laneq_u64::<0>(a);
+                let b1 = vdupq_laneq_u64::<1>(a);
+                let result = vbslq_u64(mask, b1, b0);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -5766,37 +5716,21 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: i64x2<Neon>, indices: u64x2<Neon>) -> i64x2<Neon> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1u64));
-                    let indices = vbslq_u64(out_of_range, vdupq_n_u64(2u64), indices);
-                    let replicate_control = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-                            8u8, 8u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let offsets = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8,
-                            6u8, 7u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let replicated = vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
-                    let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
-                    let converted = vaddq_u8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let lane_ids =
+                    crate::transmute::checked_transmute_copy::<[u64; 2], uint64x2_t>(&[1, 0]);
+                let choose_swap = vceqq_u64(indices, lane_ids);
+                let swapped = vextq_u64::<1>(a, a);
+                let selected = vbslq_u64(choose_swap, swapped, a);
+                let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1));
+                let result = vbicq_u64(selected, out_of_range);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -6257,35 +6191,18 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: u64x2<Neon>, indices: u64x2<Neon>) -> u64x2<Neon> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let replicate_control = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-                            8u8, 8u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let offsets = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8,
-                            6u8, 7u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let replicated = vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
-                    let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
-                    let converted = vaddq_u8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let mask = vreinterpretq_u64_s64(vnegq_s64(vreinterpretq_s64_u64(indices)));
+                let b0 = vdupq_laneq_u64::<0>(a);
+                let b1 = vdupq_laneq_u64::<1>(a);
+                let result = vbslq_u64(mask, b1, b0);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -6295,37 +6212,21 @@ impl Simd for Neon {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Neon, a: u64x2<Neon>, indices: u64x2<Neon>) -> u64x2<Neon> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1u64));
-                    let indices = vbslq_u64(out_of_range, vdupq_n_u64(2u64), indices);
-                    let replicate_control = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 8u8, 8u8, 8u8, 8u8, 8u8, 8u8,
-                            8u8, 8u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let offsets = u8x16::simd_from(
-                        token,
-                        [
-                            0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8,
-                            6u8, 7u8,
-                        ],
-                    )
-                    .val
-                    .0;
-                    let replicated = vqtbl1q_u8(vreinterpretq_u8_u64(indices), replicate_control);
-                    let scaled = vshlq_u8(replicated, vdupq_n_s8(3));
-                    let converted = vaddq_u8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Neon> = a.bitcast();
+                let a: uint64x2_t = source.val.0;
+                let indices = indices.val.0;
+                let lane_ids =
+                    crate::transmute::checked_transmute_copy::<[u64; 2], uint64x2_t>(&[1, 0]);
+                let choose_swap = vceqq_u64(indices, lane_ids);
+                let swapped = vextq_u64::<1>(a, a);
+                let selected = vbslq_u64(choose_swap, swapped, a);
+                let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1));
+                let result = vbicq_u64(selected, out_of_range);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)

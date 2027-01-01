@@ -5892,6 +5892,45 @@ impl X86 {
 
     pub(crate) fn handle_sse42_shuffle_dyn(&self, op: Op, vec_ty: &VecType) -> TokenStream {
         let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        if vec_ty.scalar_bits == 64 && vec_ty.len == 2 {
+            let level = self.token();
+            return self.kernel_method(op, vec_ty, |_| {
+                // Valid indices are 0 or 1, so each output lane either comes from the same
+                // lane of `a` or from the swapped lane. Compare against the lane indices
+                // [1, 0] to get the swap mask; use the sign-bit lane blend to avoid the
+                // byte-index construction and byte swizzle.
+                let select = quote! {
+                    let source: u64x2<#level> = a.bitcast();
+                    let indices = indices.val.0;
+                    let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                    let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                    let selected = _mm_castpd_si128(_mm_blendv_pd(
+                        _mm_castsi128_pd(source.val.0),
+                        _mm_castsi128_pd(swapped),
+                        _mm_castsi128_pd(choose_swap),
+                    ));
+                };
+                let result = if precise {
+                    quote! {
+                        let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
+                        let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                        let result = _mm_and_si128(selected, valid);
+                    }
+                } else {
+                    quote! {
+                        let result = selected;
+                    }
+                };
+                quote! {
+                    #select
+                    #result
+                    u64x2 {
+                        val: crate::support::Aligned128(result),
+                        simd: token,
+                    }.bitcast()
+                }
+            });
+        }
         let bytes_ty = vec_ty.bytes_ty();
         let swizzle = generic_op_name(
             if precise {

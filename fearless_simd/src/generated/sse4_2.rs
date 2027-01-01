@@ -5817,25 +5817,21 @@ impl Simd for Sse4_2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> f64x2<Sse4_2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let replicate_control = _mm_setr_epi8(
-                        0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
-                        8i8,
-                    );
-                    let offsets = _mm_setr_epi8(
-                        0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8,
-                        7i8,
-                    );
-                    let replicated = _mm_shuffle_epi8(indices, replicate_control);
-                    let scaled = _mm_slli_epi16::<3>(replicated);
-                    let converted = _mm_add_epi8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -5845,28 +5841,23 @@ impl Simd for Sse4_2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> f64x2<Sse4_2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
-                    let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
-                    let indices = _mm_blendv_epi8(_mm_set1_epi64x(2i64), indices, valid);
-                    let replicate_control = _mm_setr_epi8(
-                        0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
-                        8i8,
-                    );
-                    let offsets = _mm_setr_epi8(
-                        0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8,
-                        7i8,
-                    );
-                    let replicated = _mm_shuffle_epi8(indices, replicate_control);
-                    let scaled = _mm_slli_epi16::<3>(replicated);
-                    let converted = _mm_add_epi8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
+                let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                let result = _mm_and_si128(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -6506,25 +6497,21 @@ impl Simd for Sse4_2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> i64x2<Sse4_2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let replicate_control = _mm_setr_epi8(
-                        0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
-                        8i8,
-                    );
-                    let offsets = _mm_setr_epi8(
-                        0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8,
-                        7i8,
-                    );
-                    let replicated = _mm_shuffle_epi8(indices, replicate_control);
-                    let scaled = _mm_slli_epi16::<3>(replicated);
-                    let converted = _mm_add_epi8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -6534,28 +6521,23 @@ impl Simd for Sse4_2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> i64x2<Sse4_2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
-                    let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
-                    let indices = _mm_blendv_epi8(_mm_set1_epi64x(2i64), indices, valid);
-                    let replicate_control = _mm_setr_epi8(
-                        0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
-                        8i8,
-                    );
-                    let offsets = _mm_setr_epi8(
-                        0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8,
-                        7i8,
-                    );
-                    let replicated = _mm_shuffle_epi8(indices, replicate_control);
-                    let scaled = _mm_slli_epi16::<3>(replicated);
-                    let converted = _mm_add_epi8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
+                let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                let result = _mm_and_si128(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -7149,25 +7131,21 @@ impl Simd for Sse4_2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let replicate_control = _mm_setr_epi8(
-                        0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
-                        8i8,
-                    );
-                    let offsets = _mm_setr_epi8(
-                        0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8,
-                        7i8,
-                    );
-                    let replicated = _mm_shuffle_epi8(indices, replicate_control);
-                    let scaled = _mm_slli_epi16::<3>(replicated);
-                    let converted = _mm_add_epi8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -7177,28 +7155,23 @@ impl Simd for Sse4_2 {
         crate::kernel!(
             #[inline(always)]
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, indices: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
-                    let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
-                    let indices = _mm_blendv_epi8(_mm_set1_epi64x(2i64), indices, valid);
-                    let replicate_control = _mm_setr_epi8(
-                        0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 0i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8, 8i8,
-                        8i8,
-                    );
-                    let offsets = _mm_setr_epi8(
-                        0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8, 7i8, 0i8, 1i8, 2i8, 3i8, 4i8, 5i8, 6i8,
-                        7i8,
-                    );
-                    let replicated = _mm_shuffle_epi8(indices, replicate_control);
-                    let scaled = _mm_slli_epi16::<3>(replicated);
-                    let converted = _mm_add_epi8(scaled, offsets);
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<Sse4_2> = a.bitcast();
+                let indices = indices.val.0;
+                let choose_swap = _mm_cmpeq_epi64(indices, _mm_set_epi64x(0i64, 1i64));
+                let swapped = _mm_shuffle_epi32::<0x4E>(source.val.0);
+                let selected = _mm_castpd_si128(_mm_blendv_pd(
+                    _mm_castsi128_pd(source.val.0),
+                    _mm_castsi128_pd(swapped),
+                    _mm_castsi128_pd(choose_swap),
+                ));
+                let outside = _mm_and_si128(indices, _mm_set1_epi64x(-2i64));
+                let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
+                let result = _mm_and_si128(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)

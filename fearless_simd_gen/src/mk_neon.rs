@@ -1211,6 +1211,48 @@ impl Neon {
         }
 
         let precise = matches!(op.sig, OpSig::ShuffleDynPrecise);
+        if vec_ty.scalar_bits == 64 && vec_ty.len == 2 {
+            let level = self.token();
+            return self.kernel_method(op, vec_ty, |_| {
+                let select = if precise {
+                    quote! {
+                        let source: u64x2<#level> = a.bitcast();
+                        let a: uint64x2_t = source.val.0;
+                        let indices = indices.val.0;
+                        let lane_ids =
+                            crate::transmute::checked_transmute_copy::<[u64; 2], uint64x2_t>(
+                                &[1, 0],
+                            );
+                        let choose_swap = vceqq_u64(indices, lane_ids);
+                        let swapped = vextq_u64::<1>(a, a);
+                        let selected = vbslq_u64(choose_swap, swapped, a);
+                        let out_of_range = vcgtq_u64(indices, vdupq_n_u64(1));
+                        let result = vbicq_u64(selected, out_of_range);
+                    }
+                } else {
+                    // Valid indices are 0 or 1. Negating makes an all-ones mask for index 1
+                    // and zero for index 0, then select between broadcasts of the two lanes.
+                    quote! {
+                        let source: u64x2<#level> = a.bitcast();
+                        let a: uint64x2_t = source.val.0;
+                        let indices = indices.val.0;
+                        let mask = vreinterpretq_u64_s64(vnegq_s64(
+                            vreinterpretq_s64_u64(indices),
+                        ));
+                        let b0 = vdupq_laneq_u64::<0>(a);
+                        let b1 = vdupq_laneq_u64::<1>(a);
+                        let result = vbslq_u64(mask, b1, b0);
+                    }
+                };
+                quote! {
+                    #select
+                    u64x2 {
+                        val: crate::support::Aligned128(result),
+                        simd: token,
+                    }.bitcast()
+                }
+            });
+        }
         let bytes_ty = vec_ty.bytes_ty();
         let swizzle = generic_op_name(
             if precise {

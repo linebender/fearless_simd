@@ -3731,18 +3731,19 @@ impl Simd for WasmSimd128 {
                 a: f64x2<WasmSimd128>,
                 indices: u64x2<WasmSimd128>,
             ) -> f64x2<WasmSimd128> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let converted = i64x2_add(
-                        i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
-                        i64x2_splat(506097522914230528i64),
-                    );
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<WasmSimd128> = a.bitcast();
+                let a = source.val.0;
+                let indices = indices.val.0;
+                let mask = i64x2_sub(u64x2_splat(0), indices);
+                let b0 = i64x2_shuffle::<0, 0>(a, a);
+                let b1 = i64x2_shuffle::<1, 1>(a, a);
+                let selected = v128_bitselect(b1, b0, mask);
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -3756,23 +3757,22 @@ impl Simd for WasmSimd128 {
                 a: f64x2<WasmSimd128>,
                 indices: u64x2<WasmSimd128>,
             ) -> f64x2<WasmSimd128> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let outside = v128_and(indices, u64x2_splat(18446744073709551614u64));
-                    let negated = i64x2_sub(u64x2_splat(0), outside);
-                    let nonzero = v128_or(outside, negated);
-                    let invalid = i64x2_shr(nonzero, 63);
-                    let indices = v128_bitselect(u64x2_splat(2u64), indices, invalid);
-                    let converted = i64x2_add(
-                        i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
-                        i64x2_splat(506097522914230528i64),
-                    );
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<WasmSimd128> = a.bitcast();
+                let a = source.val.0;
+                let indices = indices.val.0;
+                let mask = i64x2_sub(u64x2_splat(0), indices);
+                let b0 = i64x2_shuffle::<0, 0>(a, a);
+                let b1 = i64x2_shuffle::<1, 1>(a, a);
+                let selected = v128_bitselect(b1, b0, mask);
+                let eq0 = i64x2_eq(indices, u64x2(0, 0));
+                let eq1 = i64x2_eq(indices, u64x2(1, 1));
+                let valid = v128_bitselect(eq0, eq1, eq0);
+                let result = v128_and(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -4177,18 +4177,19 @@ impl Simd for WasmSimd128 {
                 a: i64x2<WasmSimd128>,
                 indices: u64x2<WasmSimd128>,
             ) -> i64x2<WasmSimd128> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let converted = i64x2_add(
-                        i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
-                        i64x2_splat(506097522914230528i64),
-                    );
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<WasmSimd128> = a.bitcast();
+                let a = source.val.0;
+                let indices = indices.val.0;
+                let mask = i64x2_sub(u64x2_splat(0), indices);
+                let b0 = i64x2_shuffle::<0, 0>(a, a);
+                let b1 = i64x2_shuffle::<1, 1>(a, a);
+                let selected = v128_bitselect(b1, b0, mask);
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -4202,23 +4203,22 @@ impl Simd for WasmSimd128 {
                 a: i64x2<WasmSimd128>,
                 indices: u64x2<WasmSimd128>,
             ) -> i64x2<WasmSimd128> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let outside = v128_and(indices, u64x2_splat(18446744073709551614u64));
-                    let negated = i64x2_sub(u64x2_splat(0), outside);
-                    let nonzero = v128_or(outside, negated);
-                    let invalid = i64x2_shr(nonzero, 63);
-                    let indices = v128_bitselect(u64x2_splat(2u64), indices, invalid);
-                    let converted = i64x2_add(
-                        i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
-                        i64x2_splat(506097522914230528i64),
-                    );
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<WasmSimd128> = a.bitcast();
+                let a = source.val.0;
+                let indices = indices.val.0;
+                let mask = i64x2_sub(u64x2_splat(0), indices);
+                let b0 = i64x2_shuffle::<0, 0>(a, a);
+                let b1 = i64x2_shuffle::<1, 1>(a, a);
+                let selected = v128_bitselect(b1, b0, mask);
+                let eq0 = i64x2_eq(indices, u64x2(0, 0));
+                let eq1 = i64x2_eq(indices, u64x2(1, 1));
+                let valid = v128_bitselect(eq0, eq1, eq0);
+                let result = v128_and(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -4556,18 +4556,19 @@ impl Simd for WasmSimd128 {
                 a: u64x2<WasmSimd128>,
                 indices: u64x2<WasmSimd128>,
             ) -> u64x2<WasmSimd128> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let converted = i64x2_add(
-                        i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
-                        i64x2_splat(506097522914230528i64),
-                    );
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<WasmSimd128> = a.bitcast();
+                let a = source.val.0;
+                let indices = indices.val.0;
+                let mask = i64x2_sub(u64x2_splat(0), indices);
+                let b0 = i64x2_shuffle::<0, 0>(a, a);
+                let b1 = i64x2_shuffle::<1, 1>(a, a);
+                let selected = v128_bitselect(b1, b0, mask);
+                let result = selected;
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
@@ -4581,23 +4582,22 @@ impl Simd for WasmSimd128 {
                 a: u64x2<WasmSimd128>,
                 indices: u64x2<WasmSimd128>,
             ) -> u64x2<WasmSimd128> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let outside = v128_and(indices, u64x2_splat(18446744073709551614u64));
-                    let negated = i64x2_sub(u64x2_splat(0), outside);
-                    let nonzero = v128_or(outside, negated);
-                    let invalid = i64x2_shr(nonzero, 63);
-                    let indices = v128_bitselect(u64x2_splat(2u64), indices, invalid);
-                    let converted = i64x2_add(
-                        i64x2_mul(indices, i64x2_splat(578721382704613384i64)),
-                        i64x2_splat(506097522914230528i64),
-                    );
-                    u8x16 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    }
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
+                let source: u64x2<WasmSimd128> = a.bitcast();
+                let a = source.val.0;
+                let indices = indices.val.0;
+                let mask = i64x2_sub(u64x2_splat(0), indices);
+                let b0 = i64x2_shuffle::<0, 0>(a, a);
+                let b1 = i64x2_shuffle::<1, 1>(a, a);
+                let selected = v128_bitselect(b1, b0, mask);
+                let eq0 = i64x2_eq(indices, u64x2(0, 0));
+                let eq1 = i64x2_eq(indices, u64x2(1, 1));
+                let valid = v128_bitselect(eq0, eq1, eq0);
+                let result = v128_and(selected, valid);
+                u64x2 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
+                }
+                .bitcast()
             }
         );
         kernel(self, a, indices)
