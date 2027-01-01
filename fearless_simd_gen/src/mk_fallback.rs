@@ -522,16 +522,18 @@ impl Level for Fallback {
                     quote! {
                         // Keep the load unconditionally in bounds so LLVM can always execute it,
                         // and select zero afterwards. This avoids a branch that could be mispredicted.
-                        let value = source[index % #len];
+                        // Compare before truncating to usize: on 32-bit targets a u64 index can
+                        // otherwise wrap to an in-range value and fail to produce zero.
+                        let value = source[(index as usize) % #len];
                         output[lane] = core::hint::select_unpredictable(
-                            index < #len,
+                            index < #len as _,
                             value,
                             Default::default(),
                         );
                     }
                 } else {
                     quote! {
-                        output[lane] = source[index % #len];
+                        output[lane] = source[(index as usize) % #len];
                     }
                 };
                 quote! {
@@ -539,7 +541,7 @@ impl Level for Fallback {
                         let source = a.to_array();
                         let mut output = [Default::default(); #len];
                         for lane in 0..#len {
-                            let index = indices[lane] as usize;
+                            let index = indices[lane];
                             #assign
                         }
                         output.simd_into(self)

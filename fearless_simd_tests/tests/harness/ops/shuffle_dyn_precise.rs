@@ -601,6 +601,18 @@ fn shuffle_dyn_precise_i64x2<S: Simd>(simd: S) {
 }
 
 #[simd_test]
+fn shuffle_dyn_precise_u64x2_32bit_truncation<S: Simd>(simd: S) {
+    let values: [u64; 2] = [10, 20];
+    let indices: [u64; 2] = [4_294_967_297, 0];
+    let expected: [u64; 2] = [0, 10];
+
+    let result =
+        u64x2::simd_from(simd, values).shuffle_dyn_precise(u64x2::simd_from(simd, indices));
+
+    assert_eq!(*result, expected);
+}
+
+#[simd_test]
 fn shuffle_dyn_precise_f64x2<S: Simd>(simd: S) {
     let values: [f64; 2] = [1.0, 2.0];
     let indices: [u64; 2] = [u64::MAX, 0];

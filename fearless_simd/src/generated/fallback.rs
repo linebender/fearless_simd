@@ -146,8 +146,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 4usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 4usize];
         }
         output.simd_into(self)
     }
@@ -156,10 +156,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 4usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 4usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+                core::hint::select_unpredictable(index < 4usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -685,8 +685,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -695,10 +695,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -1823,8 +1823,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -1833,10 +1833,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -3329,8 +3329,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -3339,10 +3339,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -4073,8 +4073,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -4083,10 +4083,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -5145,8 +5145,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 4usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 4usize];
         }
         output.simd_into(self)
     }
@@ -5155,10 +5155,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 4usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 4usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+                core::hint::select_unpredictable(index < 4usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -5649,8 +5649,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 4usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 4usize];
         }
         output.simd_into(self)
     }
@@ -5659,10 +5659,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 4usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 4usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+                core::hint::select_unpredictable(index < 4usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -6393,8 +6393,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 2usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 2usize];
         }
         output.simd_into(self)
     }
@@ -6403,10 +6403,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 2usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 2usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 2usize, value, Default::default());
+                core::hint::select_unpredictable(index < 2usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -6784,8 +6784,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 2usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 2usize];
         }
         output.simd_into(self)
     }
@@ -6794,10 +6794,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 2usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 2usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 2usize, value, Default::default());
+                core::hint::select_unpredictable(index < 2usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -7139,8 +7139,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 2usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 2usize];
         }
         output.simd_into(self)
     }
@@ -7149,10 +7149,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 2usize];
         for lane in 0..2usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 2usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 2usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 2usize, value, Default::default());
+                core::hint::select_unpredictable(index < 2usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -7689,8 +7689,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -7699,10 +7699,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -7761,8 +7761,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 32usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 32usize];
         }
         output.simd_into(self)
     }
@@ -7771,10 +7771,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 32usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 32usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+                core::hint::select_unpredictable(index < 32usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -7823,8 +7823,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 32usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 32usize];
         }
         output.simd_into(self)
     }
@@ -7833,10 +7833,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 32usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 32usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+                core::hint::select_unpredictable(index < 32usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8018,8 +8018,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -8028,10 +8028,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8058,8 +8058,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -8068,10 +8068,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8164,8 +8164,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -8174,10 +8174,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8204,8 +8204,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -8214,10 +8214,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8310,8 +8310,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 4usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 4usize];
         }
         output.simd_into(self)
     }
@@ -8320,10 +8320,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 4usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 4usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+                core::hint::select_unpredictable(index < 4usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8381,8 +8381,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 4usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 4usize];
         }
         output.simd_into(self)
     }
@@ -8391,10 +8391,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 4usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 4usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+                core::hint::select_unpredictable(index < 4usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8420,8 +8420,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 4usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 4usize];
         }
         output.simd_into(self)
     }
@@ -8430,10 +8430,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 4usize];
         for lane in 0..4usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 4usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 4usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 4usize, value, Default::default());
+                core::hint::select_unpredictable(index < 4usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8524,8 +8524,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -8534,10 +8534,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8590,8 +8590,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 64usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 64usize];
         }
         output.simd_into(self)
     }
@@ -8600,10 +8600,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 64usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 64usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 64usize, value, Default::default());
+                core::hint::select_unpredictable(index < 64usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8647,8 +8647,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 64usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 64usize];
         }
         output.simd_into(self)
     }
@@ -8657,10 +8657,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 64usize];
         for lane in 0..64usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 64usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 64usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 64usize, value, Default::default());
+                core::hint::select_unpredictable(index < 64usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8832,8 +8832,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 32usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 32usize];
         }
         output.simd_into(self)
     }
@@ -8842,10 +8842,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 32usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 32usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+                core::hint::select_unpredictable(index < 32usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8866,8 +8866,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 32usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 32usize];
         }
         output.simd_into(self)
     }
@@ -8876,10 +8876,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 32usize];
         for lane in 0..32usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 32usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 32usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 32usize, value, Default::default());
+                core::hint::select_unpredictable(index < 32usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8960,8 +8960,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -8970,10 +8970,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -8994,8 +8994,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 16usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 16usize];
         }
         output.simd_into(self)
     }
@@ -9004,10 +9004,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 16usize];
         for lane in 0..16usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 16usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 16usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 16usize, value, Default::default());
+                core::hint::select_unpredictable(index < 16usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -9088,8 +9088,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -9098,10 +9098,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -9154,8 +9154,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -9164,10 +9164,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
@@ -9188,8 +9188,8 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            output[lane] = source[index % 8usize];
+            let index = indices[lane];
+            output[lane] = source[(index as usize) % 8usize];
         }
         output.simd_into(self)
     }
@@ -9198,10 +9198,10 @@ impl Simd for Fallback {
         let source = a.to_array();
         let mut output = [Default::default(); 8usize];
         for lane in 0..8usize {
-            let index = indices[lane] as usize;
-            let value = source[index % 8usize];
+            let index = indices[lane];
+            let value = source[(index as usize) % 8usize];
             output[lane] =
-                core::hint::select_unpredictable(index < 8usize, value, Default::default());
+                core::hint::select_unpredictable(index < 8usize as _, value, Default::default());
         }
         output.simd_into(self)
     }
