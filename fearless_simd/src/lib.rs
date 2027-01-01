@@ -252,18 +252,21 @@ pub mod prelude {
 
 /// Implementations of [`Simd`] for 64 bit ARM.
 #[cfg(target_arch = "aarch64")]
+#[doc(hidden)]
 pub mod aarch64 {
     pub use crate::generated::Neon;
 }
 
 /// Implementations of [`Simd`] for webassembly.
 #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+#[doc(hidden)]
 pub mod wasm32 {
     pub use crate::generated::WasmSimd128;
 }
 
 /// Implementations of [`Simd`] on x86 architectures (both 32 and 64 bit).
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+#[doc(hidden)]
 pub mod x86 {
     pub use crate::generated::Avx2;
     pub use crate::generated::Avx512;
