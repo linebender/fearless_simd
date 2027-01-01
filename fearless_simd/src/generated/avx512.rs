@@ -440,42 +440,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f32x4<Avx512>, indices: u32x4<Avx512>) -> f32x4<Avx512> {
-                let source: u32x4<Avx512> = a.bitcast();
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    indices.val.0,
-                ));
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f32x4<Avx512>, indices: u32x4<Avx512>) -> f32x4<Avx512> {
-                let source: u32x4<Avx512> = a.bitcast();
-                let clamped = _mm_min_epu32(indices.val.0, _mm_set1_epi32(4));
-                let permuted = _mm_permutex2var_epi32(source.val.0, clamped, _mm_setzero_si128());
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -1164,39 +1128,6 @@ impl Simd for Avx512 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i8x16<Avx512>, indices: u8x16<Avx512>) -> i8x16<Avx512> {
-                let source: u8x16<Avx512> = a.bitcast();
-                let permuted = _mm_permutexvar_epi8(indices.val.0, source.val.0);
-                let permuted = u8x16 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i8x16<Avx512>, indices: u8x16<Avx512>) -> i8x16<Avx512> {
-                let source: u8x16<Avx512> = a.bitcast();
-                let clamped = _mm_min_epu8(indices.val.0, _mm_set1_epi8(16));
-                let permuted = _mm_permutex2var_epi8(source.val.0, clamped, _mm_setzero_si128());
-                let permuted = u8x16 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -2848,39 +2779,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i16x8<Avx512>, indices: u16x8<Avx512>) -> i16x8<Avx512> {
-                let source: u16x8<Avx512> = a.bitcast();
-                let permuted = _mm_permutexvar_epi16(indices.val.0, source.val.0);
-                let permuted = u16x8 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i16x8<Avx512>, indices: u16x8<Avx512>) -> i16x8<Avx512> {
-                let source: u16x8<Avx512> = a.bitcast();
-                let clamped = _mm_min_epu16(indices.val.0, _mm_set1_epi16(8));
-                let permuted = _mm_permutex2var_epi16(source.val.0, clamped, _mm_setzero_si128());
-                let permuted = u16x8 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -4416,42 +4314,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i32x4<Avx512>, indices: u32x4<Avx512>) -> i32x4<Avx512> {
-                let source: u32x4<Avx512> = a.bitcast();
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    indices.val.0,
-                ));
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i32x4<Avx512>, indices: u32x4<Avx512>) -> i32x4<Avx512> {
-                let source: u32x4<Avx512> = a.bitcast();
-                let clamped = _mm_min_epu32(indices.val.0, _mm_set1_epi32(4));
-                let permuted = _mm_permutex2var_epi32(source.val.0, clamped, _mm_setzero_si128());
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -5946,41 +5808,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f64x2<Avx512>, indices: u64x2<Avx512>) -> f64x2<Avx512> {
-                let source: u64x2<Avx512> = a.bitcast();
-                let permuted = _mm_permutex2var_epi64(source.val.0, indices.val.0, source.val.0);
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f64x2<Avx512>, indices: u64x2<Avx512>) -> f64x2<Avx512> {
-                let source: u64x2<Avx512> = a.bitcast();
-                let permuted = _mm_permutex2var_epi64(source.val.0, indices.val.0, source.val.0);
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                let valid = indices.simd_lt(2u64);
-                let zero = u64x2::splat(token, 0);
-                let permuted = valid.select(permuted, zero);
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -6659,41 +6486,6 @@ impl Simd for Avx512 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i64x2<Avx512>, indices: u64x2<Avx512>) -> i64x2<Avx512> {
-                let source: u64x2<Avx512> = a.bitcast();
-                let permuted = _mm_permutex2var_epi64(source.val.0, indices.val.0, source.val.0);
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i64x2<Avx512>, indices: u64x2<Avx512>) -> i64x2<Avx512> {
-                let source: u64x2<Avx512> = a.bitcast();
-                let permuted = _mm_permutex2var_epi64(source.val.0, indices.val.0, source.val.0);
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                let valid = indices.simd_lt(2u64);
-                let zero = u64x2::splat(token, 0);
-                let permuted = valid.select(permuted, zero);
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -8071,40 +7863,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f32x8<Avx512>, indices: u32x8<Avx512>) -> f32x8<Avx512> {
-                let source: u32x8<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi32(indices.val.0, source.val.0);
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f32x8<Avx512>, indices: u32x8<Avx512>) -> f32x8<Avx512> {
-                let source: u32x8<Avx512> = a.bitcast();
-                let clamped = _mm256_min_epu32(indices.val.0, _mm256_set1_epi32(8));
-                let permuted =
-                    _mm256_permutex2var_epi32(source.val.0, clamped, _mm256_setzero_si256());
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn neg_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -8768,40 +8526,6 @@ impl Simd for Avx512 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i8x32<Avx512>, indices: u8x32<Avx512>) -> i8x32<Avx512> {
-                let source: u8x32<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi8(indices.val.0, source.val.0);
-                let permuted = u8x32 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i8x32<Avx512>, indices: u8x32<Avx512>) -> i8x32<Avx512> {
-                let source: u8x32<Avx512> = a.bitcast();
-                let clamped = _mm256_min_epu8(indices.val.0, _mm256_set1_epi8(32));
-                let permuted =
-                    _mm256_permutex2var_epi8(source.val.0, clamped, _mm256_setzero_si256());
-                let permuted = u8x32 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -10423,40 +10147,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i16x16<Avx512>, indices: u16x16<Avx512>) -> i16x16<Avx512> {
-                let source: u16x16<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi16(indices.val.0, source.val.0);
-                let permuted = u16x16 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i16x16<Avx512>, indices: u16x16<Avx512>) -> i16x16<Avx512> {
-                let source: u16x16<Avx512> = a.bitcast();
-                let clamped = _mm256_min_epu16(indices.val.0, _mm256_set1_epi16(16));
-                let permuted =
-                    _mm256_permutex2var_epi16(source.val.0, clamped, _mm256_setzero_si256());
-                let permuted = u16x16 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -11987,40 +11677,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i32x8<Avx512>, indices: u32x8<Avx512>) -> i32x8<Avx512> {
-                let source: u32x8<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi32(indices.val.0, source.val.0);
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i32x8<Avx512>, indices: u32x8<Avx512>) -> i32x8<Avx512> {
-                let source: u32x8<Avx512> = a.bitcast();
-                let clamped = _mm256_min_epu32(indices.val.0, _mm256_set1_epi32(8));
-                let permuted =
-                    _mm256_permutex2var_epi32(source.val.0, clamped, _mm256_setzero_si256());
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -13491,41 +13147,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f64x4<Avx512>, indices: u64x4<Avx512>) -> f64x4<Avx512> {
-                let source: u64x4<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f64x4<Avx512>, indices: u64x4<Avx512>) -> f64x4<Avx512> {
-                let source: u64x4<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                let valid = indices.simd_lt(4u64);
-                let zero = u64x4::splat(token, 0);
-                let permuted = valid.select(permuted, zero);
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn neg_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -14176,41 +13797,6 @@ impl Simd for Avx512 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i64x4<Avx512>, indices: u64x4<Avx512>) -> i64x4<Avx512> {
-                let source: u64x4<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i64x4<Avx512>, indices: u64x4<Avx512>) -> i64x4<Avx512> {
-                let source: u64x4<Avx512> = a.bitcast();
-                let permuted = _mm256_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                let valid = indices.simd_lt(4u64);
-                let zero = u64x4::splat(token, 0);
-                let permuted = valid.select(permuted, zero);
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
@@ -15555,40 +15141,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f32x16<Avx512>, indices: u32x16<Avx512>) -> f32x16<Avx512> {
-                let source: u32x16<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi32(indices.val.0, source.val.0);
-                let permuted = u32x16 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f32x16<Avx512>, indices: u32x16<Avx512>) -> f32x16<Avx512> {
-                let source: u32x16<Avx512> = a.bitcast();
-                let clamped = _mm512_min_epu32(indices.val.0, _mm512_set1_epi32(16));
-                let permuted =
-                    _mm512_permutex2var_epi32(source.val.0, clamped, _mm512_setzero_si512());
-                let permuted = u32x16 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn neg_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -16277,40 +15829,6 @@ impl Simd for Avx512 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i8x64<Avx512>, indices: u8x64<Avx512>) -> i8x64<Avx512> {
-                let source: u8x64<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi8(indices.val.0, source.val.0);
-                let permuted = u8x64 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i8x64<Avx512>, indices: u8x64<Avx512>) -> i8x64<Avx512> {
-                let source: u8x64<Avx512> = a.bitcast();
-                let clamped = _mm512_min_epu8(indices.val.0, _mm512_set1_epi8(64));
-                let permuted =
-                    _mm512_permutex2var_epi8(source.val.0, clamped, _mm512_setzero_si512());
-                let permuted = u8x64 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
@@ -17902,40 +17420,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i16x32<Avx512>, indices: u16x32<Avx512>) -> i16x32<Avx512> {
-                let source: u16x32<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi16(indices.val.0, source.val.0);
-                let permuted = u16x32 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i16x32<Avx512>, indices: u16x32<Avx512>) -> i16x32<Avx512> {
-                let source: u16x32<Avx512> = a.bitcast();
-                let clamped = _mm512_min_epu16(indices.val.0, _mm512_set1_epi16(32));
-                let permuted =
-                    _mm512_permutex2var_epi16(source.val.0, clamped, _mm512_setzero_si512());
-                let permuted = u16x32 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -19487,40 +18971,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i32x16<Avx512>, indices: u32x16<Avx512>) -> i32x16<Avx512> {
-                let source: u32x16<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi32(indices.val.0, source.val.0);
-                let permuted = u32x16 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i32x16<Avx512>, indices: u32x16<Avx512>) -> i32x16<Avx512> {
-                let source: u32x16<Avx512> = a.bitcast();
-                let clamped = _mm512_min_epu32(indices.val.0, _mm512_set1_epi32(16));
-                let permuted =
-                    _mm512_permutex2var_epi32(source.val.0, clamped, _mm512_setzero_si512());
-                let permuted = u32x16 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -21024,41 +20474,6 @@ impl Simd for Avx512 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f64x8<Avx512>, indices: u64x8<Avx512>) -> f64x8<Avx512> {
-                let source: u64x8<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x8 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: f64x8<Avx512>, indices: u64x8<Avx512>) -> f64x8<Avx512> {
-                let source: u64x8<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x8 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                let valid = indices.simd_lt(8u64);
-                let zero = u64x8::splat(token, 0);
-                let permuted = valid.select(permuted, zero);
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn neg_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -21722,41 +21137,6 @@ impl Simd for Avx512 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i64x8<Avx512>, indices: u64x8<Avx512>) -> i64x8<Avx512> {
-                let source: u64x8<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x8 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx512, a: i64x8<Avx512>, indices: u64x8<Avx512>) -> i64x8<Avx512> {
-                let source: u64x8<Avx512> = a.bitcast();
-                let permuted = _mm512_permutexvar_epi64(indices.val.0, source.val.0);
-                let permuted = u64x8 {
-                    val: crate::support::Aligned512(permuted),
-                    simd: token,
-                };
-                let valid = indices.simd_lt(8u64);
-                let zero = u64x8::splat(token, 0);
-                let permuted = valid.select(permuted, zero);
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {

@@ -285,9 +285,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
+        self.shuffle_dyn_u32x4(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
+        self.shuffle_dyn_precise_u32x4(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_f32x4(
@@ -523,9 +530,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
+        self.shuffle_dyn_u8x16(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
+        self.shuffle_dyn_precise_u8x16(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i8x16(
@@ -966,9 +980,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
+        self.shuffle_dyn_u16x8(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
+        self.shuffle_dyn_precise_u16x8(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i16x8(
@@ -1469,9 +1490,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
+        self.shuffle_dyn_u32x4(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
+        self.shuffle_dyn_precise_u32x4(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i32x4(
@@ -1976,9 +2004,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
+        self.shuffle_dyn_u64x2(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
+        self.shuffle_dyn_precise_u64x2(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_f64x2(
@@ -2218,9 +2253,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
+        self.shuffle_dyn_u64x2(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
+        self.shuffle_dyn_precise_u64x2(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i64x2(
@@ -2720,9 +2762,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
+        self.shuffle_dyn_u32x8(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
+        self.shuffle_dyn_precise_u32x8(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_f32x8(
@@ -3227,9 +3276,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
+        self.shuffle_dyn_u8x32(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
+        self.shuffle_dyn_precise_u8x32(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i8x32(
@@ -4231,9 +4287,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
+        self.shuffle_dyn_u16x16(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
+        self.shuffle_dyn_precise_u16x16(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i16x16(
@@ -5347,9 +5410,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
+        self.shuffle_dyn_u32x8(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
+        self.shuffle_dyn_precise_u32x8(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i32x8(
@@ -6471,9 +6541,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
+        self.shuffle_dyn_u64x4(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
+        self.shuffle_dyn_precise_u64x4(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_f64x4(
@@ -6997,9 +7074,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
+        self.shuffle_dyn_u64x4(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
+        self.shuffle_dyn_precise_u64x4(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i64x4(
@@ -8012,9 +8096,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
+        self.shuffle_dyn_u32x16(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
+        self.shuffle_dyn_precise_u32x16(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_f32x16(
@@ -8527,9 +8618,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
+        self.shuffle_dyn_u8x64(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
+        self.shuffle_dyn_precise_u8x64(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i8x64(
@@ -9525,9 +9623,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
+        self.shuffle_dyn_u16x32(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
+        self.shuffle_dyn_precise_u16x32(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i16x32(
@@ -10660,9 +10765,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
+        self.shuffle_dyn_u32x16(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
+        self.shuffle_dyn_precise_u32x16(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i32x16(
@@ -11782,9 +11894,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
+        self.shuffle_dyn_u64x8(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
+        self.shuffle_dyn_precise_u64x8(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_f64x8(
@@ -12306,9 +12425,16 @@ pub trait Simd:
         Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), indices))
     }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices safely produce implementation-defined values.\n\nUse [`SimdBase::shuffle_dyn_precise`] if out-of-range indices must produce zero."]
-    fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
+        self.shuffle_dyn_u64x8(a.bitcast(), indices).bitcast()
+    }
     #[doc = "Dynamically shuffle this vector's elements across the whole vector.\n\nThe `indices` operand is a same-width vector of unsigned integers. For each output element, index values within the vector's element count select the corresponding element from the input vector. Out-of-range indices produce zero."]
-    fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self>;
+    #[inline(always)]
+    fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
+        self.shuffle_dyn_precise_u64x8(a.bitcast(), indices)
+            .bitcast()
+    }
     #[doc = "Dynamically select bytes from the concatenation of this vector and `rhs`.\n\nThe `indices` operand is a same-width byte vector. For each output byte, index values within the concatenated vectors' byte length select the corresponding byte: the first vector comes first, followed by `rhs`. Out-of-range indices safely produce implementation-defined byte values.\n\nUse [`SimdBase::concat_swizzle_dyn_precise`] if out-of-range indices must produce zero."]
     #[inline(always)]
     fn concat_swizzle_dyn_i64x8(

@@ -236,6 +236,27 @@ pub(crate) fn compact_uses_unsigned_default(op: Op, ty: &VecType) -> bool {
     }
 }
 
+/// Return true when a backend-specific shuffle implementation can be omitted in favor of
+/// the `Simd` trait default (a bitcast to the unsigned operation).
+pub(crate) fn shuffle_uses_unsigned_default(op: Op, ty: &VecType) -> bool {
+    matches!(op.sig, OpSig::ShuffleDyn | OpSig::ShuffleDynPrecise)
+        && matches!(ty.scalar, ScalarType::Int | ScalarType::Float)
+}
+
+/// Portable default implementation for a shuffle operation in the `Simd` trait.
+///
+/// Signed integer and floating-point vectors forward to their unsigned counterpart so
+/// backends only need to emit unsigned shuffle implementations.
+pub(crate) fn shuffle_trait_default_body(op: Op, vec_ty: &VecType) -> Option<TokenStream> {
+    if !shuffle_uses_unsigned_default(op, vec_ty) {
+        return None;
+    }
+    let unsigned_method = generic_op_name(op.method, &vec_ty.cast(ScalarType::Unsigned));
+    Some(quote! {
+        self.#unsigned_method(a.bitcast(), indices).bitcast()
+    })
+}
+
 /// Implement a greater-than comparison by reversing the corresponding less-than comparison.
 pub(crate) fn reversed_compare_op(op: &Op, vec_ty: &VecType) -> Option<TokenStream> {
     let reversed_method = generic_op_name(op.reversed_compare_method()?, vec_ty);

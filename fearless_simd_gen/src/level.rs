@@ -5,7 +5,7 @@ use proc_macro2::{Ident, Span, TokenStream};
 use quote::{format_ident, quote};
 
 use crate::{
-    generic::{generic_mask_casts_methods, generic_op},
+    generic::{generic_mask_casts_methods, generic_op, shuffle_uses_unsigned_default},
     ops::{Op, ops_for_type},
     types::{SIMD_TYPES, ScalarType, VecType, type_imports},
 };
@@ -169,6 +169,7 @@ pub(crate) trait Level {
                     && vec_ty.scalar == ScalarType::Unsigned)
                     || op.method == "simd_ne"
                     || op.sig.should_route_swizzle_through_bytes(vec_ty)
+                    || shuffle_uses_unsigned_default(op, vec_ty)
                     || op.reversed_compare_method().is_some()
                     || self.should_use_generic_op(&op, vec_ty)
                 {

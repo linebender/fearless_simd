@@ -8,6 +8,7 @@ use crate::{
     generic::{
         byte_swizzle_op, compact_trait_default_body, generic_mask_cast_body,
         generic_mask_casts_methods, generic_op, generic_op_name, reversed_compare_op,
+        shuffle_trait_default_body,
     },
     ops::{
         CoreOpTrait, OpKind, OpSig, TyFlavor, base_trait_ops, ops_for_type, overloaded_ops_for,
@@ -90,6 +91,14 @@ pub(crate) fn mk_simd_trait() -> TokenStream {
                 methods.extend(quote! {
                     #[doc = #doc]
                     #doc_alias
+                    #[inline(always)]
+                    #method_sig {
+                        #body
+                    }
+                });
+            } else if let Some(body) = shuffle_trait_default_body(op, vec_ty) {
+                methods.extend(quote! {
+                    #attrs
                     #[inline(always)]
                     #method_sig {
                         #body

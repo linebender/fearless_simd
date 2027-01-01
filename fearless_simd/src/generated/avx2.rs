@@ -166,50 +166,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f32x4<Avx2>, indices: u32x4<Avx2>) -> f32x4<Avx2> {
-                let source: u32x4<Avx2> = a.bitcast();
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    indices.val.0,
-                ));
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f32x4(self, a: f32x4<Self>, indices: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f32x4<Avx2>, indices: u32x4<Avx2>) -> f32x4<Avx2> {
-                let source: u32x4<Avx2> = a.bitcast();
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    indices.val.0,
-                ));
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                let outside = _mm_and_si128(indices.val.0, _mm_set1_epi32(-4i32));
-                let valid = _mm_cmpeq_epi32(outside, _mm_setzero_si128());
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(_mm_and_si128(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn expand_merge_f32x4(
         self,
         values: f32x4<Self>,
@@ -908,16 +864,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
-        let byte_indices = Bytes::to_bytes(indices);
-        Bytes::from_bytes(self.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i8x16(self, a: i8x16<Self>, indices: u8x16<Self>) -> i8x16<Self> {
-        let byte_indices = Bytes::to_bytes(indices);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -2624,51 +2570,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x8<Avx2>, indices: u16x8<Avx2>) -> i16x8<Avx2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let converted = _mm_add_epi16(
-                        _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
-                        _mm_set1_epi16(256i16),
-                    );
-                    let converted = u16x8 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    };
-                    Bytes::to_bytes(converted)
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x16(Bytes::to_bytes(a), byte_indices))
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i16x8(self, a: i16x8<Self>, indices: u16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x8<Avx2>, indices: u16x8<Avx2>) -> i16x8<Avx2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let indices = _mm_min_epu16(indices, _mm_set1_epi16(8i16));
-                    let converted = _mm_add_epi16(
-                        _mm_mullo_epi16(indices, _mm_set1_epi16(514i16)),
-                        _mm_set1_epi16(256i16),
-                    );
-                    let converted = u16x8 {
-                        val: crate::support::Aligned128(converted),
-                        simd: token,
-                    };
-                    Bytes::to_bytes(converted)
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x16(Bytes::to_bytes(a), byte_indices))
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -4250,50 +4151,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x4<Avx2>, indices: u32x4<Avx2>) -> i32x4<Avx2> {
-                let source: u32x4<Avx2> = a.bitcast();
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    indices.val.0,
-                ));
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i32x4(self, a: i32x4<Self>, indices: u32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x4<Avx2>, indices: u32x4<Avx2>) -> i32x4<Avx2> {
-                let source: u32x4<Avx2> = a.bitcast();
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    indices.val.0,
-                ));
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                let outside = _mm_and_si128(indices.val.0, _mm_set1_epi32(-4i32));
-                let valid = _mm_cmpeq_epi32(outside, _mm_setzero_si128());
-                let permuted = u32x4 {
-                    val: crate::support::Aligned128(_mm_and_si128(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -5828,56 +5685,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f64x2<Avx2>, indices: u64x2<Avx2>) -> f64x2<Avx2> {
-                let source: u64x2<Avx2> = a.bitcast();
-                let dword_indices = _mm_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm_slli_epi32::<1>(dword_indices);
-                let dword_indices = _mm_or_si128(dword_indices, _mm_setr_epi32(0, 1, 0, 1));
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    dword_indices,
-                ));
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f64x2(self, a: f64x2<Self>, indices: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f64x2<Avx2>, indices: u64x2<Avx2>) -> f64x2<Avx2> {
-                let source: u64x2<Avx2> = a.bitcast();
-                let dword_indices = _mm_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm_slli_epi32::<1>(dword_indices);
-                let dword_indices = _mm_or_si128(dword_indices, _mm_setr_epi32(0, 1, 0, 1));
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    dword_indices,
-                ));
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                let outside = _mm_and_si128(indices.val.0, _mm_set1_epi64x(-2i64));
-                let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(_mm_and_si128(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn expand_merge_f64x2(
         self,
         values: f64x2<Self>,
@@ -6576,56 +6383,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned128(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x2<Avx2>, indices: u64x2<Avx2>) -> i64x2<Avx2> {
-                let source: u64x2<Avx2> = a.bitcast();
-                let dword_indices = _mm_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm_slli_epi32::<1>(dword_indices);
-                let dword_indices = _mm_or_si128(dword_indices, _mm_setr_epi32(0, 1, 0, 1));
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    dword_indices,
-                ));
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i64x2(self, a: i64x2<Self>, indices: u64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x2<Avx2>, indices: u64x2<Avx2>) -> i64x2<Avx2> {
-                let source: u64x2<Avx2> = a.bitcast();
-                let dword_indices = _mm_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm_slli_epi32::<1>(dword_indices);
-                let dword_indices = _mm_or_si128(dword_indices, _mm_setr_epi32(0, 1, 0, 1));
-                let permuted = _mm_castps_si128(_mm_permutevar_ps(
-                    _mm_castsi128_ps(source.val.0),
-                    dword_indices,
-                ));
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(permuted),
-                    simd: token,
-                };
-                let outside = _mm_and_si128(indices.val.0, _mm_set1_epi64x(-2i64));
-                let valid = _mm_cmpeq_epi64(outside, _mm_setzero_si128());
-                let permuted = u64x2 {
-                    val: crate::support::Aligned128(_mm_and_si128(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -8096,44 +7853,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f32x8<Avx2>, indices: u32x8<Avx2>) -> f32x8<Avx2> {
-                let source: u32x8<Avx2> = a.bitcast();
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f32x8(self, a: f32x8<Self>, indices: u32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f32x8<Avx2>, indices: u32x8<Avx2>) -> f32x8<Avx2> {
-                let source: u32x8<Avx2> = a.bitcast();
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                let outside = _mm256_and_si256(indices.val.0, _mm256_set1_epi32(-8i32));
-                let valid = _mm256_cmpeq_epi32(outside, _mm256_setzero_si256());
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(_mm256_and_si256(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn expand_merge_f32x8(
         self,
         values: f32x8<Self>,
@@ -8739,16 +8458,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
-        let byte_indices = Bytes::to_bytes(indices);
-        Bytes::from_bytes(self.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i8x32(self, a: i8x32<Self>, indices: u8x32<Self>) -> i8x32<Self> {
-        let byte_indices = Bytes::to_bytes(indices);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn count_ones_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -10525,51 +10234,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x16<Avx2>, indices: u16x16<Avx2>) -> i16x16<Avx2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let converted = _mm256_add_epi16(
-                        _mm256_mullo_epi16(indices, _mm256_set1_epi16(514i16)),
-                        _mm256_set1_epi16(256i16),
-                    );
-                    let converted = u16x16 {
-                        val: crate::support::Aligned256(converted),
-                        simd: token,
-                    };
-                    Bytes::to_bytes(converted)
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x32(Bytes::to_bytes(a), byte_indices))
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i16x16(self, a: i16x16<Self>, indices: u16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x16<Avx2>, indices: u16x16<Avx2>) -> i16x16<Avx2> {
-                let byte_indices = {
-                    let indices = (indices).val.0;
-                    let indices = _mm256_min_epu16(indices, _mm256_set1_epi16(16i16));
-                    let converted = _mm256_add_epi16(
-                        _mm256_mullo_epi16(indices, _mm256_set1_epi16(514i16)),
-                        _mm256_set1_epi16(256i16),
-                    );
-                    let converted = u16x16 {
-                        val: crate::support::Aligned256(converted),
-                        simd: token,
-                    };
-                    Bytes::to_bytes(converted)
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x32(Bytes::to_bytes(a), byte_indices))
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn count_ones_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -12082,44 +11746,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x8<Avx2>, indices: u32x8<Avx2>) -> i32x8<Avx2> {
-                let source: u32x8<Avx2> = a.bitcast();
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i32x8(self, a: i32x8<Self>, indices: u32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x8<Avx2>, indices: u32x8<Avx2>) -> i32x8<Avx2> {
-                let source: u32x8<Avx2> = a.bitcast();
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, indices.val.0);
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                let outside = _mm256_and_si256(indices.val.0, _mm256_set1_epi32(-8i32));
-                let valid = _mm256_cmpeq_epi32(outside, _mm256_setzero_si256());
-                let permuted = u32x8 {
-                    val: crate::support::Aligned256(_mm256_and_si256(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
@@ -13656,52 +13282,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f64x4<Avx2>, indices: u64x4<Avx2>) -> f64x4<Avx2> {
-                let source: u64x4<Avx2> = a.bitcast();
-                let dword_indices = _mm256_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                let dword_indices =
-                    _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, dword_indices);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f64x4(self, a: f64x4<Self>, indices: u64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f64x4<Avx2>, indices: u64x4<Avx2>) -> f64x4<Avx2> {
-                let source: u64x4<Avx2> = a.bitcast();
-                let dword_indices = _mm256_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                let dword_indices =
-                    _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, dword_indices);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                let outside = _mm256_and_si256(indices.val.0, _mm256_set1_epi64x(-4i64));
-                let valid = _mm256_cmpeq_epi64(outside, _mm256_setzero_si256());
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(_mm256_and_si256(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn expand_merge_f64x4(
         self,
         values: f64x4<Self>,
@@ -14346,52 +13926,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned256(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x4<Avx2>, indices: u64x4<Avx2>) -> i64x4<Avx2> {
-                let source: u64x4<Avx2> = a.bitcast();
-                let dword_indices = _mm256_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                let dword_indices =
-                    _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, dword_indices);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i64x4(self, a: i64x4<Self>, indices: u64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x4<Avx2>, indices: u64x4<Avx2>) -> i64x4<Avx2> {
-                let source: u64x4<Avx2> = a.bitcast();
-                let dword_indices = _mm256_shuffle_epi32::<0xA0>(indices.val.0);
-                let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                let dword_indices =
-                    _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                let permuted = _mm256_permutevar8x32_epi32(source.val.0, dword_indices);
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(permuted),
-                    simd: token,
-                };
-                let outside = _mm256_and_si256(indices.val.0, _mm256_set1_epi64x(-4i64));
-                let valid = _mm256_cmpeq_epi64(outside, _mm256_setzero_si256());
-                let permuted = u64x4 {
-                    val: crate::support::Aligned256(_mm256_and_si256(permuted.val.0, valid)),
-                    simd: token,
-                };
-                permuted.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn count_ones_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
@@ -15822,124 +15356,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f32x16<Avx2>, indices: u32x16<Avx2>) -> f32x16<Avx2> {
-                let source: u32x16<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u32x16(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u32x16(indices);
-                let shuffle_result_low = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_low.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_high.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u32x8(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f32x16(self, a: f32x16<Self>, indices: u32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f32x16<Avx2>, indices: u32x16<Avx2>) -> f32x16<Avx2> {
-                let source: u32x16<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u32x16(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u32x16(indices);
-                let shuffle_result_low = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_low.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi32(
-                        _mm256_and_si256(shuffle_indices_low.val.0, _mm256_set1_epi32(-16i32)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_high.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi32(
-                        _mm256_and_si256(shuffle_indices_high.val.0, _mm256_set1_epi32(-16i32)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u32x8(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn compress_f32x16(self, values: f32x16<Self>, mask: mask32x16<Self>) -> f32x16<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -16146,16 +15562,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
-        let byte_indices = Bytes::to_bytes(indices);
-        Bytes::from_bytes(self.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i8x64(self, a: i8x64<Self>, indices: u8x64<Self>) -> i8x64<Self> {
-        let byte_indices = Bytes::to_bytes(indices);
-        Bytes::from_bytes(self.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
     }
     #[inline(always)]
     fn split_i8x64(self, a: i8x64<Self>) -> (i8x32<Self>, i8x32<Self>) {
@@ -16947,86 +16353,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x32<Avx2>, indices: u16x32<Avx2>) -> i16x32<Avx2> {
-                let byte_indices = {
-                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
-                        token.split_u16x32(indices);
-                    let shuffle_bytes_low_2 = {
-                        let indices = (shuffle_indices_low_0).val.0;
-                        let converted = _mm256_add_epi16(
-                            _mm256_mullo_epi16(indices, _mm256_set1_epi16(514i16)),
-                            _mm256_set1_epi16(256i16),
-                        );
-                        let converted = u16x16 {
-                            val: crate::support::Aligned256(converted),
-                            simd: token,
-                        };
-                        Bytes::to_bytes(converted)
-                    };
-                    let shuffle_bytes_high_3 = {
-                        let indices = (shuffle_indices_high_1).val.0;
-                        let converted = _mm256_add_epi16(
-                            _mm256_mullo_epi16(indices, _mm256_set1_epi16(514i16)),
-                            _mm256_set1_epi16(256i16),
-                        );
-                        let converted = u16x16 {
-                            val: crate::support::Aligned256(converted),
-                            simd: token,
-                        };
-                        Bytes::to_bytes(converted)
-                    };
-                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
-                };
-                Bytes::from_bytes(token.swizzle_dyn_u8x64(Bytes::to_bytes(a), byte_indices))
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i16x32(self, a: i16x32<Self>, indices: u16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i16x32<Avx2>, indices: u16x32<Avx2>) -> i16x32<Avx2> {
-                let byte_indices = {
-                    let (shuffle_indices_low_0, shuffle_indices_high_1) =
-                        token.split_u16x32(indices);
-                    let shuffle_bytes_low_2 = {
-                        let indices = (shuffle_indices_low_0).val.0;
-                        let indices = _mm256_min_epu16(indices, _mm256_set1_epi16(32i16));
-                        let converted = _mm256_add_epi16(
-                            _mm256_mullo_epi16(indices, _mm256_set1_epi16(514i16)),
-                            _mm256_set1_epi16(256i16),
-                        );
-                        let converted = u16x16 {
-                            val: crate::support::Aligned256(converted),
-                            simd: token,
-                        };
-                        Bytes::to_bytes(converted)
-                    };
-                    let shuffle_bytes_high_3 = {
-                        let indices = (shuffle_indices_high_1).val.0;
-                        let indices = _mm256_min_epu16(indices, _mm256_set1_epi16(32i16));
-                        let converted = _mm256_add_epi16(
-                            _mm256_mullo_epi16(indices, _mm256_set1_epi16(514i16)),
-                            _mm256_set1_epi16(256i16),
-                        );
-                        let converted = u16x16 {
-                            val: crate::support::Aligned256(converted),
-                            simd: token,
-                        };
-                        Bytes::to_bytes(converted)
-                    };
-                    token.combine_u8x32(shuffle_bytes_low_2, shuffle_bytes_high_3)
-                };
-                Bytes::from_bytes(token.swizzle_dyn_precise_u8x64(Bytes::to_bytes(a), byte_indices))
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn split_i16x32(self, a: i16x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
         (
             i16x16 {
@@ -17247,124 +16573,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x16<Avx2>, indices: u32x16<Avx2>) -> i32x16<Avx2> {
-                let source: u32x16<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u32x16(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u32x16(indices);
-                let shuffle_result_low = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_low.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_high.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u32x8(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i32x16(self, a: i32x16<Self>, indices: u32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i32x16<Avx2>, indices: u32x16<Avx2>) -> i32x16<Avx2> {
-                let source: u32x16<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u32x16(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u32x16(indices);
-                let shuffle_result_low = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_low.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_low.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi32(
-                        _mm256_and_si256(shuffle_indices_low.val.0, _mm256_set1_epi32(-16i32)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let low_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_low.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let high_candidate = _mm256_permutevar8x32_epi32(
-                        shuffle_source_high.val.0,
-                        shuffle_indices_high.val.0,
-                    );
-                    let select_high = _mm256_slli_epi32::<28>(shuffle_indices_high.val.0);
-                    let result = _mm256_castps_si256(_mm256_blendv_ps(
-                        _mm256_castsi256_ps(low_candidate),
-                        _mm256_castsi256_ps(high_candidate),
-                        _mm256_castsi256_ps(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi32(
-                        _mm256_and_si256(shuffle_indices_high.val.0, _mm256_set1_epi32(-16i32)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u32x8 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u32x8(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_i32x16(self, a: i32x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
@@ -17779,124 +16987,6 @@ impl Simd for Avx2 {
         })
     }
     #[inline(always)]
-    fn shuffle_dyn_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f64x8<Avx2>, indices: u64x8<Avx2>) -> f64x8<Avx2> {
-                let source: u64x8<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u64x8(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u64x8(indices);
-                let shuffle_result_low = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_low.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_low.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_high.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_high.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u64x4(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_f64x8(self, a: f64x8<Self>, indices: u64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: f64x8<Avx2>, indices: u64x8<Avx2>) -> f64x8<Avx2> {
-                let source: u64x8<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u64x8(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u64x8(indices);
-                let shuffle_result_low = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_low.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_low.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi64(
-                        _mm256_and_si256(shuffle_indices_low.val.0, _mm256_set1_epi64x(-8i64)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_high.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_high.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi64(
-                        _mm256_and_si256(shuffle_indices_high.val.0, _mm256_set1_epi64x(-8i64)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u64x4(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
     fn compress_f64x8(self, values: f64x8<Self>, mask: mask64x8<Self>) -> f64x8<Self> {
         crate::kernel!(
             #[inline(always)]
@@ -18103,124 +17193,6 @@ impl Simd for Avx2 {
             val: crate::support::Aligned512(result),
             simd: self,
         })
-    }
-    #[inline(always)]
-    fn shuffle_dyn_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x8<Avx2>, indices: u64x8<Avx2>) -> i64x8<Avx2> {
-                let source: u64x8<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u64x8(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u64x8(indices);
-                let shuffle_result_low = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_low.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_low.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_high.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_high.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u64x4(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
-    }
-    #[inline(always)]
-    fn shuffle_dyn_precise_i64x8(self, a: i64x8<Self>, indices: u64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
-            fn kernel(token: Avx2, a: i64x8<Avx2>, indices: u64x8<Avx2>) -> i64x8<Avx2> {
-                let source: u64x8<Avx2> = a.bitcast();
-                let (shuffle_source_low, shuffle_source_high) = token.split_u64x8(source);
-                let (shuffle_indices_low, shuffle_indices_high) = token.split_u64x8(indices);
-                let shuffle_result_low = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_low.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_low.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi64(
-                        _mm256_and_si256(shuffle_indices_low.val.0, _mm256_set1_epi64x(-8i64)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let shuffle_result_high = {
-                    let dword_indices = _mm256_shuffle_epi32::<0xA0>(shuffle_indices_high.val.0);
-                    let dword_indices = _mm256_slli_epi32::<1>(dword_indices);
-                    let dword_indices =
-                        _mm256_or_si256(dword_indices, _mm256_setr_epi32(0, 1, 0, 1, 0, 1, 0, 1));
-                    let low_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_low.val.0, dword_indices);
-                    let high_candidate =
-                        _mm256_permutevar8x32_epi32(shuffle_source_high.val.0, dword_indices);
-                    let select_high = _mm256_slli_epi64::<61>(shuffle_indices_high.val.0);
-                    let result = _mm256_castpd_si256(_mm256_blendv_pd(
-                        _mm256_castsi256_pd(low_candidate),
-                        _mm256_castsi256_pd(high_candidate),
-                        _mm256_castsi256_pd(select_high),
-                    ));
-                    let valid = _mm256_cmpeq_epi64(
-                        _mm256_and_si256(shuffle_indices_high.val.0, _mm256_set1_epi64x(-8i64)),
-                        _mm256_setzero_si256(),
-                    );
-                    let result = _mm256_and_si256(result, valid);
-                    u64x4 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
-                };
-                let result = token.combine_u64x4(shuffle_result_low, shuffle_result_high);
-                result.bitcast()
-            }
-        );
-        kernel(self, a, indices)
     }
     #[inline(always)]
     fn split_i64x8(self, a: i64x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
