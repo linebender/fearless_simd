@@ -239,6 +239,8 @@ mod support;
 mod traits;
 mod transmute;
 
+pub(crate) use kernel_macros::kernel_call;
+
 pub use generated::*;
 pub use traits::*;
 

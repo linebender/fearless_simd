@@ -2410,26 +2410,24 @@ impl X86 {
         quote! {
             #[inline(always)]
             fn #from_array(self, val: [#scalar; #len]) -> Self::#storage_assoc {
-                crate::kernel!(
-                    #[inline(always)]
+                crate::kernel_call!(
                     fn kernel(_token: Avx512, val: [#scalar; #len]) -> #storage {
                         let lanes = crate::transmute::checked_transmute_copy(&val);
                         #movepi_mask(lanes)
-                    }
-                );
-                kernel(self, val)
+                    },
+                    (self, val)
+                )
             }
 
             #[inline(always)]
             fn #to_array(self, val: Self::#storage_assoc) -> [#scalar; #len] {
-                crate::kernel!(
-                    #[inline(always)]
+                crate::kernel_call!(
                     fn kernel(_token: Avx512, val: #storage) -> [#scalar; #len] {
                         let lanes = #movm(val);
                         crate::transmute::checked_transmute_copy(&lanes)
-                    }
-                );
-                kernel(self, val)
+                    },
+                    (self, val)
+                )
             }
         }
     }
@@ -5233,8 +5231,7 @@ impl X86 {
 
             return quote! {
                 #method_sig {
-                    crate::kernel!(
-                        #[inline(always)]
+                    crate::kernel_call!(
                         fn kernel(token: #level, a: #vec, b: #vec, shift: usize) -> #vec {
                             if shift >= #max_shift {
                                 return b;
@@ -5250,10 +5247,9 @@ impl X86 {
                                 val: #block_wrapper(result),
                                 simd: token,
                             })
-                        }
-                    );
-
-                    kernel(self, a, b, SHIFT)
+                        },
+                        (self, a, b, SHIFT)
+                    )
                 }
             };
         }

@@ -25,9 +25,9 @@ pub(crate) struct Neon;
 impl Neon {
     fn compact_merge_swizzle(
         vec_ty: &VecType,
-        values: &TokenStream,
-        control: &TokenStream,
-        merge: &TokenStream,
+        values: &Ident,
+        control: &Ident,
+        merge: &Ident,
     ) -> TokenStream {
         let vec = vec_ty.rust();
         let wrapper = vec_ty.aligned_wrapper();
@@ -55,27 +55,24 @@ impl Neon {
         };
 
         quote! {
-            {
-                crate::kernel!(
-                    #[inline(always)]
-                    fn merge_swizzle(
-                        token: Neon,
-                        values: #vec<Neon>,
-                        control: #vec<Neon>,
-                        merge: #vec<Neon>,
-                    ) -> #vec<Neon> {
-                        let values: #arch_ty = values.into();
-                        let control: #arch_ty = control.into();
-                        let merge: #arch_ty = merge.into();
-                        #body
-                        #vec {
-                            val: #wrapper(result),
-                            simd: token,
-                        }
+            crate::kernel_call!(
+                fn merge_swizzle(
+                    token: Neon,
+                    values: #vec<Neon>,
+                    control: #vec<Neon>,
+                    merge: #vec<Neon>,
+                ) -> #vec<Neon> {
+                    let values: #arch_ty = values.into();
+                    let control: #arch_ty = control.into();
+                    let merge: #arch_ty = merge.into();
+                    #body
+                    #vec {
+                        val: #wrapper(result),
+                        simd: token,
                     }
-                );
-                merge_swizzle(self, #values, #control, #merge)
-            }
+                },
+                (self, #values, #control, #merge)
+            )
         }
     }
 

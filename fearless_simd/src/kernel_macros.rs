@@ -467,6 +467,39 @@ macro_rules! __fearless_simd_kernel_impl {
     };
 }
 
+/// Internal version of `kernel!` which immediately calls the defined kernel
+/// function and returns the result. This allows for more efficient code gen.
+macro_rules! kernel_call {
+    (
+        fn $name:ident(
+            $token:ident : $token_ty:ident $(, $arg:ident : $arg_ty:ty)* $(,)?
+        ) $(-> $ret:ty)? {
+            $($kernel_body:tt)*
+        },
+        ($token_ident:ident $(, $arg_ident:ident)* $(,)?)
+    ) => {{
+        $crate::__fearless_simd_kernel_target_fn! {
+            $token_ty,
+            #[inline]
+            fn $name(
+                $token: $crate::$token_ty $(, $arg: $arg_ty)*
+            ) $(-> $ret)? {
+                let _ = $token;
+                $($kernel_body)*
+            }
+        }
+
+        // SAFETY: The fixed level mapping gives this inner function exactly the target
+        // features proved by the SIMD token type of the first call argument.
+        // Further, since arguments are given by identifiers, only the function call is executed.
+        unsafe {
+            $name($token_ident $(, $arg_ident)*)
+        }
+    }};
+}
+
+pub(crate) use kernel_call;
+
 #[cfg(test)]
 mod tests {
     #[cfg(any(

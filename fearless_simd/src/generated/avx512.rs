@@ -104,267 +104,243 @@ impl ArchTypes for Avx512 {
     type mask64x8 = __mmask8;
     #[inline(always)]
     fn mask8x16_from_array(self, val: [i8; 16usize]) -> Self::mask8x16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i8; 16usize]) -> __mmask16 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm_movepi8_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask8x16_to_array(self, val: Self::mask8x16) -> [i8; 16usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask16) -> [i8; 16usize] {
                 let lanes = _mm_movm_epi8(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask16x8_from_array(self, val: [i16; 8usize]) -> Self::mask16x8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i16; 8usize]) -> __mmask8 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm_movepi16_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask16x8_to_array(self, val: Self::mask16x8) -> [i16; 8usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask8) -> [i16; 8usize] {
                 let lanes = _mm_movm_epi16(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask32x4_from_array(self, val: [i32; 4usize]) -> Self::mask32x4 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i32; 4usize]) -> __mmask8 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm_movepi32_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask32x4_to_array(self, val: Self::mask32x4) -> [i32; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask8) -> [i32; 4usize] {
                 let lanes = _mm_movm_epi32(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask64x2_from_array(self, val: [i64; 2usize]) -> Self::mask64x2 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i64; 2usize]) -> __mmask8 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm_movepi64_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask64x2_to_array(self, val: Self::mask64x2) -> [i64; 2usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask8) -> [i64; 2usize] {
                 let lanes = _mm_movm_epi64(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask8x32_from_array(self, val: [i8; 32usize]) -> Self::mask8x32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i8; 32usize]) -> __mmask32 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm256_movepi8_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask8x32_to_array(self, val: Self::mask8x32) -> [i8; 32usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask32) -> [i8; 32usize] {
                 let lanes = _mm256_movm_epi8(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask16x16_from_array(self, val: [i16; 16usize]) -> Self::mask16x16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i16; 16usize]) -> __mmask16 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm256_movepi16_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask16x16_to_array(self, val: Self::mask16x16) -> [i16; 16usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask16) -> [i16; 16usize] {
                 let lanes = _mm256_movm_epi16(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask32x8_from_array(self, val: [i32; 8usize]) -> Self::mask32x8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i32; 8usize]) -> __mmask8 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm256_movepi32_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask32x8_to_array(self, val: Self::mask32x8) -> [i32; 8usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask8) -> [i32; 8usize] {
                 let lanes = _mm256_movm_epi32(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask64x4_from_array(self, val: [i64; 4usize]) -> Self::mask64x4 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i64; 4usize]) -> __mmask8 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm256_movepi64_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask64x4_to_array(self, val: Self::mask64x4) -> [i64; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask8) -> [i64; 4usize] {
                 let lanes = _mm256_movm_epi64(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask8x64_from_array(self, val: [i8; 64usize]) -> Self::mask8x64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i8; 64usize]) -> __mmask64 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm512_movepi8_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask8x64_to_array(self, val: Self::mask8x64) -> [i8; 64usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask64) -> [i8; 64usize] {
                 let lanes = _mm512_movm_epi8(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask16x32_from_array(self, val: [i16; 32usize]) -> Self::mask16x32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i16; 32usize]) -> __mmask32 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm512_movepi16_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask16x32_to_array(self, val: Self::mask16x32) -> [i16; 32usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask32) -> [i16; 32usize] {
                 let lanes = _mm512_movm_epi16(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask32x16_from_array(self, val: [i32; 16usize]) -> Self::mask32x16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i32; 16usize]) -> __mmask16 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm512_movepi32_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask32x16_to_array(self, val: Self::mask32x16) -> [i32; 16usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask16) -> [i32; 16usize] {
                 let lanes = _mm512_movm_epi32(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask64x8_from_array(self, val: [i64; 8usize]) -> Self::mask64x8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: [i64; 8usize]) -> __mmask8 {
                 let lanes = crate::transmute::checked_transmute_copy(&val);
                 _mm512_movepi64_mask(lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn mask64x8_to_array(self, val: Self::mask64x8) -> [i64; 8usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(_token: Avx512, val: __mmask8) -> [i64; 8usize] {
                 let lanes = _mm512_movm_epi64(val);
                 crate::transmute::checked_transmute_copy(&lanes)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
 }
 impl Simd for Avx512 {
@@ -399,23 +375,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_andnot_ps(_mm_set1_ps(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f32x4(self, val: f32) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: f32) -> f32x4<Avx512> {
                 _mm_set1_ps(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -441,91 +415,82 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_xor_ps(a.into(), _mm_set1_ps(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_sqrt_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_rcp14_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_add_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_sub_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_mul_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_div_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 let mask = _mm_set1_ps(-0.0);
                 _mm_or_ps(_mm_and_ps(mask, b.into()), _mm_andnot_ps(mask, a.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -533,14 +498,13 @@ impl Simd for Avx512 {
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<4>(_mm_castps_si128(reduced)));
                 let reduced = { _mm_max_ps(reduced, shifted) };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -548,14 +512,13 @@ impl Simd for Avx512 {
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<4>(_mm_castps_si128(reduced)));
                 let reduced = { _mm_min_ps(reduced, shifted) };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_max_precise_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -563,14 +526,13 @@ impl Simd for Avx512 {
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<4>(_mm_castps_si128(reduced)));
                 let reduced = { _mm_range_ps::<5i32>(reduced, shifted) };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_precise_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -578,78 +540,71 @@ impl Simd for Avx512 {
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<4>(_mm_castps_si128(reduced)));
                 let reduced = { _mm_range_ps::<4i32>(reduced, shifted) };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32 {
                 let a: __m128 = a.into();
                 let adjacent = _mm_add_ps(a, _mm_shuffle_ps::<0b10_11_00_01>(a, a));
                 _mm_cvtss_f32(_mm_add_ss(adjacent, _mm_movehl_ps(adjacent, adjacent)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32 {
                 let a: __m128 = a.into();
                 let adjacent = _mm_mul_ps(a, _mm_shuffle_ps::<0b10_11_00_01>(a, a));
                 _mm_cvtss_f32(_mm_mul_ss(adjacent, _mm_movehl_ps(adjacent, adjacent)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_max_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_min_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_range_ps::<5i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_range_ps::<4i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x4<Avx512>,
@@ -661,101 +616,93 @@ impl Simd for Avx512 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm_min_ps(c.into(), _mm_max_ps(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmp_ps_mask::<0i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmp_ps_mask::<4i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmp_ps_mask::<17i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmp_ps_mask::<18i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_unpacklo_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_unpackhi_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_shuffle_ps::<0b10_00_10_00>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_shuffle_ps::<0b11_01_11_01>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> (f32x4<Self>, f32x4<Self>) {
@@ -767,8 +714,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x4<Avx512>,
@@ -776,9 +722,9 @@ impl Simd for Avx512 {
                 c: f32x4<Avx512>,
             ) -> f32x4<Avx512> {
                 _mm_fmadd_ps(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -787,8 +733,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_sub_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x4<Avx512>,
@@ -796,9 +741,9 @@ impl Simd for Avx512 {
                 c: f32x4<Avx512>,
             ) -> f32x4<Avx512> {
                 _mm_fmsub_ps(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -808,38 +753,35 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_round_ps::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_round_ps::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_round_ps::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -855,14 +797,13 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_round_ps::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -874,47 +815,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn is_nan_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_fpclass_ps_mask::<129i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_infinite_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_fpclass_ps_mask::<24i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_finite_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> mask32x4<Avx512> {
                 !(mask32x4 {
                     val: _mm_fpclass_ps_mask::<153i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_subnormal_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_fpclass_ps_mask::<129i32>(_mm_xor_ps(
@@ -923,22 +860,21 @@ impl Simd for Avx512 {
                     )),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_normal_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> mask32x4<Avx512> {
                 !(mask32x4 {
                     val: _mm_fpclass_ps_mask::<191i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_sign_positive_f32x4(self, a: f32x4<Self>) -> mask32x4<Self> {
@@ -951,8 +887,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn select_f32x4(self, a: mask32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x4<Avx512>,
@@ -960,24 +895,22 @@ impl Simd for Avx512 {
                 c: f32x4<Avx512>,
             ) -> f32x4<Avx512> {
                 _mm_mask_blend_ps(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>, b: f32x4<Avx512>) -> f32x8<Avx512> {
                 _mm256_setr_m128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_f32x4(self, src: &[f32; 16usize]) -> [f32x4<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[f32; 16usize]) -> [f32x4<Avx512>; 4usize] {
                 let lanes: __m512 =
                     crate::transmute::checked_transmute_copy::<[f32; 16usize], __m512>(src);
@@ -992,9 +925,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_f32x4(
@@ -1002,8 +935,7 @@ impl Simd for Avx512 {
         vectors: [f32x4<Self>; 4usize],
         dest: &mut [f32; 16usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [f32x4<Avx512>; 4usize],
@@ -1022,60 +954,55 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512, [f32; 16usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_f32x4(self, a: f32x4<Self>) -> (f64x2<Self>, f64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> (f64x2<Avx512>, f64x2<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtps_pd(raw).simd_into(token),
                     _mm_cvtps_pd(_mm_movehl_ps(raw, raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_f32x4(self, a: f32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_cvttps_epu32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_precise_f32x4(self, a: f32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> u32x4<Avx512> {
                 let a = a.into();
                 let positive = _mm_cmp_ps_mask::<17i32>(_mm_setzero_ps(), a);
                 _mm_maskz_cvttps_epu32(positive, a).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_f32x4(self, a: f32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_cvttps_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_precise_f32x4(self, a: f32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x4<Avx512>) -> i32x4<Avx512> {
                 let a = a.into();
                 let in_range = _mm_cmp_ps_mask::<17i32>(a, _mm_set1_ps(2147483648.0));
@@ -1083,29 +1010,27 @@ impl Simd for Avx512 {
                 let is_not_nan = _mm_cmp_ps_mask::<7i32>(a, a);
                 converted = _mm_mask_blend_epi32(is_not_nan, _mm_setzero_si128(), converted);
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_abs_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i8x16(self, val: i8) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i8) -> i8x16<Avx512> {
                 _mm_set1_epi8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1131,13 +1056,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_popcnt_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1149,8 +1073,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8x16<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -1159,49 +1082,45 @@ impl Simd for Avx512 {
                 let rev: i8x16<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_adds_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_subs_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1213,8 +1132,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -1226,39 +1144,36 @@ impl Simd for Avx512 {
                     _mm_and_si128(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1266,22 +1181,20 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, shift: u32) -> i8x16<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm_set1_epi8(mask_byte);
                 _mm_sll_epi16(_mm_and_si128(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -1292,14 +1205,13 @@ impl Simd for Avx512 {
                 let hi_values = _mm_andnot_si128(byte_mask, val);
                 let hi_shifted = _mm_sllv_epi16(hi_values, hi_counts);
                 _mm_mask_blend_epi8(0xaaaa_u16, lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, shift: u32) -> i8x16<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -1311,14 +1223,13 @@ impl Simd for Avx512 {
                     _mm_ternarylogic_epi32::<0xca>(byte_mask, shifted, sign)
                 };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -1332,14 +1243,13 @@ impl Simd for Avx512 {
                 let lo_shifted = _mm_and_si128(_mm_srav_epi16(lo_values, lo_counts), byte_mask);
                 let hi_shifted = _mm_and_si128(_mm_srav_epi16(hi_values, hi_counts), byte_mask);
                 _mm_packus_epi16(lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -1354,14 +1264,13 @@ impl Simd for Avx512 {
                     let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -1376,14 +1285,13 @@ impl Simd for Avx512 {
                     let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<8>(sum));
@@ -1392,14 +1300,13 @@ impl Simd for Avx512 {
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<1>(sum));
                 let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8 {
                 let value: __m128i = a.into();
                 let product = _mm_mullo_epi16(
@@ -1411,29 +1318,27 @@ impl Simd for Avx512 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_max_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_min_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i8x16(self, a: i8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
@@ -1445,80 +1350,73 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmpeq_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmpneq_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmplt_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmple_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_unpacklo_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_unpackhi_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_permutex2var_epi8(
                     a.into(),
@@ -1526,14 +1424,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_permutex2var_epi8(
                     a.into(),
@@ -1541,9 +1438,9 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
@@ -1551,8 +1448,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x16<Avx512>,
@@ -1574,14 +1470,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i8x16(self, a: mask8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask8x16<Avx512>,
@@ -1589,34 +1484,31 @@ impl Simd for Avx512 {
                 c: i8x16<Avx512>,
             ) -> i8x16<Avx512> {
                 _mm_mask_blend_epi8(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>, b: i8x16<Avx512>) -> i8x32<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_sub_epi8(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i8x16(self, src: &[i8; 64usize]) -> [i8x16<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[i8; 64usize]) -> [i8x16<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[i8; 64usize], __m512i>(src);
@@ -1636,9 +1528,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i8x16(
@@ -1646,8 +1538,7 @@ impl Simd for Avx512 {
         vectors: [i8x16<Self>; 4usize],
         dest: &mut [i8; 64usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [i8x16<Avx512>; 4usize],
@@ -1671,23 +1562,22 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512i, [i8; 64usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_i8x16(self, a: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> (i16x8<Avx512>, i16x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtepi8_epi16(raw).simd_into(token),
                     _mm_cvtepi8_epi16(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
@@ -1697,8 +1587,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn widening_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x16<Avx512>,
@@ -1714,19 +1603,18 @@ impl Simd for Avx512 {
                 let result_low = _mm_maddubs_epi16(ones, result_low);
                 let result_high = _mm_maddubs_epi16(ones, result_high);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i8x16(self, a: i8x16<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x16<Avx512>) -> i16x8<Avx512> {
                 ({ _mm_maddubs_epi16(_mm_set1_epi8(1), a.into()) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i16x8<Self> {
@@ -1736,13 +1624,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn splat_u8x16(self, val: u8) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u8) -> u8x16<Avx512> {
                 _mm_set1_epi8(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1768,8 +1655,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn swizzle_dyn_within_blocks_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, indices: u8x16<Avx512>) -> u8x16<Avx512> {
                 let bytes = Bytes::to_bytes(a).val.0;
                 let result = _mm_mask_shuffle_epi8(bytes, u16::MAX, bytes, indices.into());
@@ -1777,28 +1663,26 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, indices: u8x16<Avx512>) -> u8x16<Avx512> {
                 let result = _mm_permutexvar_epi8(indices.into(), Bytes::to_bytes(a).val.0);
                 Bytes::from_bytes(u8x16 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, indices: u8x16<Avx512>) -> u8x16<Avx512> {
                 let bytes = Bytes::to_bytes(a).val.0;
                 let indices = indices.into();
@@ -1809,9 +1693,9 @@ impl Simd for Avx512 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
@@ -1820,8 +1704,7 @@ impl Simd for Avx512 {
         b: u8x16<Self>,
         indices: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x16<Avx512>,
@@ -1837,9 +1720,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_precise_u8x16(
@@ -1848,8 +1731,7 @@ impl Simd for Avx512 {
         b: u8x16<Self>,
         indices: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x16<Avx512>,
@@ -1866,14 +1748,13 @@ impl Simd for Avx512 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x16<Avx512>,
@@ -1881,9 +1762,9 @@ impl Simd for Avx512 {
             ) -> u8x16<Avx512> {
                 _mm_maskz_compress_epi8(u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u8x16(
@@ -1892,8 +1773,7 @@ impl Simd for Avx512 {
         mask: mask8x16<Self>,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x16<Avx512>,
@@ -1902,23 +1782,22 @@ impl Simd for Avx512 {
             ) -> u8x16<Avx512> {
                 _mm_mask_compress_epi8(merge.into(), u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x16<Avx512>,
                 mask: mask8x16<Avx512>,
             ) -> u8x16<Avx512> {
                 _mm_maskz_expand_epi8(u64::from((mask).val) as u16, values.into()).simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u8x16(
@@ -1927,8 +1806,7 @@ impl Simd for Avx512 {
         mask: mask8x16<Self>,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x16<Avx512>,
@@ -1937,19 +1815,18 @@ impl Simd for Avx512 {
             ) -> u8x16<Avx512> {
                 _mm_mask_expand_epi8(merge.into(), u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_popcnt_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1961,8 +1838,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8x16<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -1971,54 +1847,49 @@ impl Simd for Avx512 {
                 let rev: u8x16<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_adds_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_subs_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -2030,39 +1901,36 @@ impl Simd for Avx512 {
                     _mm_and_si128(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -2070,22 +1938,20 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, shift: u32) -> u8x16<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm_set1_epi8(mask_byte);
                 _mm_sll_epi16(_mm_and_si128(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -2096,14 +1962,13 @@ impl Simd for Avx512 {
                 let hi_values = _mm_andnot_si128(byte_mask, val);
                 let hi_shifted = _mm_sllv_epi16(hi_values, hi_counts);
                 _mm_mask_blend_epi8(0xaaaa_u16, lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, shift: u32) -> u8x16<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -2112,14 +1977,13 @@ impl Simd for Avx512 {
                 let shifted = _mm_srl_epi16(val, shift_count);
                 let result = { _mm_and_si128(shifted, byte_mask) };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -2133,14 +1997,13 @@ impl Simd for Avx512 {
                 let lo_shifted = _mm_and_si128(_mm_srlv_epi16(lo_values, lo_counts), byte_mask);
                 let hi_shifted = _mm_and_si128(_mm_srlv_epi16(hi_values, hi_counts), byte_mask);
                 _mm_packus_epi16(lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -2155,14 +2018,13 @@ impl Simd for Avx512 {
                     let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -2177,14 +2039,13 @@ impl Simd for Avx512 {
                     let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<8>(sum));
@@ -2193,14 +2054,13 @@ impl Simd for Avx512 {
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<1>(sum));
                 let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u8 {
                 let value: __m128i = a.into();
                 let product = _mm_mullo_epi16(
@@ -2212,29 +2072,27 @@ impl Simd for Avx512 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_max_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_min_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u8x16(self, a: u8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
@@ -2246,80 +2104,73 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmpeq_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmpneq_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmplt_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> mask8x16<Avx512> {
                 mask8x16 {
                     val: _mm_cmple_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_unpacklo_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_unpackhi_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_permutex2var_epi8(
                     a.into(),
@@ -2327,14 +2178,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x16<Avx512> {
                 _mm_permutex2var_epi8(
                     a.into(),
@@ -2342,9 +2192,9 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
@@ -2352,8 +2202,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x16<Avx512>,
@@ -2375,14 +2224,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u8x16(self, a: mask8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask8x16<Avx512>,
@@ -2390,24 +2238,22 @@ impl Simd for Avx512 {
                 c: u8x16<Avx512>,
             ) -> u8x16<Avx512> {
                 _mm_mask_blend_epi8(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>, b: u8x16<Avx512>) -> u8x32<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_u8x16(self, src: &[u8; 64usize]) -> [u8x16<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[u8; 64usize]) -> [u8x16<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[u8; 64usize], __m512i>(src);
@@ -2427,9 +2273,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u8x16(
@@ -2437,8 +2283,7 @@ impl Simd for Avx512 {
         vectors: [u8x16<Self>; 4usize],
         dest: &mut [u8; 64usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [u8x16<Avx512>; 4usize],
@@ -2462,23 +2307,22 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512i, [u8; 64usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_u8x16(self, a: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> (u16x8<Avx512>, u16x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtepu8_epi16(raw).simd_into(token),
                     _mm_cvtepu8_epi16(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
@@ -2488,8 +2332,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn widening_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x16<Avx512>,
@@ -2505,19 +2348,18 @@ impl Simd for Avx512 {
                 let result_low = _mm_maddubs_epi16(result_low, ones);
                 let result_high = _mm_maddubs_epi16(result_high, ones);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_u8x16(self, a: u8x16<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x16<Avx512>) -> u16x8<Avx512> {
                 ({ _mm_maddubs_epi16(a.into(), _mm_set1_epi8(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u16x8<Self> {
@@ -2545,23 +2387,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask8x16(self, vector: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i8x16<Avx512>) -> mask8x16<Avx512> {
                 _mm_movepi8_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask8x16(self, a: mask8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask8x16<Avx512>) -> i8x16<Avx512> {
                 _mm_movm_epi8(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask8x16(self, a: &mut mask8x16<Self>, index: usize, value: bool) -> () {
@@ -2705,23 +2545,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_abs_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i16x8(self, val: i16) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i16) -> i16x8<Avx512> {
                 _mm_set1_epi16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2747,13 +2585,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_popcnt_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2767,8 +2604,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16x8<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -2777,49 +2613,45 @@ impl Simd for Avx512 {
                 let rev: i16x8<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_adds_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_subs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2831,43 +2663,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2875,48 +2703,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, shift: u32) -> i16x8<Avx512> {
                 _mm_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_sllv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, shift: u32) -> i16x8<Avx512> {
                 _mm_sra_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_srav_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -2929,14 +2752,13 @@ impl Simd for Avx512 {
                     let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -2949,14 +2771,13 @@ impl Simd for Avx512 {
                     let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<8>(sum));
@@ -2964,14 +2785,13 @@ impl Simd for Avx512 {
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<2>(sum));
                 let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16 {
                 let product: __m128i = a.into();
                 let product = _mm_mullo_epi16(product, _mm_shuffle_epi32::<0b11_10_11_10>(product));
@@ -2979,29 +2799,27 @@ impl Simd for Avx512 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_max_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_min_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i16x8(self, a: i16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
@@ -3013,80 +2831,73 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmpeq_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmpneq_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmplt_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmple_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_unpacklo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_unpackhi_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_permutex2var_epi16(
                     a.into(),
@@ -3094,14 +2905,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_permutex2var_epi16(
                     a.into(),
@@ -3109,9 +2919,9 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
@@ -3119,8 +2929,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x8<Avx512>,
@@ -3134,14 +2943,13 @@ impl Simd for Avx512 {
                     _mm_permutex2var_epi16(a, _mm_setr_epi16(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i16x8(self, a: mask16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask16x8<Avx512>,
@@ -3149,34 +2957,31 @@ impl Simd for Avx512 {
                 c: i16x8<Avx512>,
             ) -> i16x8<Avx512> {
                 _mm_mask_blend_epi16(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i16x16<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_sub_epi16(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i16x8(self, src: &[i16; 32usize]) -> [i16x8<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[i16; 32usize]) -> [i16x8<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[i16; 32usize], __m512i>(src);
@@ -3194,9 +2999,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i16x8(
@@ -3204,8 +3009,7 @@ impl Simd for Avx512 {
         vectors: [i16x8<Self>; 4usize],
         dest: &mut [i16; 32usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [i16x8<Avx512>; 4usize],
@@ -3227,28 +3031,26 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512i, [i16; 32usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_i16x8(self, a: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> (i32x4<Avx512>, i32x4<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtepi16_epi32(raw).simd_into(token),
                     _mm_cvtepi16_epi32(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x8<Avx512>,
@@ -3261,14 +3063,13 @@ impl Simd for Avx512 {
                 let result_low = _mm_unpacklo_epi16(low, high);
                 let result_high = _mm_unpackhi_epi16(low, high);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x8<Avx512>,
@@ -3284,51 +3085,47 @@ impl Simd for Avx512 {
                 let result_low = _mm_madd_epi16(result_low, ones);
                 let result_high = _mm_madd_epi16(result_high, ones);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i16x8(self, a: i16x8<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>) -> i32x4<Avx512> {
                 ({ _mm_madd_epi16(a.into(), _mm_set1_epi16(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i32x4<Avx512> {
                 _mm_madd_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i8x16<Avx512> {
                 let low = _mm_cvtepi16_epi8(a.into());
                 let high = _mm_cvtepi16_epi8(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x8<Avx512>, b: i16x8<Avx512>) -> i8x16<Avx512> {
                 _mm_packs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
@@ -3343,13 +3140,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn splat_u16x8(self, val: u16) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u16) -> u16x8<Avx512> {
                 _mm_set1_epi16(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -3375,8 +3171,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x8<Avx512>,
@@ -3384,9 +3179,9 @@ impl Simd for Avx512 {
             ) -> u16x8<Avx512> {
                 _mm_maskz_compress_epi16(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u16x8(
@@ -3395,8 +3190,7 @@ impl Simd for Avx512 {
         mask: mask16x8<Self>,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x8<Avx512>,
@@ -3405,23 +3199,22 @@ impl Simd for Avx512 {
             ) -> u16x8<Avx512> {
                 _mm_mask_compress_epi16(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u16x8(self, values: u16x8<Self>, mask: mask16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x8<Avx512>,
                 mask: mask16x8<Avx512>,
             ) -> u16x8<Avx512> {
                 _mm_maskz_expand_epi16(u64::from((mask).val) as u8, values.into()).simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u16x8(
@@ -3430,8 +3223,7 @@ impl Simd for Avx512 {
         mask: mask16x8<Self>,
         merge: u16x8<Self>,
     ) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x8<Avx512>,
@@ -3440,19 +3232,18 @@ impl Simd for Avx512 {
             ) -> u16x8<Avx512> {
                 _mm_mask_expand_epi16(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_popcnt_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -3466,8 +3257,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16x8<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -3476,89 +3266,81 @@ impl Simd for Avx512 {
                 let rev: u16x8<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_adds_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_subs_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -3566,48 +3348,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, shift: u32) -> u16x8<Avx512> {
                 _mm_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_sllv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, shift: u32) -> u16x8<Avx512> {
                 _mm_srl_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_srlv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -3620,14 +3397,13 @@ impl Simd for Avx512 {
                     let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -3640,14 +3416,13 @@ impl Simd for Avx512 {
                     let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<8>(sum));
@@ -3655,14 +3430,13 @@ impl Simd for Avx512 {
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<2>(sum));
                 let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u16 {
                 let product: __m128i = a.into();
                 let product = _mm_mullo_epi16(product, _mm_shuffle_epi32::<0b11_10_11_10>(product));
@@ -3670,29 +3444,27 @@ impl Simd for Avx512 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_max_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_min_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u16x8(self, a: u16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
@@ -3704,80 +3476,73 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmpeq_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmpneq_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmplt_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> mask16x8<Avx512> {
                 mask16x8 {
                     val: _mm_cmple_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_unpacklo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_unpackhi_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_permutex2var_epi16(
                     a.into(),
@@ -3785,14 +3550,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x8<Avx512> {
                 _mm_permutex2var_epi16(
                     a.into(),
@@ -3800,9 +3564,9 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
@@ -3810,8 +3574,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x8<Avx512>,
@@ -3825,14 +3588,13 @@ impl Simd for Avx512 {
                     _mm_permutex2var_epi16(a, _mm_setr_epi16(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u16x8(self, a: mask16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask16x8<Avx512>,
@@ -3840,24 +3602,22 @@ impl Simd for Avx512 {
                 c: u16x8<Avx512>,
             ) -> u16x8<Avx512> {
                 _mm_mask_blend_epi16(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u16x16<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_u16x8(self, src: &[u16; 32usize]) -> [u16x8<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[u16; 32usize]) -> [u16x8<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[u16; 32usize], __m512i>(src);
@@ -3875,9 +3635,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u16x8(
@@ -3885,8 +3645,7 @@ impl Simd for Avx512 {
         vectors: [u16x8<Self>; 4usize],
         dest: &mut [u16; 32usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [u16x8<Avx512>; 4usize],
@@ -3908,28 +3667,26 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512i, [u16; 32usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_u16x8(self, a: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> (u32x4<Avx512>, u32x4<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtepu16_epi32(raw).simd_into(token),
                     _mm_cvtepu16_epi32(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x8<Avx512>,
@@ -3942,9 +3699,9 @@ impl Simd for Avx512 {
                 let result_low = _mm_unpacklo_epi16(low, high);
                 let result_high = _mm_unpackhi_epi16(low, high);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
@@ -3954,8 +3711,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u16x8(self, a: u16x8<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>) -> u32x4<Avx512> {
                 ({
                     let a = a.into();
@@ -3965,9 +3721,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u32x4<Self> {
@@ -3977,34 +3733,31 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u8x16<Avx512> {
                 let low = _mm_cvtepi16_epi8(a.into());
                 let high = _mm_cvtepi16_epi8(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u8x16<Avx512> {
                 {
                     let max = _mm_set1_epi16(i16::MAX);
                     _mm_packus_epi16(_mm_min_epu16(a.into(), max), _mm_min_epu16(b.into(), max))
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x8<Avx512>, b: u16x8<Avx512>) -> u8x16<Avx512> {
                 debug_assert!(
                     a.as_slice()
@@ -4014,9 +3767,9 @@ impl Simd for Avx512 {
                     "relaxed_narrow inputs must fit in the destination type",
                 );
                 _mm_packus_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn splat_mask16x8(self, val: bool) -> mask16x8<Self> {
@@ -4038,23 +3791,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask16x8(self, vector: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i16x8<Avx512>) -> mask16x8<Avx512> {
                 _mm_movepi16_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask16x8(self, a: mask16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask16x8<Avx512>) -> i16x8<Avx512> {
                 _mm_movm_epi16(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask16x8(self, a: &mut mask16x8<Self>, index: usize, value: bool) -> () {
@@ -4207,23 +3958,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_abs_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i32x4(self, val: i32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i32) -> i32x4<Avx512> {
                 _mm_set1_epi32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4249,13 +3998,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_popcnt_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4269,8 +4017,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32x4<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -4279,24 +4026,22 @@ impl Simd for Avx512 {
                 let rev: i32x4<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -4305,24 +4050,22 @@ impl Simd for Avx512 {
                 let overflow_mask = _mm_srai_epi32::<31>(overflow_bits);
                 let direction = _mm_add_epi32(_mm_srli_epi32::<31>(a), _mm_set1_epi32(i32::MAX));
                 _mm_ternarylogic_epi32::<0xca>(overflow_mask, direction, wrapped).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -4331,9 +4074,9 @@ impl Simd for Avx512 {
                 let overflow_mask = _mm_srai_epi32::<31>(overflow_bits);
                 let direction = _mm_add_epi32(_mm_srli_epi32::<31>(a), _mm_set1_epi32(i32::MAX));
                 _mm_ternarylogic_epi32::<0xca>(overflow_mask, direction, wrapped).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4345,43 +4088,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4389,48 +4128,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, shift: u32) -> i32x4<Avx512> {
                 _mm_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_sllv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, shift: u32) -> i32x4<Avx512> {
                 _mm_sra_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_srav_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -4441,14 +4175,13 @@ impl Simd for Avx512 {
                     let lanes: [i32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -4459,23 +4192,22 @@ impl Simd for Avx512 {
                     let lanes: [i32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<8>(sum));
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<4>(sum));
                 let lanes: [i32; 4usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i32x4(self, a: i32x4<Self>) -> i32 {
@@ -4488,23 +4220,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn max_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_max_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_min_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i32x4(self, a: i32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
@@ -4516,97 +4246,89 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmpeq_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmpneq_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmplt_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmple_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_unpacklo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_unpackhi_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_permutex2var_epi32(a.into(), _mm_setr_epi32(0, 2, 4, 6), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_permutex2var_epi32(a.into(), _mm_setr_epi32(1, 3, 5, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i32x4<Self>, i32x4<Self>) {
@@ -4614,8 +4336,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x4<Avx512>,
@@ -4627,14 +4348,13 @@ impl Simd for Avx512 {
                     _mm_permutex2var_epi32(a, _mm_setr_epi32(0, 2, 4, 6), b).simd_into(token),
                     _mm_permutex2var_epi32(a, _mm_setr_epi32(1, 3, 5, 7), b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i32x4(self, a: mask32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x4<Avx512>,
@@ -4642,34 +4362,31 @@ impl Simd for Avx512 {
                 c: i32x4<Avx512>,
             ) -> i32x4<Avx512> {
                 _mm_mask_blend_epi32(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i32x8<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_sub_epi32(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i32x4(self, src: &[i32; 16usize]) -> [i32x4<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[i32; 16usize]) -> [i32x4<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[i32; 16usize], __m512i>(src);
@@ -4684,9 +4401,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i32x4(
@@ -4694,8 +4411,7 @@ impl Simd for Avx512 {
         vectors: [i32x4<Self>; 4usize],
         dest: &mut [i32; 16usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [i32x4<Avx512>; 4usize],
@@ -4714,23 +4430,22 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512i, [i32; 16usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_i32x4(self, a: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> (i64x2<Avx512>, i64x2<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtepi32_epi64(raw).simd_into(token),
                     _mm_cvtepi32_epi64(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
@@ -4746,8 +4461,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i32x4(self, a: i32x4<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> i64x2<Avx512> {
                 ({
                     let y = _mm_xor_si128(a.into(), _mm_set1_epi32(i32::MIN));
@@ -4757,9 +4471,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i64x2<Self> {
@@ -4769,25 +4483,23 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i16x8<Avx512> {
                 let low = _mm_cvtepi32_epi16(a.into());
                 let high = _mm_cvtepi32_epi16(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>, b: i32x4<Avx512>) -> i16x8<Avx512> {
                 _mm_packs_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
@@ -4802,23 +4514,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f32_i32x4(self, a: i32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x4<Avx512>) -> f32x4<Avx512> {
                 _mm_cvtepi32_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u32x4(self, val: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u32) -> u32x4<Avx512> {
                 _mm_set1_epi32(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4844,8 +4554,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x4<Avx512>,
@@ -4853,9 +4562,9 @@ impl Simd for Avx512 {
             ) -> u32x4<Avx512> {
                 _mm_maskz_compress_epi32(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u32x4(
@@ -4864,8 +4573,7 @@ impl Simd for Avx512 {
         mask: mask32x4<Self>,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x4<Avx512>,
@@ -4874,23 +4582,22 @@ impl Simd for Avx512 {
             ) -> u32x4<Avx512> {
                 _mm_mask_compress_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u32x4(self, values: u32x4<Self>, mask: mask32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x4<Avx512>,
                 mask: mask32x4<Avx512>,
             ) -> u32x4<Avx512> {
                 _mm_maskz_expand_epi32(u64::from((mask).val) as u8, values.into()).simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u32x4(
@@ -4899,8 +4606,7 @@ impl Simd for Avx512 {
         mask: mask32x4<Self>,
         merge: u32x4<Self>,
     ) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x4<Avx512>,
@@ -4909,19 +4615,18 @@ impl Simd for Avx512 {
             ) -> u32x4<Avx512> {
                 _mm_mask_expand_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_popcnt_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4935,8 +4640,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> u32x4<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -4945,94 +4649,86 @@ impl Simd for Avx512 {
                 let rev: u32x4<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm_xor_si128(b, _mm_set1_epi32(-1));
                 _mm_add_epi32(_mm_min_epu32(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 _mm_sub_epi32(_mm_max_epu32(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -5040,48 +4736,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, shift: u32) -> u32x4<Avx512> {
                 _mm_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_sllv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, shift: u32) -> u32x4<Avx512> {
                 _mm_srl_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_srlv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> u32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -5092,14 +4783,13 @@ impl Simd for Avx512 {
                     let lanes: [u32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> u32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -5110,23 +4800,22 @@ impl Simd for Avx512 {
                     let lanes: [u32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> u32 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<8>(sum));
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<4>(sum));
                 let lanes: [u32; 4usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u32x4(self, a: u32x4<Self>) -> u32 {
@@ -5139,23 +4828,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn max_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_max_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_min_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u32x4(self, a: u32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
@@ -5167,97 +4854,89 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmpeq_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmpneq_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmplt_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> mask32x4<Avx512> {
                 mask32x4 {
                     val: _mm_cmple_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_unpacklo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_unpackhi_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_permutex2var_epi32(a.into(), _mm_setr_epi32(0, 2, 4, 6), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x4<Avx512> {
                 _mm_permutex2var_epi32(a.into(), _mm_setr_epi32(1, 3, 5, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u32x4<Self>, u32x4<Self>) {
@@ -5265,8 +4944,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x4<Avx512>,
@@ -5278,14 +4956,13 @@ impl Simd for Avx512 {
                     _mm_permutex2var_epi32(a, _mm_setr_epi32(0, 2, 4, 6), b).simd_into(token),
                     _mm_permutex2var_epi32(a, _mm_setr_epi32(1, 3, 5, 7), b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u32x4(self, a: mask32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x4<Avx512>,
@@ -5293,24 +4970,22 @@ impl Simd for Avx512 {
                 c: u32x4<Avx512>,
             ) -> u32x4<Avx512> {
                 _mm_mask_blend_epi32(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u32x8<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_u32x4(self, src: &[u32; 16usize]) -> [u32x4<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[u32; 16usize]) -> [u32x4<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[u32; 16usize], __m512i>(src);
@@ -5325,9 +5000,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u32x4(
@@ -5335,8 +5010,7 @@ impl Simd for Avx512 {
         vectors: [u32x4<Self>; 4usize],
         dest: &mut [u32; 16usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [u32x4<Avx512>; 4usize],
@@ -5355,23 +5029,22 @@ impl Simd for Avx512 {
                     lanes,
                 );
                 crate::transmute::checked_transmute_store::<__m512i, [u32; 16usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_u32x4(self, a: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> (u64x2<Avx512>, u64x2<Avx512>) {
                 let raw = a.into();
                 (
                     _mm_cvtepu32_epi64(raw).simd_into(token),
                     _mm_cvtepu32_epi64(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
@@ -5387,8 +5060,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u32x4(self, a: u32x4<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> u64x2<Avx512> {
                 ({
                     let a = a.into();
@@ -5398,9 +5070,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u64x2<Self> {
@@ -5410,34 +5082,31 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u16x8<Avx512> {
                 let low = _mm_cvtepi32_epi16(a.into());
                 let high = _mm_cvtepi32_epi16(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u16x8<Avx512> {
                 {
                     let max = _mm_set1_epi32(i32::MAX);
                     _mm_packus_epi32(_mm_min_epu32(a.into(), max), _mm_min_epu32(b.into(), max))
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>, b: u32x4<Avx512>) -> u16x8<Avx512> {
                 debug_assert!(
                     a.as_slice()
@@ -5447,20 +5116,19 @@ impl Simd for Avx512 {
                     "relaxed_narrow inputs must fit in the destination type",
                 );
                 _mm_packus_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn cvt_f32_u32x4(self, a: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x4<Avx512>) -> f32x4<Avx512> {
                 _mm512_castps512_ps128(_mm512_cvtepu32_ps(_mm512_zextsi128_si512(a.into())))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask32x4(self, val: bool) -> mask32x4<Self> {
@@ -5482,23 +5150,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask32x4(self, vector: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i32x4<Avx512>) -> mask32x4<Avx512> {
                 _mm_movepi32_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask32x4(self, a: mask32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask32x4<Avx512>) -> i32x4<Avx512> {
                 _mm_movm_epi32(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask32x4(self, a: &mut mask32x4<Self>, index: usize, value: bool) -> () {
@@ -5665,23 +5331,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_andnot_pd(_mm_set1_pd(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f64x2(self, val: f64) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: f64) -> f64x2<Avx512> {
                 _mm_set1_pd(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -5707,205 +5371,186 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_xor_pd(a.into(), _mm_set1_pd(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_sqrt_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_rcp14_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_add_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_sub_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_mul_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_div_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 let mask = _mm_set1_pd(-0.0);
                 _mm_or_pd(_mm_and_pd(mask, b.into()), _mm_andnot_pd(mask, a.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
                 let reduced = { _mm_max_pd(reduced, shifted) };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
                 let reduced = { _mm_min_pd(reduced, shifted) };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_max_precise_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
                 let reduced = { _mm_range_pd::<5i32>(reduced, shifted) };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_precise_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
                 let reduced = { _mm_range_pd::<4i32>(reduced, shifted) };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64 {
                 let a: __m128d = a.into();
                 _mm_cvtsd_f64(_mm_add_sd(a, _mm_unpackhi_pd(a, a)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64 {
                 let a: __m128d = a.into();
                 _mm_cvtsd_f64(_mm_mul_sd(a, _mm_unpackhi_pd(a, a)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_max_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_min_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_range_pd::<5i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_range_pd::<4i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x2<Avx512>,
@@ -5917,101 +5562,93 @@ impl Simd for Avx512 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm_min_pd(c.into(), _mm_max_pd(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmp_pd_mask::<0i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmp_pd_mask::<4i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmp_pd_mask::<17i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmp_pd_mask::<18i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_unpacklo_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_unpackhi_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_shuffle_pd::<0b00>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_shuffle_pd::<0b11>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> (f64x2<Self>, f64x2<Self>) {
@@ -6023,8 +5660,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x2<Avx512>,
@@ -6032,9 +5668,9 @@ impl Simd for Avx512 {
                 c: f64x2<Avx512>,
             ) -> f64x2<Avx512> {
                 _mm_fmadd_pd(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -6043,8 +5679,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_sub_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x2<Avx512>,
@@ -6052,9 +5687,9 @@ impl Simd for Avx512 {
                 c: f64x2<Avx512>,
             ) -> f64x2<Avx512> {
                 _mm_fmsub_pd(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -6064,38 +5699,35 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_round_pd::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_round_pd::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_round_pd::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -6111,14 +5743,13 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_round_pd::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -6130,47 +5761,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn is_nan_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_fpclass_pd_mask::<129i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_infinite_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_fpclass_pd_mask::<24i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_finite_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> mask64x2<Avx512> {
                 !(mask64x2 {
                     val: _mm_fpclass_pd_mask::<153i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_subnormal_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_fpclass_pd_mask::<129i32>(_mm_xor_pd(
@@ -6179,22 +5806,21 @@ impl Simd for Avx512 {
                     )),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_normal_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> mask64x2<Avx512> {
                 !(mask64x2 {
                     val: _mm_fpclass_pd_mask::<191i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_sign_positive_f64x2(self, a: f64x2<Self>) -> mask64x2<Self> {
@@ -6207,8 +5833,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn select_f64x2(self, a: mask64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x2<Avx512>,
@@ -6216,24 +5841,22 @@ impl Simd for Avx512 {
                 c: f64x2<Avx512>,
             ) -> f64x2<Avx512> {
                 _mm_mask_blend_pd(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f64x4<Avx512> {
                 _mm256_setr_m128d(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_f64x2(self, src: &[f64; 8usize]) -> [f64x2<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[f64; 8usize]) -> [f64x2<Avx512>; 4usize] {
                 let lanes: __m512d =
                     crate::transmute::checked_transmute_copy::<[f64; 8usize], __m512d>(src);
@@ -6245,9 +5868,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_f64x2(
@@ -6255,8 +5878,7 @@ impl Simd for Avx512 {
         vectors: [f64x2<Self>; 4usize],
         dest: &mut [f64; 8usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [f64x2<Avx512>; 4usize],
@@ -6272,21 +5894,20 @@ impl Simd for Avx512 {
                 let lanes: __m512d = crate::transmute::checked_transmute_copy(&inputs);
                 let lanes = _mm512_permutexvar_pd(_mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7), lanes);
                 crate::transmute::checked_transmute_store::<__m512d, [f64; 8usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn narrow_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>, b: f64x2<Avx512>) -> f32x4<Avx512> {
                 let low = _mm_cvtpd_ps(a.into());
                 let high = _mm_cvtpd_ps(b.into());
                 _mm_movelh_ps(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f32x4<Self> {
@@ -6298,40 +5919,36 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_u64_f64x2(self, a: f64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_cvttpd_epu64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u64_precise_f64x2(self, a: f64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> u64x2<Avx512> {
                 let a = a.into();
                 let positive = _mm_cmp_pd_mask::<17i32>(_mm_setzero_pd(), a);
                 _mm_maskz_cvttpd_epu64(positive, a).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_f64x2(self, a: f64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_cvttpd_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_precise_f64x2(self, a: f64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x2<Avx512>) -> i64x2<Avx512> {
                 let a = a.into();
                 let in_range = _mm_cmp_pd_mask::<17i32>(a, _mm_set1_pd(9223372036854775808.0));
@@ -6339,29 +5956,27 @@ impl Simd for Avx512 {
                 let is_not_nan = _mm_cmp_pd_mask::<7i32>(a, a);
                 converted = _mm_mask_blend_epi64(is_not_nan, _mm_setzero_si128(), converted);
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_abs_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i64x2(self, val: i64) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i64) -> i64x2<Avx512> {
                 _mm_set1_epi64x(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6387,13 +6002,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_popcnt_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6407,8 +6021,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64x2<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -6417,24 +6030,22 @@ impl Simd for Avx512 {
                 let rev: i64x2<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -6443,24 +6054,22 @@ impl Simd for Avx512 {
                 let overflow_mask = _mm_srai_epi64::<63>(overflow_bits);
                 let direction = _mm_add_epi64(_mm_srli_epi64::<63>(a), _mm_set1_epi64x(i64::MAX));
                 _mm_ternarylogic_epi64::<0xca>(overflow_mask, direction, wrapped).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -6469,9 +6078,9 @@ impl Simd for Avx512 {
                 let overflow_mask = _mm_srai_epi64::<63>(overflow_bits);
                 let direction = _mm_add_epi64(_mm_srli_epi64::<63>(a), _mm_set1_epi64x(i64::MAX));
                 _mm_ternarylogic_epi64::<0xca>(overflow_mask, direction, wrapped).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6483,43 +6092,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_mullo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6527,78 +6132,71 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, shift: u32) -> i64x2<Avx512> {
                 _mm_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_sllv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, shift: u32) -> i64x2<Avx512> {
                 _mm_sra_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_srav_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64 {
                 let lanes: [i64; 2] = a.into();
                 lanes[0].max(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64 {
                 let lanes: [i64; 2] = a.into();
                 lanes[0].min(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi64(sum, _mm_srli_si128::<8>(sum));
                 let lanes: [i64; 2usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i64x2(self, a: i64x2<Self>) -> i64 {
@@ -6607,23 +6205,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn max_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_max_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_min_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i64x2(self, a: i64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
@@ -6635,95 +6231,87 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmpeq_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmpneq_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmplt_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmple_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_unpacklo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_unpackhi_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_permutex2var_epi64(a.into(), _mm_set_epi64x(2, 0), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_permutex2var_epi64(a.into(), _mm_set_epi64x(3, 1), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> (i64x2<Self>, i64x2<Self>) {
@@ -6731,8 +6319,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x2<Avx512>,
@@ -6744,14 +6331,13 @@ impl Simd for Avx512 {
                     _mm_permutex2var_epi64(a, _mm_set_epi64x(2, 0), b).simd_into(token),
                     _mm_permutex2var_epi64(a, _mm_set_epi64x(3, 1), b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i64x2(self, a: mask64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x2<Avx512>,
@@ -6759,34 +6345,31 @@ impl Simd for Avx512 {
                 c: i64x2<Avx512>,
             ) -> i64x2<Avx512> {
                 _mm_mask_blend_epi64(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i64x4<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_sub_epi64(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i64x2(self, src: &[i64; 8usize]) -> [i64x2<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[i64; 8usize]) -> [i64x2<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[i64; 8usize], __m512i>(src);
@@ -6799,9 +6382,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i64x2(
@@ -6809,8 +6392,7 @@ impl Simd for Avx512 {
         vectors: [i64x2<Self>; 4usize],
         dest: &mut [i64; 8usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [i64x2<Avx512>; 4usize],
@@ -6827,33 +6409,31 @@ impl Simd for Avx512 {
                 let lanes =
                     _mm512_permutexvar_epi64(_mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7), lanes);
                 crate::transmute::checked_transmute_store::<__m512i, [i64; 8usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i32x4<Avx512> {
                 let low = _mm_cvtepi64_epi32(a.into());
                 let high = _mm_cvtepi64_epi32(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>, b: i64x2<Avx512>) -> i32x4<Avx512> {
                 let low = _mm_cvtsepi64_epi32(a.into());
                 let high = _mm_cvtsepi64_epi32(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
@@ -6868,23 +6448,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f64_i64x2(self, a: i64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_cvtepi64_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u64x2(self, val: u64) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u64) -> u64x2<Avx512> {
                 _mm_set1_epi64x(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -6910,8 +6488,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x2<Avx512>,
@@ -6919,9 +6496,9 @@ impl Simd for Avx512 {
             ) -> u64x2<Avx512> {
                 _mm_maskz_compress_epi64(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u64x2(
@@ -6930,8 +6507,7 @@ impl Simd for Avx512 {
         mask: mask64x2<Self>,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x2<Avx512>,
@@ -6940,23 +6516,22 @@ impl Simd for Avx512 {
             ) -> u64x2<Avx512> {
                 _mm_mask_compress_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u64x2(self, values: u64x2<Self>, mask: mask64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x2<Avx512>,
                 mask: mask64x2<Avx512>,
             ) -> u64x2<Avx512> {
                 _mm_maskz_expand_epi64(u64::from((mask).val) as u8, values.into()).simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u64x2(
@@ -6965,8 +6540,7 @@ impl Simd for Avx512 {
         mask: mask64x2<Self>,
         merge: u64x2<Self>,
     ) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x2<Avx512>,
@@ -6975,19 +6549,18 @@ impl Simd for Avx512 {
             ) -> u64x2<Avx512> {
                 _mm_mask_expand_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_popcnt_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -7001,8 +6574,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>) -> u64x2<Avx512> {
                 let matrix = _mm_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -7011,94 +6583,86 @@ impl Simd for Avx512 {
                 let rev: u64x2<_> =
                     _mm_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm_xor_si128(b, _mm_set1_epi64x(-1));
                 _mm_add_epi64(_mm_min_epu64(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 _mm_sub_epi64(_mm_max_epu64(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_mullo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -7106,78 +6670,71 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, shift: u32) -> u64x2<Avx512> {
                 _mm_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_sllv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, shift: u32) -> u64x2<Avx512> {
                 _mm_srl_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_srlv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>) -> u64 {
                 let lanes: [u64; 2] = a.into();
                 lanes[0].max(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>) -> u64 {
                 let lanes: [u64; 2] = a.into();
                 lanes[0].min(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>) -> u64 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi64(sum, _mm_srli_si128::<8>(sum));
                 let lanes: [u64; 2usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u64x2(self, a: u64x2<Self>) -> u64 {
@@ -7186,23 +6743,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn max_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_max_epu64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_min_epu64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u64x2(self, a: u64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
@@ -7214,95 +6769,87 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmpeq_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmpneq_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmplt_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> mask64x2<Avx512> {
                 mask64x2 {
                     val: _mm_cmple_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_unpacklo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_unpackhi_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_permutex2var_epi64(a.into(), _mm_set_epi64x(2, 0), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x2<Avx512> {
                 _mm_permutex2var_epi64(a.into(), _mm_set_epi64x(3, 1), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> (u64x2<Self>, u64x2<Self>) {
@@ -7310,8 +6857,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn deinterleave_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x2<Avx512>,
@@ -7323,14 +6869,13 @@ impl Simd for Avx512 {
                     _mm_permutex2var_epi64(a, _mm_set_epi64x(2, 0), b).simd_into(token),
                     _mm_permutex2var_epi64(a, _mm_set_epi64x(3, 1), b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u64x2(self, a: mask64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x2<Avx512>,
@@ -7338,24 +6883,22 @@ impl Simd for Avx512 {
                 c: u64x2<Avx512>,
             ) -> u64x2<Avx512> {
                 _mm_mask_blend_epi64(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u64x4<Avx512> {
                 _mm256_setr_m128i(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_u64x2(self, src: &[u64; 8usize]) -> [u64x2<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, src: &[u64; 8usize]) -> [u64x2<Avx512>; 4usize] {
                 let lanes: __m512i =
                     crate::transmute::checked_transmute_copy::<[u64; 8usize], __m512i>(src);
@@ -7368,9 +6911,9 @@ impl Simd for Avx512 {
                     outputs[2].simd_into(token),
                     outputs[3].simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u64x2(
@@ -7378,8 +6921,7 @@ impl Simd for Avx512 {
         vectors: [u64x2<Self>; 4usize],
         dest: &mut [u64; 8usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 vectors: [u64x2<Avx512>; 4usize],
@@ -7396,26 +6938,24 @@ impl Simd for Avx512 {
                 let lanes =
                     _mm512_permutexvar_epi64(_mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7), lanes);
                 crate::transmute::checked_transmute_store::<__m512i, [u64; 8usize]>(lanes, dest);
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u32x4<Avx512> {
                 let low = _mm_cvtepi64_epi32(a.into());
                 let high = _mm_cvtepi64_epi32(b.into());
                 _mm_unpacklo_epi64(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>, b: u64x2<Avx512>) -> u32x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -7431,9 +6971,9 @@ impl Simd for Avx512 {
                 let fits = _mm_cmpeq_epi32(high, zero);
                 let ones = _mm_cmpeq_epi32(zero, zero);
                 _mm_or_si128(low, _mm_xor_si128(fits, ones)).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
@@ -7448,13 +6988,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f64_u64x2(self, a: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x2<Avx512>) -> f64x2<Avx512> {
                 _mm_cvtepu64_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask64x2(self, val: bool) -> mask64x2<Self> {
@@ -7476,23 +7015,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask64x2(self, vector: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i64x2<Avx512>) -> mask64x2<Avx512> {
                 _mm_movepi64_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask64x2(self, a: mask64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask64x2<Avx512>) -> i64x2<Avx512> {
                 _mm_movm_epi64(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask64x2(self, a: &mut mask64x2<Self>, index: usize, value: bool) -> () {
@@ -7645,23 +7182,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_andnot_ps(_mm256_set1_ps(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f32x8(self, val: f32) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: f32) -> f32x8<Avx512> {
                 _mm256_set1_ps(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
@@ -7674,8 +7209,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_f32x8<const SHIFT: usize>(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x8<Avx512>,
@@ -7701,9 +7235,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_f32x8<const SHIFT: usize>(
@@ -7727,79 +7261,71 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn neg_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_xor_ps(a.into(), _mm256_set1_ps(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_sqrt_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_rcp14_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_add_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_sub_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_mul_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_div_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 let mask = _mm256_set1_ps(-0.0);
                 _mm256_or_ps(
@@ -7807,54 +7333,49 @@ impl Simd for Avx512 {
                     _mm256_andnot_ps(mask, a.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_max_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_min_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_range_ps::<5i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_range_ps::<4i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f32x8(self, a: f32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x8<Avx512>,
@@ -7866,66 +7387,61 @@ impl Simd for Avx512 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm256_min_ps(c.into(), _mm256_max_ps(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmp_ps_mask::<0i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmp_ps_mask::<4i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmp_ps_mask::<17i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmp_ps_mask::<18i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_permutex2var_ps(
                     a.into(),
@@ -7933,14 +7449,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_permutex2var_ps(
                     a.into(),
@@ -7948,14 +7463,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_permutex2var_ps(
                     a.into(),
@@ -7963,14 +7477,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_permutex2var_ps(
                     a.into(),
@@ -7978,14 +7491,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> (f32x8<Self>, f32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x8<Avx512>,
@@ -7999,14 +7511,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_ps(a, _mm256_setr_epi32(4, 12, 5, 13, 6, 14, 7, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> (f32x8<Self>, f32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x8<Avx512>,
@@ -8020,14 +7531,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_ps(a, _mm256_setr_epi32(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_add_f32x8(self, a: f32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x8<Avx512>,
@@ -8035,9 +7545,9 @@ impl Simd for Avx512 {
                 c: f32x8<Avx512>,
             ) -> f32x8<Avx512> {
                 _mm256_fmadd_ps(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -8046,8 +7556,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_sub_f32x8(self, a: f32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x8<Avx512>,
@@ -8055,9 +7564,9 @@ impl Simd for Avx512 {
                 c: f32x8<Avx512>,
             ) -> f32x8<Avx512> {
                 _mm256_fmsub_ps(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -8067,38 +7576,35 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_round_ps::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_round_ps::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_round_ps::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -8114,14 +7620,13 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_round_ps::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f32x8(self, a: f32x8<Self>) -> f32x8<Self> {
@@ -8133,47 +7638,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn is_nan_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_fpclass_ps_mask::<129i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_infinite_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_fpclass_ps_mask::<24i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_finite_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> mask32x8<Avx512> {
                 !(mask32x8 {
                     val: _mm256_fpclass_ps_mask::<153i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_subnormal_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_fpclass_ps_mask::<129i32>(_mm256_xor_ps(
@@ -8182,22 +7683,21 @@ impl Simd for Avx512 {
                     )),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_normal_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> mask32x8<Avx512> {
                 !(mask32x8 {
                     val: _mm256_fpclass_ps_mask::<191i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_sign_positive_f32x8(self, a: f32x8<Self>) -> mask32x8<Self> {
@@ -8210,8 +7710,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn select_f32x8(self, a: mask32x8<Self>, b: f32x8<Self>, c: f32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x8<Avx512>,
@@ -8219,83 +7718,76 @@ impl Simd for Avx512 {
                 c: f32x8<Avx512>,
             ) -> f32x8<Avx512> {
                 _mm256_mask_blend_ps(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f32x8(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>, b: f32x8<Avx512>) -> f32x16<Avx512> {
                 _mm512_insertf32x8::<1>(_mm512_castps256_ps512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_f32x8(self, a: f32x8<Self>) -> (f32x4<Self>, f32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> (f32x4<Avx512>, f32x4<Avx512>) {
                 (
                     _mm256_extractf128_ps::<0>(a.into()).simd_into(token),
                     _mm256_extractf128_ps::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_f32x8(self, a: f32x8<Self>) -> (f64x4<Self>, f64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> (f64x4<Avx512>, f64x4<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtps_pd(_mm256_castps256_ps128(raw)).simd_into(token),
                     _mm256_cvtps_pd(_mm256_extractf128_ps::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_f32x8(self, a: f32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_cvttps_epu32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_precise_f32x8(self, a: f32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> u32x8<Avx512> {
                 let a = a.into();
                 let positive = _mm256_cmp_ps_mask::<17i32>(_mm256_setzero_ps(), a);
                 _mm256_maskz_cvttps_epu32(positive, a).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_f32x8(self, a: f32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_cvttps_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_precise_f32x8(self, a: f32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x8<Avx512>) -> i32x8<Avx512> {
                 let a = a.into();
                 let in_range = _mm256_cmp_ps_mask::<17i32>(a, _mm256_set1_ps(2147483648.0));
@@ -8304,29 +7796,27 @@ impl Simd for Avx512 {
                 let is_not_nan = _mm256_cmp_ps_mask::<7i32>(a, a);
                 converted = _mm256_mask_blend_epi32(is_not_nan, _mm256_setzero_si256(), converted);
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_abs_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i8x32(self, val: i8) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i8) -> i8x32<Avx512> {
                 _mm256_set1_epi8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -8339,8 +7829,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i8x32<const SHIFT: usize>(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x32<Avx512>,
@@ -8366,9 +7855,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i8x32<const SHIFT: usize>(
@@ -8392,13 +7881,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_popcnt_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -8410,8 +7898,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> i8x32<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -8420,49 +7907,45 @@ impl Simd for Avx512 {
                 let rev: i8x32<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_adds_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_subs_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -8474,8 +7957,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -8487,39 +7969,36 @@ impl Simd for Avx512 {
                     _mm256_and_si256(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
@@ -8527,22 +8006,20 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i8x32(self, a: i8x32<Self>, shift: u32) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, shift: u32) -> i8x32<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm256_set1_epi8(mask_byte);
                 _mm256_sll_epi16(_mm256_and_si256(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -8553,14 +8030,13 @@ impl Simd for Avx512 {
                 let hi_values = _mm256_andnot_si256(byte_mask, val);
                 let hi_shifted = _mm256_sllv_epi16(hi_values, hi_counts);
                 _mm256_mask_blend_epi8(0xaaaa_aaaa_u32, lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i8x32(self, a: i8x32<Self>, shift: u32) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, shift: u32) -> i8x32<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -8572,14 +8048,13 @@ impl Simd for Avx512 {
                     _mm256_ternarylogic_epi32::<0xca>(byte_mask, shifted, sign)
                 };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -8595,29 +8070,27 @@ impl Simd for Avx512 {
                 let hi_shifted =
                     _mm256_and_si256(_mm256_srav_epi16(hi_values, hi_counts), byte_mask);
                 _mm256_packus_epi16(lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_max_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_min_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i8x32(self, a: i8x32<Self>, b: i8x32<Self>, c: i8x32<Self>) -> i8x32<Self> {
@@ -8629,60 +8102,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmpeq_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmpneq_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmplt_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmple_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -8693,14 +8161,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -8711,14 +8178,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -8729,14 +8195,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -8747,14 +8212,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> (i8x32<Self>, i8x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x32<Avx512>,
@@ -8782,14 +8246,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> (i8x32<Self>, i8x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x32<Avx512>,
@@ -8817,14 +8280,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i8x32(self, a: mask8x32<Self>, b: i8x32<Self>, c: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask8x32<Avx512>,
@@ -8832,56 +8294,52 @@ impl Simd for Avx512 {
                 c: i8x32<Avx512>,
             ) -> i8x32<Avx512> {
                 _mm256_mask_blend_epi8(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>, b: i8x32<Avx512>) -> i8x64<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_i8x32(self, a: i8x32<Self>) -> (i8x16<Self>, i8x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> (i8x16<Avx512>, i8x16<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i8x32(self, a: i8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_sub_epi8(_mm256_setzero_si256(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_i8x32(self, a: i8x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> (i16x16<Avx512>, i16x16<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtepi8_epi16(_mm256_castsi256_si128(raw)).simd_into(token),
                     _mm256_cvtepi8_epi16(_mm256_extracti128_si256::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
@@ -8891,8 +8349,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn widening_add_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x32<Avx512>,
@@ -8912,19 +8369,18 @@ impl Simd for Avx512 {
                 let result_low = lo;
                 let result_high = hi;
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i8x32(self, a: i8x32<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x32<Avx512>) -> i16x16<Avx512> {
                 ({ _mm256_maddubs_epi16(_mm256_set1_epi8(1), a.into()) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i8x32(self, a: i8x32<Self>, b: i8x32<Self>) -> i16x16<Self> {
@@ -8934,13 +8390,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn splat_u8x32(self, val: u8) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u8) -> u8x32<Avx512> {
                 _mm256_set1_epi8(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
@@ -8953,8 +8408,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u8x32<const SHIFT: usize>(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x32<Avx512>,
@@ -8980,9 +8434,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u8x32<const SHIFT: usize>(
@@ -9006,8 +8460,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn swizzle_dyn_within_blocks_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, indices: u8x32<Avx512>) -> u8x32<Avx512> {
                 let bytes = Bytes::to_bytes(a).val.0;
                 let result = _mm256_mask_shuffle_epi8(bytes, u32::MAX, bytes, indices.into());
@@ -9015,28 +8468,26 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, indices: u8x32<Avx512>) -> u8x32<Avx512> {
                 let result = _mm256_permutexvar_epi8(indices.into(), Bytes::to_bytes(a).val.0);
                 Bytes::from_bytes(u8x32 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, indices: u8x32<Avx512>) -> u8x32<Avx512> {
                 let bytes = Bytes::to_bytes(a).val.0;
                 let indices = indices.into();
@@ -9047,9 +8498,9 @@ impl Simd for Avx512 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
@@ -9058,8 +8509,7 @@ impl Simd for Avx512 {
         b: u8x32<Self>,
         indices: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x32<Avx512>,
@@ -9075,9 +8525,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_precise_u8x32(
@@ -9086,8 +8536,7 @@ impl Simd for Avx512 {
         b: u8x32<Self>,
         indices: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x32<Avx512>,
@@ -9104,14 +8553,13 @@ impl Simd for Avx512 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x32<Avx512>,
@@ -9119,9 +8567,9 @@ impl Simd for Avx512 {
             ) -> u8x32<Avx512> {
                 _mm256_maskz_compress_epi8(u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u8x32(
@@ -9130,8 +8578,7 @@ impl Simd for Avx512 {
         mask: mask8x32<Self>,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x32<Avx512>,
@@ -9140,14 +8587,13 @@ impl Simd for Avx512 {
             ) -> u8x32<Avx512> {
                 _mm256_mask_compress_epi8(merge.into(), u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x32<Avx512>,
@@ -9155,9 +8601,9 @@ impl Simd for Avx512 {
             ) -> u8x32<Avx512> {
                 _mm256_maskz_expand_epi8(u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u8x32(
@@ -9166,8 +8612,7 @@ impl Simd for Avx512 {
         mask: mask8x32<Self>,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x32<Avx512>,
@@ -9176,19 +8621,18 @@ impl Simd for Avx512 {
             ) -> u8x32<Avx512> {
                 _mm256_mask_expand_epi8(merge.into(), u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_popcnt_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
@@ -9200,8 +8644,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>) -> u8x32<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -9210,54 +8653,49 @@ impl Simd for Avx512 {
                 let rev: u8x32<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_adds_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_subs_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -9269,39 +8707,36 @@ impl Simd for Avx512 {
                     _mm256_and_si256(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u8x32(self, a: u8x32<Self>) -> u8x32<Self> {
@@ -9309,22 +8744,20 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u8x32(self, a: u8x32<Self>, shift: u32) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, shift: u32) -> u8x32<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm256_set1_epi8(mask_byte);
                 _mm256_sll_epi16(_mm256_and_si256(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -9335,14 +8768,13 @@ impl Simd for Avx512 {
                 let hi_values = _mm256_andnot_si256(byte_mask, val);
                 let hi_shifted = _mm256_sllv_epi16(hi_values, hi_counts);
                 _mm256_mask_blend_epi8(0xaaaa_aaaa_u32, lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u8x32(self, a: u8x32<Self>, shift: u32) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, shift: u32) -> u8x32<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -9351,14 +8783,13 @@ impl Simd for Avx512 {
                 let shifted = _mm256_srl_epi16(val, shift_count);
                 let result = { _mm256_and_si256(shifted, byte_mask) };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -9374,29 +8805,27 @@ impl Simd for Avx512 {
                 let hi_shifted =
                     _mm256_and_si256(_mm256_srlv_epi16(hi_values, hi_counts), byte_mask);
                 _mm256_packus_epi16(lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_max_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_min_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u8x32(self, a: u8x32<Self>, b: u8x32<Self>, c: u8x32<Self>) -> u8x32<Self> {
@@ -9408,60 +8837,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmpeq_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmpneq_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmplt_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> mask8x32<Avx512> {
                 mask8x32 {
                     val: _mm256_cmple_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -9472,14 +8896,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -9490,14 +8913,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -9508,14 +8930,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x32<Avx512> {
                 _mm256_permutex2var_epi8(
                     a.into(),
@@ -9526,14 +8947,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> (u8x32<Self>, u8x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x32<Avx512>,
@@ -9561,14 +8981,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> (u8x32<Self>, u8x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x32<Avx512>,
@@ -9596,14 +9015,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u8x32(self, a: mask8x32<Self>, b: u8x32<Self>, c: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask8x32<Avx512>,
@@ -9611,46 +9029,43 @@ impl Simd for Avx512 {
                 c: u8x32<Avx512>,
             ) -> u8x32<Avx512> {
                 _mm256_mask_blend_epi8(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>, b: u8x32<Avx512>) -> u8x64<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_u8x32(self, a: u8x32<Self>) -> (u8x16<Self>, u8x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>) -> (u8x16<Avx512>, u8x16<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_u8x32(self, a: u8x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>) -> (u16x16<Avx512>, u16x16<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtepu8_epi16(_mm256_castsi256_si128(raw)).simd_into(token),
                     _mm256_cvtepu8_epi16(_mm256_extracti128_si256::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
@@ -9660,8 +9075,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn widening_add_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x32<Avx512>,
@@ -9681,19 +9095,18 @@ impl Simd for Avx512 {
                 let result_low = lo;
                 let result_high = hi;
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_u8x32(self, a: u8x32<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x32<Avx512>) -> u16x16<Avx512> {
                 ({ _mm256_maddubs_epi16(a.into(), _mm256_set1_epi8(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u16x16<Self> {
@@ -9721,23 +9134,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask8x32(self, vector: i8x32<Self>) -> mask8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i8x32<Avx512>) -> mask8x32<Avx512> {
                 _mm256_movepi8_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask8x32(self, a: mask8x32<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask8x32<Avx512>) -> i8x32<Avx512> {
                 _mm256_movm_epi8(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask8x32(self, a: &mut mask8x32<Self>, index: usize, value: bool) -> () {
@@ -9895,23 +9306,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_abs_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i16x16(self, val: i16) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i16) -> i16x16<Avx512> {
                 _mm256_set1_epi16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
@@ -9924,8 +9333,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i16x16<const SHIFT: usize>(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x16<Avx512>,
@@ -9951,9 +9359,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i16x16<const SHIFT: usize>(
@@ -9977,13 +9385,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_popcnt_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
@@ -10002,8 +9409,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> i16x16<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -10012,49 +9418,45 @@ impl Simd for Avx512 {
                 let rev: i16x16<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_adds_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_subs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
@@ -10066,43 +9468,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
@@ -10110,63 +9508,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i16x16(self, a: i16x16<Self>, shift: u32) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, shift: u32) -> i16x16<Avx512> {
                 _mm256_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_sllv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i16x16(self, a: i16x16<Self>, shift: u32) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, shift: u32) -> i16x16<Avx512> {
                 _mm256_sra_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_srav_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_max_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_min_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i16x16(self, a: i16x16<Self>, b: i16x16<Self>, c: i16x16<Self>) -> i16x16<Self> {
@@ -10178,60 +9570,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmpeq_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmpneq_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmplt_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmple_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10239,14 +9626,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10254,14 +9640,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10269,14 +9654,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10284,14 +9668,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> (i16x16<Self>, i16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x16<Avx512>,
@@ -10315,14 +9698,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> (i16x16<Self>, i16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x16<Avx512>,
@@ -10348,14 +9730,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i16x16(self, a: mask16x16<Self>, b: i16x16<Self>, c: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask16x16<Avx512>,
@@ -10363,61 +9744,56 @@ impl Simd for Avx512 {
                 c: i16x16<Avx512>,
             ) -> i16x16<Avx512> {
                 _mm256_mask_blend_epi16(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i16x32<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_i16x16(self, a: i16x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> (i16x8<Avx512>, i16x8<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i16x16(self, a: i16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_sub_epi16(_mm256_setzero_si256(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_i16x16(self, a: i16x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> (i32x8<Avx512>, i32x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtepi16_epi32(_mm256_castsi256_si128(raw)).simd_into(token),
                     _mm256_cvtepi16_epi32(_mm256_extracti128_si256::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x16<Avx512>,
@@ -10434,14 +9810,13 @@ impl Simd for Avx512 {
                 let result_low = lo;
                 let result_high = hi;
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x16<Avx512>,
@@ -10461,52 +9836,48 @@ impl Simd for Avx512 {
                 let result_low = lo;
                 let result_high = hi;
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i16x16(self, a: i16x16<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>) -> i32x8<Avx512> {
                 ({ _mm256_madd_epi16(a.into(), _mm256_set1_epi16(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i32x8<Avx512> {
                 _mm256_madd_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i8x32<Avx512> {
                 let low = _mm256_cvtepi16_epi8(a.into());
                 let high = _mm256_cvtepi16_epi8(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x16<Avx512>, b: i16x16<Avx512>) -> i8x32<Avx512> {
                 _mm256_permute4x64_epi64::<0xd8>(_mm256_packs_epi16(a.into(), b.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i16x16(self, a: i16x16<Self>, b: i16x16<Self>) -> i8x32<Self> {
@@ -10521,13 +9892,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn splat_u16x16(self, val: u16) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u16) -> u16x16<Avx512> {
                 _mm256_set1_epi16(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
@@ -10540,8 +9910,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u16x16<const SHIFT: usize>(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x16<Avx512>,
@@ -10567,9 +9936,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u16x16<const SHIFT: usize>(
@@ -10593,8 +9962,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x16<Avx512>,
@@ -10602,9 +9970,9 @@ impl Simd for Avx512 {
             ) -> u16x16<Avx512> {
                 _mm256_maskz_compress_epi16(u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u16x16(
@@ -10613,8 +9981,7 @@ impl Simd for Avx512 {
         mask: mask16x16<Self>,
         merge: u16x16<Self>,
     ) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x16<Avx512>,
@@ -10627,14 +9994,13 @@ impl Simd for Avx512 {
                     values.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u16x16(self, values: u16x16<Self>, mask: mask16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x16<Avx512>,
@@ -10642,9 +10008,9 @@ impl Simd for Avx512 {
             ) -> u16x16<Avx512> {
                 _mm256_maskz_expand_epi16(u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u16x16(
@@ -10653,8 +10019,7 @@ impl Simd for Avx512 {
         mask: mask16x16<Self>,
         merge: u16x16<Self>,
     ) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x16<Avx512>,
@@ -10663,19 +10028,18 @@ impl Simd for Avx512 {
             ) -> u16x16<Avx512> {
                 _mm256_mask_expand_epi16(merge.into(), u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_popcnt_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
@@ -10694,8 +10058,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>) -> u16x16<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -10704,89 +10067,81 @@ impl Simd for Avx512 {
                 let rev: u16x16<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_adds_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_subs_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u16x16(self, a: u16x16<Self>) -> u16x16<Self> {
@@ -10794,63 +10149,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u16x16(self, a: u16x16<Self>, shift: u32) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, shift: u32) -> u16x16<Avx512> {
                 _mm256_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_sllv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u16x16(self, a: u16x16<Self>, shift: u32) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, shift: u32) -> u16x16<Avx512> {
                 _mm256_srl_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_srlv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_max_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_min_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u16x16(self, a: u16x16<Self>, b: u16x16<Self>, c: u16x16<Self>) -> u16x16<Self> {
@@ -10862,60 +10211,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmpeq_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmpneq_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmplt_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> mask16x16<Avx512> {
                 mask16x16 {
                     val: _mm256_cmple_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10923,14 +10267,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10938,14 +10281,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10953,14 +10295,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x16<Avx512> {
                 _mm256_permutex2var_epi16(
                     a.into(),
@@ -10968,14 +10309,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> (u16x16<Self>, u16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x16<Avx512>,
@@ -10999,14 +10339,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> (u16x16<Self>, u16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x16<Avx512>,
@@ -11032,14 +10371,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u16x16(self, a: mask16x16<Self>, b: u16x16<Self>, c: u16x16<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask16x16<Avx512>,
@@ -11047,51 +10385,47 @@ impl Simd for Avx512 {
                 c: u16x16<Avx512>,
             ) -> u16x16<Avx512> {
                 _mm256_mask_blend_epi16(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u16x32<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_u16x16(self, a: u16x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>) -> (u16x8<Avx512>, u16x8<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_u16x16(self, a: u16x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>) -> (u32x8<Avx512>, u32x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtepu16_epi32(_mm256_castsi256_si128(raw)).simd_into(token),
                     _mm256_cvtepu16_epi32(_mm256_extracti128_si256::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x16<Avx512>,
@@ -11108,9 +10442,9 @@ impl Simd for Avx512 {
                 let result_low = lo;
                 let result_high = hi;
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
@@ -11120,8 +10454,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u16x16(self, a: u16x16<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>) -> u32x8<Avx512> {
                 ({
                     let a = a.into();
@@ -11131,9 +10464,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u32x8<Self> {
@@ -11143,20 +10476,18 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u8x32<Avx512> {
                 let low = _mm256_cvtepi16_epi8(a.into());
                 let high = _mm256_cvtepi16_epi8(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u8x32<Avx512> {
                 _mm256_permute4x64_epi64::<0xd8>({
                     let max = _mm256_set1_epi16(i16::MAX);
@@ -11166,14 +10497,13 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u16x16(self, a: u16x16<Self>, b: u16x16<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x16<Avx512>, b: u16x16<Avx512>) -> u8x32<Avx512> {
                 debug_assert!(
                     a.as_slice()
@@ -11184,9 +10514,9 @@ impl Simd for Avx512 {
                 );
                 _mm256_permute4x64_epi64::<0xd8>(_mm256_packus_epi16(a.into(), b.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn splat_mask16x16(self, val: bool) -> mask16x16<Self> {
@@ -11208,23 +10538,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask16x16(self, vector: i16x16<Self>) -> mask16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i16x16<Avx512>) -> mask16x16<Avx512> {
                 _mm256_movepi16_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask16x16(self, a: mask16x16<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask16x16<Avx512>) -> i16x16<Avx512> {
                 _mm256_movm_epi16(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask16x16(self, a: &mut mask16x16<Self>, index: usize, value: bool) -> () {
@@ -11391,23 +10719,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_abs_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i32x8(self, val: i32) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i32) -> i32x8<Avx512> {
                 _mm256_set1_epi32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
@@ -11420,8 +10746,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i32x8<const SHIFT: usize>(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x8<Avx512>,
@@ -11447,9 +10772,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i32x8<const SHIFT: usize>(
@@ -11473,13 +10798,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_popcnt_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
@@ -11498,8 +10822,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> i32x8<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -11508,24 +10831,22 @@ impl Simd for Avx512 {
                 let rev: i32x8<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -11536,24 +10857,22 @@ impl Simd for Avx512 {
                     _mm256_add_epi32(_mm256_srli_epi32::<31>(a), _mm256_set1_epi32(i32::MAX));
                 _mm256_ternarylogic_epi32::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -11564,9 +10883,9 @@ impl Simd for Avx512 {
                     _mm256_add_epi32(_mm256_srli_epi32::<31>(a), _mm256_set1_epi32(i32::MAX));
                 _mm256_ternarylogic_epi32::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
@@ -11578,43 +10897,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
@@ -11622,63 +10937,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i32x8(self, a: i32x8<Self>, shift: u32) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, shift: u32) -> i32x8<Avx512> {
                 _mm256_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_sllv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i32x8(self, a: i32x8<Self>, shift: u32) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, shift: u32) -> i32x8<Avx512> {
                 _mm256_sra_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_srav_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_max_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_min_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i32x8(self, a: i32x8<Self>, b: i32x8<Self>, c: i32x8<Self>) -> i32x8<Self> {
@@ -11690,60 +10999,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmpeq_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmpneq_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmplt_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmple_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -11751,14 +11055,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -11766,14 +11069,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -11781,14 +11083,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -11796,14 +11097,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> (i32x8<Self>, i32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x8<Avx512>,
@@ -11817,14 +11117,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi32(a, _mm256_setr_epi32(4, 12, 5, 13, 6, 14, 7, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> (i32x8<Self>, i32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x8<Avx512>,
@@ -11838,14 +11137,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi32(a, _mm256_setr_epi32(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i32x8(self, a: mask32x8<Self>, b: i32x8<Self>, c: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x8<Avx512>,
@@ -11853,56 +11151,52 @@ impl Simd for Avx512 {
                 c: i32x8<Avx512>,
             ) -> i32x8<Avx512> {
                 _mm256_mask_blend_epi32(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i32x16<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_i32x8(self, a: i32x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> (i32x4<Avx512>, i32x4<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i32x8(self, a: i32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_sub_epi32(_mm256_setzero_si256(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_i32x8(self, a: i32x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> (i64x4<Avx512>, i64x4<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtepi32_epi64(_mm256_castsi256_si128(raw)).simd_into(token),
                     _mm256_cvtepi32_epi64(_mm256_extracti128_si256::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
@@ -11918,8 +11212,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i32x8(self, a: i32x8<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> i64x4<Avx512> {
                 ({
                     let y = _mm256_xor_si256(a.into(), _mm256_set1_epi32(i32::MIN));
@@ -11929,9 +11222,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i64x4<Self> {
@@ -11941,26 +11234,24 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i16x16<Avx512> {
                 let low = _mm256_cvtepi32_epi16(a.into());
                 let high = _mm256_cvtepi32_epi16(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>, b: i32x8<Avx512>) -> i16x16<Avx512> {
                 _mm256_permute4x64_epi64::<0xd8>(_mm256_packs_epi32(a.into(), b.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i32x8(self, a: i32x8<Self>, b: i32x8<Self>) -> i16x16<Self> {
@@ -11975,23 +11266,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f32_i32x8(self, a: i32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x8<Avx512>) -> f32x8<Avx512> {
                 _mm256_cvtepi32_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u32x8(self, val: u32) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u32) -> u32x8<Avx512> {
                 _mm256_set1_epi32(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
@@ -12004,8 +11293,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u32x8<const SHIFT: usize>(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x8<Avx512>,
@@ -12031,9 +11319,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u32x8<const SHIFT: usize>(
@@ -12057,8 +11345,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x8<Avx512>,
@@ -12066,9 +11353,9 @@ impl Simd for Avx512 {
             ) -> u32x8<Avx512> {
                 _mm256_maskz_compress_epi32(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u32x8(
@@ -12077,8 +11364,7 @@ impl Simd for Avx512 {
         mask: mask32x8<Self>,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x8<Avx512>,
@@ -12087,14 +11373,13 @@ impl Simd for Avx512 {
             ) -> u32x8<Avx512> {
                 _mm256_mask_compress_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u32x8(self, values: u32x8<Self>, mask: mask32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x8<Avx512>,
@@ -12102,9 +11387,9 @@ impl Simd for Avx512 {
             ) -> u32x8<Avx512> {
                 _mm256_maskz_expand_epi32(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u32x8(
@@ -12113,8 +11398,7 @@ impl Simd for Avx512 {
         mask: mask32x8<Self>,
         merge: u32x8<Self>,
     ) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x8<Avx512>,
@@ -12123,19 +11407,18 @@ impl Simd for Avx512 {
             ) -> u32x8<Avx512> {
                 _mm256_mask_expand_epi32(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_popcnt_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
@@ -12154,8 +11437,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>) -> u32x8<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -12164,94 +11446,86 @@ impl Simd for Avx512 {
                 let rev: u32x8<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm256_xor_si256(b, _mm256_set1_epi32(-1));
                 _mm256_add_epi32(_mm256_min_epu32(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 _mm256_sub_epi32(_mm256_max_epu32(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u32x8(self, a: u32x8<Self>) -> u32x8<Self> {
@@ -12259,63 +11533,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u32x8(self, a: u32x8<Self>, shift: u32) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, shift: u32) -> u32x8<Avx512> {
                 _mm256_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_sllv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u32x8(self, a: u32x8<Self>, shift: u32) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, shift: u32) -> u32x8<Avx512> {
                 _mm256_srl_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_srlv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_max_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_min_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u32x8(self, a: u32x8<Self>, b: u32x8<Self>, c: u32x8<Self>) -> u32x8<Self> {
@@ -12327,60 +11595,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmpeq_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmpneq_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmplt_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> mask32x8<Avx512> {
                 mask32x8 {
                     val: _mm256_cmple_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -12388,14 +11651,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -12403,14 +11665,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -12418,14 +11679,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x8<Avx512> {
                 _mm256_permutex2var_epi32(
                     a.into(),
@@ -12433,14 +11693,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> (u32x8<Self>, u32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x8<Avx512>,
@@ -12454,14 +11713,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi32(a, _mm256_setr_epi32(4, 12, 5, 13, 6, 14, 7, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> (u32x8<Self>, u32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x8<Avx512>,
@@ -12475,14 +11733,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi32(a, _mm256_setr_epi32(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u32x8(self, a: mask32x8<Self>, b: u32x8<Self>, c: u32x8<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x8<Avx512>,
@@ -12490,46 +11747,43 @@ impl Simd for Avx512 {
                 c: u32x8<Avx512>,
             ) -> u32x8<Avx512> {
                 _mm256_mask_blend_epi32(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u32x16<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_u32x8(self, a: u32x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>) -> (u32x4<Avx512>, u32x4<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_u32x8(self, a: u32x8<Self>) -> (u64x4<Self>, u64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>) -> (u64x4<Avx512>, u64x4<Avx512>) {
                 let raw = a.into();
                 (
                     _mm256_cvtepu32_epi64(_mm256_castsi256_si128(raw)).simd_into(token),
                     _mm256_cvtepu32_epi64(_mm256_extracti128_si256::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> (u64x4<Self>, u64x4<Self>) {
@@ -12545,8 +11799,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u32x8(self, a: u32x8<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>) -> u64x4<Avx512> {
                 ({
                     let a = a.into();
@@ -12556,9 +11809,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u64x4<Self> {
@@ -12568,20 +11821,18 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u16x16<Avx512> {
                 let low = _mm256_cvtepi32_epi16(a.into());
                 let high = _mm256_cvtepi32_epi16(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u16x16<Avx512> {
                 _mm256_permute4x64_epi64::<0xd8>({
                     let max = _mm256_set1_epi32(i32::MAX);
@@ -12591,14 +11842,13 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u32x8(self, a: u32x8<Self>, b: u32x8<Self>) -> u16x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>, b: u32x8<Avx512>) -> u16x16<Avx512> {
                 debug_assert!(
                     a.as_slice()
@@ -12609,20 +11859,19 @@ impl Simd for Avx512 {
                 );
                 _mm256_permute4x64_epi64::<0xd8>(_mm256_packus_epi32(a.into(), b.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn cvt_f32_u32x8(self, a: u32x8<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x8<Avx512>) -> f32x8<Avx512> {
                 _mm512_castps512_ps256(_mm512_cvtepu32_ps(_mm512_zextsi256_si512(a.into())))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask32x8(self, val: bool) -> mask32x8<Self> {
@@ -12644,23 +11893,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask32x8(self, vector: i32x8<Self>) -> mask32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i32x8<Avx512>) -> mask32x8<Avx512> {
                 _mm256_movepi32_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask32x8(self, a: mask32x8<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask32x8<Avx512>) -> i32x8<Avx512> {
                 _mm256_movm_epi32(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask32x8(self, a: &mut mask32x8<Self>, index: usize, value: bool) -> () {
@@ -12827,23 +12074,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_andnot_pd(_mm256_set1_pd(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f64x4(self, val: f64) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: f64) -> f64x4<Avx512> {
                 _mm256_set1_pd(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
@@ -12856,8 +12101,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_f64x4<const SHIFT: usize>(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x4<Avx512>,
@@ -12883,9 +12127,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_f64x4<const SHIFT: usize>(
@@ -12909,79 +12153,71 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn neg_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_xor_pd(a.into(), _mm256_set1_pd(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_sqrt_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_rcp14_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_add_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_sub_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_mul_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_div_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 let mask = _mm256_set1_pd(-0.0);
                 _mm256_or_pd(
@@ -12989,54 +12225,49 @@ impl Simd for Avx512 {
                     _mm256_andnot_pd(mask, a.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_max_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_min_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_range_pd::<5i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_range_pd::<4i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f64x4(self, a: f64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x4<Avx512>,
@@ -13048,110 +12279,101 @@ impl Simd for Avx512 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm256_min_pd(c.into(), _mm256_max_pd(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmp_pd_mask::<0i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmp_pd_mask::<4i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmp_pd_mask::<17i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmp_pd_mask::<18i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_permutex2var_pd(a.into(), _mm256_setr_epi64x(0, 4, 1, 5), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_permutex2var_pd(a.into(), _mm256_setr_epi64x(2, 6, 3, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_permutex2var_pd(a.into(), _mm256_setr_epi64x(0, 2, 4, 6), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_permutex2var_pd(a.into(), _mm256_setr_epi64x(1, 3, 5, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> (f64x4<Self>, f64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x4<Avx512>,
@@ -13163,14 +12385,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_pd(a, _mm256_setr_epi64x(0, 4, 1, 5), b).simd_into(token),
                     _mm256_permutex2var_pd(a, _mm256_setr_epi64x(2, 6, 3, 7), b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> (f64x4<Self>, f64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x4<Avx512>,
@@ -13182,14 +12403,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_pd(a, _mm256_setr_epi64x(0, 2, 4, 6), b).simd_into(token),
                     _mm256_permutex2var_pd(a, _mm256_setr_epi64x(1, 3, 5, 7), b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_add_f64x4(self, a: f64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x4<Avx512>,
@@ -13197,9 +12417,9 @@ impl Simd for Avx512 {
                 c: f64x4<Avx512>,
             ) -> f64x4<Avx512> {
                 _mm256_fmadd_pd(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -13208,8 +12428,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_sub_f64x4(self, a: f64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x4<Avx512>,
@@ -13217,9 +12436,9 @@ impl Simd for Avx512 {
                 c: f64x4<Avx512>,
             ) -> f64x4<Avx512> {
                 _mm256_fmsub_pd(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -13229,38 +12448,35 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_round_pd::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_round_pd::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_round_pd::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -13276,14 +12492,13 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_round_pd::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f64x4(self, a: f64x4<Self>) -> f64x4<Self> {
@@ -13295,47 +12510,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn is_nan_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_fpclass_pd_mask::<129i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_infinite_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_fpclass_pd_mask::<24i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_finite_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> mask64x4<Avx512> {
                 !(mask64x4 {
                     val: _mm256_fpclass_pd_mask::<153i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_subnormal_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_fpclass_pd_mask::<129i32>(_mm256_xor_pd(
@@ -13344,22 +12555,21 @@ impl Simd for Avx512 {
                     )),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_normal_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> mask64x4<Avx512> {
                 !(mask64x4 {
                     val: _mm256_fpclass_pd_mask::<191i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_sign_positive_f64x4(self, a: f64x4<Self>) -> mask64x4<Self> {
@@ -13372,8 +12582,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn select_f64x4(self, a: mask64x4<Self>, b: f64x4<Self>, c: f64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x4<Avx512>,
@@ -13381,44 +12590,41 @@ impl Simd for Avx512 {
                 c: f64x4<Avx512>,
             ) -> f64x4<Avx512> {
                 _mm256_mask_blend_pd(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f64x8<Avx512> {
                 _mm512_insertf64x4::<1>(_mm512_castpd256_pd512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_f64x4(self, a: f64x4<Self>) -> (f64x2<Self>, f64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> (f64x2<Avx512>, f64x2<Avx512>) {
                 (
                     _mm256_extractf128_pd::<0>(a.into()).simd_into(token),
                     _mm256_extractf128_pd::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>, b: f64x4<Avx512>) -> f32x8<Avx512> {
                 let low = _mm256_cvtpd_ps(a.into());
                 let high = _mm256_cvtpd_ps(b.into());
                 _mm256_insertf128_ps::<1>(_mm256_castps128_ps256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_f64x4(self, a: f64x4<Self>, b: f64x4<Self>) -> f32x8<Self> {
@@ -13430,40 +12636,36 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_u64_f64x4(self, a: f64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_cvttpd_epu64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u64_precise_f64x4(self, a: f64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> u64x4<Avx512> {
                 let a = a.into();
                 let positive = _mm256_cmp_pd_mask::<17i32>(_mm256_setzero_pd(), a);
                 _mm256_maskz_cvttpd_epu64(positive, a).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_f64x4(self, a: f64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_cvttpd_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_precise_f64x4(self, a: f64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x4<Avx512>) -> i64x4<Avx512> {
                 let a = a.into();
                 let in_range =
@@ -13473,29 +12675,27 @@ impl Simd for Avx512 {
                 let is_not_nan = _mm256_cmp_pd_mask::<7i32>(a, a);
                 converted = _mm256_mask_blend_epi64(is_not_nan, _mm256_setzero_si256(), converted);
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_abs_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i64x4(self, val: i64) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i64) -> i64x4<Avx512> {
                 _mm256_set1_epi64x(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
@@ -13508,8 +12708,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i64x4<const SHIFT: usize>(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x4<Avx512>,
@@ -13535,9 +12734,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i64x4<const SHIFT: usize>(
@@ -13561,13 +12760,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_popcnt_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
@@ -13586,8 +12784,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>) -> i64x4<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -13596,24 +12793,22 @@ impl Simd for Avx512 {
                 let rev: i64x4<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -13624,24 +12819,22 @@ impl Simd for Avx512 {
                     _mm256_add_epi64(_mm256_srli_epi64::<63>(a), _mm256_set1_epi64x(i64::MAX));
                 _mm256_ternarylogic_epi64::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -13652,9 +12845,9 @@ impl Simd for Avx512 {
                     _mm256_add_epi64(_mm256_srli_epi64::<63>(a), _mm256_set1_epi64x(i64::MAX));
                 _mm256_ternarylogic_epi64::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
@@ -13666,43 +12859,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_mullo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
@@ -13710,63 +12899,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i64x4(self, a: i64x4<Self>, shift: u32) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, shift: u32) -> i64x4<Avx512> {
                 _mm256_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_sllv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i64x4(self, a: i64x4<Self>, shift: u32) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, shift: u32) -> i64x4<Avx512> {
                 _mm256_sra_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_srav_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_max_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_min_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i64x4(self, a: i64x4<Self>, b: i64x4<Self>, c: i64x4<Self>) -> i64x4<Self> {
@@ -13778,104 +12961,95 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmpeq_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmpneq_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmplt_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmple_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(0, 4, 1, 5), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(2, 6, 3, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(0, 2, 4, 6), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(1, 3, 5, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> (i64x4<Self>, i64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x4<Avx512>,
@@ -13889,14 +13063,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi64(a, _mm256_setr_epi64x(2, 6, 3, 7), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> (i64x4<Self>, i64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x4<Avx512>,
@@ -13910,14 +13083,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi64(a, _mm256_setr_epi64x(1, 3, 5, 7), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i64x4(self, a: mask64x4<Self>, b: i64x4<Self>, c: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x4<Avx512>,
@@ -13925,66 +13097,61 @@ impl Simd for Avx512 {
                 c: i64x4<Avx512>,
             ) -> i64x4<Avx512> {
                 _mm256_mask_blend_epi64(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i64x8<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_i64x4(self, a: i64x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>) -> (i64x2<Avx512>, i64x2<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i64x4(self, a: i64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_sub_epi64(_mm256_setzero_si256(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i32x8<Avx512> {
                 let low = _mm256_cvtepi64_epi32(a.into());
                 let high = _mm256_cvtepi64_epi32(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>, b: i64x4<Avx512>) -> i32x8<Avx512> {
                 let low = _mm256_cvtsepi64_epi32(a.into());
                 let high = _mm256_cvtsepi64_epi32(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i64x4(self, a: i64x4<Self>, b: i64x4<Self>) -> i32x8<Self> {
@@ -13999,23 +13166,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f64_i64x4(self, a: i64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_cvtepi64_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u64x4(self, val: u64) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u64) -> u64x4<Avx512> {
                 _mm256_set1_epi64x(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
@@ -14028,8 +13193,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u64x4<const SHIFT: usize>(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x4<Avx512>,
@@ -14055,9 +13219,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u64x4<const SHIFT: usize>(
@@ -14081,8 +13245,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x4<Avx512>,
@@ -14090,9 +13253,9 @@ impl Simd for Avx512 {
             ) -> u64x4<Avx512> {
                 _mm256_maskz_compress_epi64(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u64x4(
@@ -14101,8 +13264,7 @@ impl Simd for Avx512 {
         mask: mask64x4<Self>,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x4<Avx512>,
@@ -14111,14 +13273,13 @@ impl Simd for Avx512 {
             ) -> u64x4<Avx512> {
                 _mm256_mask_compress_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u64x4(self, values: u64x4<Self>, mask: mask64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x4<Avx512>,
@@ -14126,9 +13287,9 @@ impl Simd for Avx512 {
             ) -> u64x4<Avx512> {
                 _mm256_maskz_expand_epi64(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u64x4(
@@ -14137,8 +13298,7 @@ impl Simd for Avx512 {
         mask: mask64x4<Self>,
         merge: u64x4<Self>,
     ) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x4<Avx512>,
@@ -14147,19 +13307,18 @@ impl Simd for Avx512 {
             ) -> u64x4<Avx512> {
                 _mm256_mask_expand_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_popcnt_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
@@ -14178,8 +13337,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>) -> u64x4<Avx512> {
                 let matrix = _mm256_set1_epi64x(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -14188,94 +13346,86 @@ impl Simd for Avx512 {
                 let rev: u64x4<_> =
                     _mm256_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm256_xor_si256(b, _mm256_set1_epi64x(-1));
                 _mm256_add_epi64(_mm256_min_epu64(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 _mm256_sub_epi64(_mm256_max_epu64(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_mullo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_and_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_or_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_xor_si256(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u64x4(self, a: u64x4<Self>) -> u64x4<Self> {
@@ -14283,63 +13433,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u64x4(self, a: u64x4<Self>, shift: u32) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, shift: u32) -> u64x4<Avx512> {
                 _mm256_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_sllv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u64x4(self, a: u64x4<Self>, shift: u32) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, shift: u32) -> u64x4<Avx512> {
                 _mm256_srl_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_srlv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_max_epu64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_min_epu64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u64x4(self, a: u64x4<Self>, b: u64x4<Self>, c: u64x4<Self>) -> u64x4<Self> {
@@ -14351,104 +13495,95 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmpeq_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmpneq_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmplt_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> mask64x4<Avx512> {
                 mask64x4 {
                     val: _mm256_cmple_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(0, 4, 1, 5), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(2, 6, 3, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(0, 2, 4, 6), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x4<Avx512> {
                 _mm256_permutex2var_epi64(a.into(), _mm256_setr_epi64x(1, 3, 5, 7), b.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> (u64x4<Self>, u64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x4<Avx512>,
@@ -14462,14 +13597,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi64(a, _mm256_setr_epi64x(2, 6, 3, 7), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> (u64x4<Self>, u64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x4<Avx512>,
@@ -14483,14 +13617,13 @@ impl Simd for Avx512 {
                     _mm256_permutex2var_epi64(a, _mm256_setr_epi64x(1, 3, 5, 7), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u64x4(self, a: mask64x4<Self>, b: u64x4<Self>, c: u64x4<Self>) -> u64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x4<Avx512>,
@@ -14498,49 +13631,45 @@ impl Simd for Avx512 {
                 c: u64x4<Avx512>,
             ) -> u64x4<Avx512> {
                 _mm256_mask_blend_epi64(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u64x8<Avx512> {
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn split_u64x4(self, a: u64x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>) -> (u64x2<Avx512>, u64x2<Avx512>) {
                 (
                     _mm256_extracti128_si256::<0>(a.into()).simd_into(token),
                     _mm256_extracti128_si256::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u32x8<Avx512> {
                 let low = _mm256_cvtepi64_epi32(a.into());
                 let high = _mm256_cvtepi64_epi32(b.into());
                 _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u32x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>, b: u64x4<Avx512>) -> u32x8<Avx512> {
                 let zero = _mm256_setzero_si256();
                 let ones = _mm256_cmpeq_epi64(zero, zero);
@@ -14555,9 +13684,9 @@ impl Simd for Avx512 {
                     _mm256_castsi256_ps(b),
                 )))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u64x4(self, a: u64x4<Self>, b: u64x4<Self>) -> u32x8<Self> {
@@ -14572,13 +13701,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f64_u64x4(self, a: u64x4<Self>) -> f64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x4<Avx512>) -> f64x4<Avx512> {
                 _mm256_cvtepu64_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask64x4(self, val: bool) -> mask64x4<Self> {
@@ -14600,23 +13728,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask64x4(self, vector: i64x4<Self>) -> mask64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i64x4<Avx512>) -> mask64x4<Avx512> {
                 _mm256_movepi64_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask64x4(self, a: mask64x4<Self>) -> i64x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask64x4<Avx512>) -> i64x4<Avx512> {
                 _mm256_movm_epi64(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask64x4(self, a: &mut mask64x4<Self>, index: usize, value: bool) -> () {
@@ -14783,23 +13909,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_andnot_ps(_mm512_set1_ps(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f32x16(self, val: f32) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: f32) -> f32x16<Avx512> {
                 _mm512_set1_ps(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
@@ -14813,8 +13937,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_f32x16<const SHIFT: usize>(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x16<Avx512>,
@@ -14842,9 +13965,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_f32x16<const SHIFT: usize>(
@@ -14868,79 +13991,71 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn neg_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_xor_ps(a.into(), _mm512_set1_ps(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_sqrt_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_rcp14_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_add_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_sub_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_mul_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_div_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 let mask = _mm512_set1_ps(-0.0);
                 _mm512_or_ps(
@@ -14948,54 +14063,49 @@ impl Simd for Avx512 {
                     _mm512_andnot_ps(mask, a.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_max_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_min_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_range_ps::<5i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_range_ps::<4i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f32x16(self, a: f32x16<Self>, b: f32x16<Self>, c: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x16<Avx512>,
@@ -15007,66 +14117,61 @@ impl Simd for Avx512 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm512_min_ps(c.into(), _mm512_max_ps(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmp_ps_mask::<0i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmp_ps_mask::<4i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmp_ps_mask::<17i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmp_ps_mask::<18i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_permutex2var_ps(
                     a.into(),
@@ -15074,14 +14179,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_permutex2var_ps(
                     a.into(),
@@ -15089,14 +14193,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_permutex2var_ps(
                     a.into(),
@@ -15104,14 +14207,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>, b: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_permutex2var_ps(
                     a.into(),
@@ -15119,14 +14221,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> (f32x16<Self>, f32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x16<Avx512>,
@@ -15150,14 +14251,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_f32x16(self, a: f32x16<Self>, b: f32x16<Self>) -> (f32x16<Self>, f32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x16<Avx512>,
@@ -15183,14 +14283,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_add_f32x16(self, a: f32x16<Self>, b: f32x16<Self>, c: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x16<Avx512>,
@@ -15198,9 +14297,9 @@ impl Simd for Avx512 {
                 c: f32x16<Avx512>,
             ) -> f32x16<Avx512> {
                 _mm512_fmadd_ps(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -15214,8 +14313,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_sub_f32x16(self, a: f32x16<Self>, b: f32x16<Self>, c: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f32x16<Avx512>,
@@ -15223,9 +14321,9 @@ impl Simd for Avx512 {
                 c: f32x16<Avx512>,
             ) -> f32x16<Avx512> {
                 _mm512_fmsub_ps(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -15240,38 +14338,35 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_roundscale_ps::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_roundscale_ps::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_roundscale_ps::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -15287,14 +14382,13 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_roundscale_ps::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f32x16(self, a: f32x16<Self>) -> f32x16<Self> {
@@ -15306,47 +14400,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn is_nan_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_fpclass_ps_mask::<129i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_infinite_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_fpclass_ps_mask::<24i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_finite_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> mask32x16<Avx512> {
                 !(mask32x16 {
                     val: _mm512_fpclass_ps_mask::<153i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_subnormal_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_fpclass_ps_mask::<129i32>(_mm512_xor_ps(
@@ -15355,22 +14445,21 @@ impl Simd for Avx512 {
                     )),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_normal_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> mask32x16<Avx512> {
                 !(mask32x16 {
                     val: _mm512_fpclass_ps_mask::<191i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_sign_positive_f32x16(self, a: f32x16<Self>) -> mask32x16<Self> {
@@ -15383,8 +14472,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn select_f32x16(self, a: mask32x16<Self>, b: f32x16<Self>, c: f32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x16<Avx512>,
@@ -15392,73 +14480,67 @@ impl Simd for Avx512 {
                 c: f32x16<Avx512>,
             ) -> f32x16<Avx512> {
                 _mm512_mask_blend_ps(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_f32x16(self, a: f32x16<Self>) -> (f32x8<Self>, f32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> (f32x8<Avx512>, f32x8<Avx512>) {
                 (
                     _mm512_castps512_ps256(a.into()).simd_into(token),
                     _mm512_extractf32x8_ps::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_f32x16(self, a: f32x16<Self>) -> (f64x8<Self>, f64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> (f64x8<Avx512>, f64x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtps_pd(_mm512_castps512_ps256(raw)).simd_into(token),
                     _mm512_cvtps_pd(_mm512_extractf32x8_ps::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_f32x16(self, a: f32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_cvttps_epu32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_precise_f32x16(self, a: f32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> u32x16<Avx512> {
                 let a = a.into();
                 let positive = _mm512_cmp_ps_mask::<17i32>(_mm512_setzero_ps(), a);
                 _mm512_maskz_cvttps_epu32(positive, a).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_f32x16(self, a: f32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_cvttps_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_precise_f32x16(self, a: f32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f32x16<Avx512>) -> i32x16<Avx512> {
                 let a = a.into();
                 let in_range = _mm512_cmp_ps_mask::<17i32>(a, _mm512_set1_ps(2147483648.0));
@@ -15467,29 +14549,27 @@ impl Simd for Avx512 {
                 let is_not_nan = _mm512_cmp_ps_mask::<7i32>(a, a);
                 converted = _mm512_mask_blend_epi32(is_not_nan, _mm512_setzero_si512(), converted);
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_abs_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i8x64(self, val: i8) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i8) -> i8x64<Avx512> {
                 _mm512_set1_epi8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
@@ -15503,8 +14583,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i8x64<const SHIFT: usize>(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x64<Avx512>,
@@ -15532,9 +14611,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i8x64<const SHIFT: usize>(
@@ -15558,13 +14637,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_popcnt_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
@@ -15576,8 +14654,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> i8x64<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -15586,49 +14663,45 @@ impl Simd for Avx512 {
                 let rev: i8x64<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_adds_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_subs_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
@@ -15640,8 +14713,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -15653,39 +14725,36 @@ impl Simd for Avx512 {
                     _mm512_and_si512(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
@@ -15693,22 +14762,20 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i8x64(self, a: i8x64<Self>, shift: u32) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, shift: u32) -> i8x64<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm512_set1_epi8(mask_byte);
                 _mm512_sll_epi16(_mm512_and_si512(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -15720,14 +14787,13 @@ impl Simd for Avx512 {
                 let hi_shifted = _mm512_sllv_epi16(hi_values, hi_counts);
                 _mm512_mask_blend_epi8(0xaaaa_aaaa_aaaa_aaaa_u64, lo_shifted, hi_shifted)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i8x64(self, a: i8x64<Self>, shift: u32) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, shift: u32) -> i8x64<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -15740,14 +14806,13 @@ impl Simd for Avx512 {
                     _mm512_ternarylogic_epi32::<0xca>(byte_mask, shifted, sign)
                 };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -15763,29 +14828,27 @@ impl Simd for Avx512 {
                 let hi_shifted =
                     _mm512_and_si512(_mm512_srav_epi16(hi_values, hi_counts), byte_mask);
                 _mm512_packus_epi16(lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_max_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_min_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i8x64(self, a: i8x64<Self>, b: i8x64<Self>, c: i8x64<Self>) -> i8x64<Self> {
@@ -15797,60 +14860,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmpeq_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmpneq_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmplt_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmple_epi8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -15863,14 +14921,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -15883,14 +14940,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -15903,14 +14959,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>, b: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -15923,14 +14978,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> (i8x64<Self>, i8x64<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x64<Avx512>,
@@ -15962,14 +15016,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> (i8x64<Self>, i8x64<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i8x64<Avx512>,
@@ -16001,14 +15054,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i8x64(self, a: mask8x64<Self>, b: i8x64<Self>, c: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask8x64<Avx512>,
@@ -16016,46 +15068,43 @@ impl Simd for Avx512 {
                 c: i8x64<Avx512>,
             ) -> i8x64<Avx512> {
                 _mm512_mask_blend_epi8(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_i8x64(self, a: i8x64<Self>) -> (i8x32<Self>, i8x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> (i8x32<Avx512>, i8x32<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i8x64(self, a: i8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_sub_epi8(_mm512_setzero_si512(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_i8x64(self, a: i8x64<Self>) -> (i16x32<Self>, i16x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> (i16x32<Avx512>, i16x32<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtepi8_epi16(_mm512_castsi512_si256(raw)).simd_into(token),
                     _mm512_cvtepi8_epi16(_mm512_extracti64x4_epi64::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> (i16x32<Self>, i16x32<Self>) {
@@ -16071,13 +15120,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i8x64(self, a: i8x64<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i8x64<Avx512>) -> i16x32<Avx512> {
                 ({ _mm512_maddubs_epi16(_mm512_set1_epi8(1), a.into()) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i8x64(self, a: i8x64<Self>, b: i8x64<Self>) -> i16x32<Self> {
@@ -16087,13 +15135,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn splat_u8x64(self, val: u8) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u8) -> u8x64<Avx512> {
                 _mm512_set1_epi8(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
@@ -16107,8 +15154,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u8x64<const SHIFT: usize>(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x64<Avx512>,
@@ -16136,9 +15182,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u8x64<const SHIFT: usize>(
@@ -16162,36 +15208,33 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn swizzle_dyn_within_blocks_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, indices: u8x64<Avx512>) -> u8x64<Avx512> {
                 let result = _mm512_shuffle_epi8(Bytes::to_bytes(a).val.0, indices.into());
                 Bytes::from_bytes(u8x64 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, indices: u8x64<Avx512>) -> u8x64<Avx512> {
                 let result = _mm512_permutexvar_epi8(indices.into(), Bytes::to_bytes(a).val.0);
                 Bytes::from_bytes(u8x64 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, indices: u8x64<Avx512>) -> u8x64<Avx512> {
                 let bytes = Bytes::to_bytes(a).val.0;
                 let indices = indices.into();
@@ -16202,9 +15245,9 @@ impl Simd for Avx512 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x64(
@@ -16213,8 +15256,7 @@ impl Simd for Avx512 {
         b: u8x64<Self>,
         indices: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x64<Avx512>,
@@ -16230,9 +15272,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_precise_u8x64(
@@ -16241,8 +15283,7 @@ impl Simd for Avx512 {
         b: u8x64<Self>,
         indices: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x64<Avx512>,
@@ -16259,14 +15300,13 @@ impl Simd for Avx512 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x64<Avx512>,
@@ -16274,9 +15314,9 @@ impl Simd for Avx512 {
             ) -> u8x64<Avx512> {
                 _mm512_maskz_compress_epi8(u64::from((mask).val) as u64, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u8x64(
@@ -16285,8 +15325,7 @@ impl Simd for Avx512 {
         mask: mask8x64<Self>,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x64<Avx512>,
@@ -16295,14 +15334,13 @@ impl Simd for Avx512 {
             ) -> u8x64<Avx512> {
                 _mm512_mask_compress_epi8(merge.into(), u64::from((mask).val) as u64, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x64<Avx512>,
@@ -16310,9 +15348,9 @@ impl Simd for Avx512 {
             ) -> u8x64<Avx512> {
                 _mm512_maskz_expand_epi8(u64::from((mask).val) as u64, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u8x64(
@@ -16321,8 +15359,7 @@ impl Simd for Avx512 {
         mask: mask8x64<Self>,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u8x64<Avx512>,
@@ -16331,19 +15368,18 @@ impl Simd for Avx512 {
             ) -> u8x64<Avx512> {
                 _mm512_mask_expand_epi8(merge.into(), u64::from((mask).val) as u64, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_popcnt_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
@@ -16355,8 +15391,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>) -> u8x64<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -16365,54 +15400,49 @@ impl Simd for Avx512 {
                 let rev: u8x64<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_adds_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_subs_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -16424,39 +15454,36 @@ impl Simd for Avx512 {
                     _mm512_and_si512(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u8x64(self, a: u8x64<Self>) -> u8x64<Self> {
@@ -16464,22 +15491,20 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u8x64(self, a: u8x64<Self>, shift: u32) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, shift: u32) -> u8x64<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm512_set1_epi8(mask_byte);
                 _mm512_sll_epi16(_mm512_and_si512(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -16491,14 +15516,13 @@ impl Simd for Avx512 {
                 let hi_shifted = _mm512_sllv_epi16(hi_values, hi_counts);
                 _mm512_mask_blend_epi8(0xaaaa_aaaa_aaaa_aaaa_u64, lo_shifted, hi_shifted)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u8x64(self, a: u8x64<Self>, shift: u32) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, shift: u32) -> u8x64<Avx512> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -16507,14 +15531,13 @@ impl Simd for Avx512 {
                 let shifted = _mm512_srl_epi16(val, shift_count);
                 let result = { _mm512_and_si512(shifted, byte_mask) };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 let val = a.into();
                 let counts = b.into();
@@ -16530,29 +15553,27 @@ impl Simd for Avx512 {
                 let hi_shifted =
                     _mm512_and_si512(_mm512_srlv_epi16(hi_values, hi_counts), byte_mask);
                 _mm512_packus_epi16(lo_shifted, hi_shifted).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_max_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_min_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u8x64(self, a: u8x64<Self>, b: u8x64<Self>, c: u8x64<Self>) -> u8x64<Self> {
@@ -16564,60 +15585,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmpeq_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmpneq_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmplt_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> mask8x64<Avx512> {
                 mask8x64 {
                     val: _mm512_cmple_epu8_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -16630,14 +15646,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -16650,14 +15665,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -16670,14 +15684,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>, b: u8x64<Avx512>) -> u8x64<Avx512> {
                 _mm512_permutex2var_epi8(
                     a.into(),
@@ -16690,14 +15703,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> (u8x64<Self>, u8x64<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x64<Avx512>,
@@ -16729,14 +15741,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> (u8x64<Self>, u8x64<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u8x64<Avx512>,
@@ -16768,14 +15779,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u8x64(self, a: mask8x64<Self>, b: u8x64<Self>, c: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask8x64<Avx512>,
@@ -16783,36 +15793,34 @@ impl Simd for Avx512 {
                 c: u8x64<Avx512>,
             ) -> u8x64<Avx512> {
                 _mm512_mask_blend_epi8(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_u8x64(self, a: u8x64<Self>) -> (u8x32<Self>, u8x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>) -> (u8x32<Avx512>, u8x32<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_u8x64(self, a: u8x64<Self>) -> (u16x32<Self>, u16x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>) -> (u16x32<Avx512>, u16x32<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtepu8_epi16(_mm512_castsi512_si256(raw)).simd_into(token),
                     _mm512_cvtepu8_epi16(_mm512_extracti64x4_epi64::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> (u16x32<Self>, u16x32<Self>) {
@@ -16828,13 +15836,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u8x64(self, a: u8x64<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u8x64<Avx512>) -> u16x32<Avx512> {
                 ({ _mm512_maddubs_epi16(a.into(), _mm512_set1_epi8(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u8x64(self, a: u8x64<Self>, b: u8x64<Self>) -> u16x32<Self> {
@@ -16862,23 +15869,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask8x64(self, vector: i8x64<Self>) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i8x64<Avx512>) -> mask8x64<Avx512> {
                 _mm512_movepi8_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask8x64(self, a: mask8x64<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask8x64<Avx512>) -> i8x64<Avx512> {
                 _mm512_movm_epi8(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask8x64(self, a: &mut mask8x64<Self>, index: usize, value: bool) -> () {
@@ -17028,23 +16033,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_abs_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i16x32(self, val: i16) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i16) -> i16x32<Avx512> {
                 _mm512_set1_epi16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
@@ -17058,8 +16061,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i16x32<const SHIFT: usize>(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x32<Avx512>,
@@ -17087,9 +16089,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i16x32<const SHIFT: usize>(
@@ -17113,13 +16115,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_popcnt_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
@@ -17139,8 +16140,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> i16x32<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -17149,49 +16149,45 @@ impl Simd for Avx512 {
                 let rev: i16x32<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_adds_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_subs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
@@ -17203,43 +16199,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
@@ -17247,63 +16239,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i16x32(self, a: i16x32<Self>, shift: u32) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, shift: u32) -> i16x32<Avx512> {
                 _mm512_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_sllv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i16x32(self, a: i16x32<Self>, shift: u32) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, shift: u32) -> i16x32<Avx512> {
                 _mm512_sra_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_srav_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_max_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_min_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i16x32(self, a: i16x32<Self>, b: i16x32<Self>, c: i16x32<Self>) -> i16x32<Self> {
@@ -17315,60 +16301,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmpeq_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmpneq_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmplt_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmple_epi16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -17379,14 +16360,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -17397,14 +16377,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -17415,14 +16394,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -17433,14 +16411,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> (i16x32<Self>, i16x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x32<Avx512>,
@@ -17468,14 +16445,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> (i16x32<Self>, i16x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x32<Avx512>,
@@ -17503,14 +16479,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i16x32(self, a: mask16x32<Self>, b: i16x32<Self>, c: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask16x32<Avx512>,
@@ -17518,51 +16493,47 @@ impl Simd for Avx512 {
                 c: i16x32<Avx512>,
             ) -> i16x32<Avx512> {
                 _mm512_mask_blend_epi16(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_i16x32(self, a: i16x32<Self>) -> (i16x16<Self>, i16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> (i16x16<Avx512>, i16x16<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i16x32(self, a: i16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_sub_epi16(_mm512_setzero_si512(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_i16x32(self, a: i16x32<Self>) -> (i32x16<Self>, i32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> (i32x16<Avx512>, i32x16<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtepi16_epi32(_mm512_castsi512_si256(raw)).simd_into(token),
                     _mm512_cvtepi16_epi32(_mm512_extracti64x4_epi64::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> (i32x16<Self>, i32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i16x32<Avx512>,
@@ -17589,9 +16560,9 @@ impl Simd for Avx512 {
                     high,
                 );
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> (i32x16<Self>, i32x16<Self>) {
@@ -17601,49 +16572,45 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i16x32(self, a: i16x32<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>) -> i32x16<Avx512> {
                 ({ _mm512_madd_epi16(a.into(), _mm512_set1_epi16(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i32x16<Avx512> {
                 _mm512_madd_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i8x64<Avx512> {
                 let low = _mm512_cvtepi16_epi8(a.into());
                 let high = _mm512_cvtepi16_epi8(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i16x32<Avx512>, b: i16x32<Avx512>) -> i8x64<Avx512> {
                 _mm512_permutexvar_epi64(
                     _mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7),
                     _mm512_packs_epi16(a.into(), b.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i16x32(self, a: i16x32<Self>, b: i16x32<Self>) -> i8x64<Self> {
@@ -17658,13 +16625,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn splat_u16x32(self, val: u16) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u16) -> u16x32<Avx512> {
                 _mm512_set1_epi16(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
@@ -17678,8 +16644,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u16x32<const SHIFT: usize>(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x32<Avx512>,
@@ -17707,9 +16672,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u16x32<const SHIFT: usize>(
@@ -17733,8 +16698,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x32<Avx512>,
@@ -17742,9 +16706,9 @@ impl Simd for Avx512 {
             ) -> u16x32<Avx512> {
                 _mm512_maskz_compress_epi16(u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u16x32(
@@ -17753,8 +16717,7 @@ impl Simd for Avx512 {
         mask: mask16x32<Self>,
         merge: u16x32<Self>,
     ) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x32<Avx512>,
@@ -17767,14 +16730,13 @@ impl Simd for Avx512 {
                     values.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u16x32(self, values: u16x32<Self>, mask: mask16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x32<Avx512>,
@@ -17782,9 +16744,9 @@ impl Simd for Avx512 {
             ) -> u16x32<Avx512> {
                 _mm512_maskz_expand_epi16(u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u16x32(
@@ -17793,8 +16755,7 @@ impl Simd for Avx512 {
         mask: mask16x32<Self>,
         merge: u16x32<Self>,
     ) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u16x32<Avx512>,
@@ -17803,19 +16764,18 @@ impl Simd for Avx512 {
             ) -> u16x32<Avx512> {
                 _mm512_mask_expand_epi16(merge.into(), u64::from((mask).val) as u32, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_popcnt_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
@@ -17835,8 +16795,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>) -> u16x32<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -17845,89 +16804,81 @@ impl Simd for Avx512 {
                 let rev: u16x32<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_adds_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_subs_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u16x32(self, a: u16x32<Self>) -> u16x32<Self> {
@@ -17935,63 +16886,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u16x32(self, a: u16x32<Self>, shift: u32) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, shift: u32) -> u16x32<Avx512> {
                 _mm512_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_sllv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u16x32(self, a: u16x32<Self>, shift: u32) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, shift: u32) -> u16x32<Avx512> {
                 _mm512_srl_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_srlv_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_max_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_min_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u16x32(self, a: u16x32<Self>, b: u16x32<Self>, c: u16x32<Self>) -> u16x32<Self> {
@@ -18003,60 +16948,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmpeq_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmpneq_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmplt_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> mask16x32<Avx512> {
                 mask16x32 {
                     val: _mm512_cmple_epu16_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -18067,14 +17007,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -18085,14 +17024,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -18103,14 +17041,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u16x32<Avx512> {
                 _mm512_permutex2var_epi16(
                     a.into(),
@@ -18121,14 +17058,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> (u16x32<Self>, u16x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x32<Avx512>,
@@ -18156,14 +17092,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> (u16x32<Self>, u16x32<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x32<Avx512>,
@@ -18191,14 +17126,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u16x32(self, a: mask16x32<Self>, b: u16x32<Self>, c: u16x32<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask16x32<Avx512>,
@@ -18206,41 +17140,38 @@ impl Simd for Avx512 {
                 c: u16x32<Avx512>,
             ) -> u16x32<Avx512> {
                 _mm512_mask_blend_epi16(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_u16x32(self, a: u16x32<Self>) -> (u16x16<Self>, u16x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>) -> (u16x16<Avx512>, u16x16<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_u16x32(self, a: u16x32<Self>) -> (u32x16<Self>, u32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>) -> (u32x16<Avx512>, u32x16<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtepu16_epi32(_mm512_castsi512_si256(raw)).simd_into(token),
                     _mm512_cvtepu16_epi32(_mm512_extracti64x4_epi64::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> (u32x16<Self>, u32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u16x32<Avx512>,
@@ -18267,9 +17198,9 @@ impl Simd for Avx512 {
                     high,
                 );
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> (u32x16<Self>, u32x16<Self>) {
@@ -18279,8 +17210,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u16x32(self, a: u16x32<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>) -> u32x16<Avx512> {
                 ({
                     let a = a.into();
@@ -18290,9 +17220,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u32x16<Self> {
@@ -18302,20 +17232,18 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u8x64<Avx512> {
                 let low = _mm512_cvtepi16_epi8(a.into());
                 let high = _mm512_cvtepi16_epi8(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u8x64<Avx512> {
                 _mm512_permutexvar_epi64(_mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7), {
                     let max = _mm512_set1_epi16(i16::MAX);
@@ -18325,14 +17253,13 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u16x32(self, a: u16x32<Self>, b: u16x32<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u16x32<Avx512>, b: u16x32<Avx512>) -> u8x64<Avx512> {
                 debug_assert!(
                     a.as_slice()
@@ -18346,9 +17273,9 @@ impl Simd for Avx512 {
                     _mm512_packus_epi16(a.into(), b.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn splat_mask16x32(self, val: bool) -> mask16x32<Self> {
@@ -18370,23 +17297,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask16x32(self, vector: i16x32<Self>) -> mask16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i16x32<Avx512>) -> mask16x32<Avx512> {
                 _mm512_movepi16_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask16x32(self, a: mask16x32<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask16x32<Avx512>) -> i16x32<Avx512> {
                 _mm512_movm_epi16(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask16x32(self, a: &mut mask16x32<Self>, index: usize, value: bool) -> () {
@@ -18545,23 +17470,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_abs_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i32x16(self, val: i32) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i32) -> i32x16<Avx512> {
                 _mm512_set1_epi32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
@@ -18575,8 +17498,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i32x16<const SHIFT: usize>(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x16<Avx512>,
@@ -18604,9 +17526,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i32x16<const SHIFT: usize>(
@@ -18630,13 +17552,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_popcnt_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
@@ -18656,8 +17577,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> i32x16<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -18666,24 +17586,22 @@ impl Simd for Avx512 {
                 let rev: i32x16<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -18694,24 +17612,22 @@ impl Simd for Avx512 {
                     _mm512_add_epi32(_mm512_srli_epi32::<31>(a), _mm512_set1_epi32(i32::MAX));
                 _mm512_ternarylogic_epi32::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -18722,9 +17638,9 @@ impl Simd for Avx512 {
                     _mm512_add_epi32(_mm512_srli_epi32::<31>(a), _mm512_set1_epi32(i32::MAX));
                 _mm512_ternarylogic_epi32::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
@@ -18736,43 +17652,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
@@ -18780,63 +17692,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i32x16(self, a: i32x16<Self>, shift: u32) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, shift: u32) -> i32x16<Avx512> {
                 _mm512_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_sllv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i32x16(self, a: i32x16<Self>, shift: u32) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, shift: u32) -> i32x16<Avx512> {
                 _mm512_sra_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_srav_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_max_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_min_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i32x16(self, a: i32x16<Self>, b: i32x16<Self>, c: i32x16<Self>) -> i32x16<Self> {
@@ -18848,60 +17754,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmpeq_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmpneq_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmplt_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmple_epi32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -18909,14 +17810,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -18924,14 +17824,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -18939,14 +17838,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -18954,14 +17852,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> (i32x16<Self>, i32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x16<Avx512>,
@@ -18985,14 +17882,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> (i32x16<Self>, i32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i32x16<Avx512>,
@@ -19018,14 +17914,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i32x16(self, a: mask32x16<Self>, b: i32x16<Self>, c: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x16<Avx512>,
@@ -19033,46 +17928,43 @@ impl Simd for Avx512 {
                 c: i32x16<Avx512>,
             ) -> i32x16<Avx512> {
                 _mm512_mask_blend_epi32(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_i32x16(self, a: i32x16<Self>) -> (i32x8<Self>, i32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> (i32x8<Avx512>, i32x8<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i32x16(self, a: i32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_sub_epi32(_mm512_setzero_si512(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_i32x16(self, a: i32x16<Self>) -> (i64x8<Self>, i64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> (i64x8<Avx512>, i64x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtepi32_epi64(_mm512_castsi512_si256(raw)).simd_into(token),
                     _mm512_cvtepi32_epi64(_mm512_extracti64x4_epi64::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> (i64x8<Self>, i64x8<Self>) {
@@ -19088,8 +17980,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i32x16(self, a: i32x16<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> i64x8<Avx512> {
                 ({
                     let y = _mm512_xor_si512(a.into(), _mm512_set1_epi32(i32::MIN));
@@ -19099,9 +17990,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i64x8<Self> {
@@ -19111,29 +18002,27 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i16x32<Avx512> {
                 let low = _mm512_cvtepi32_epi16(a.into());
                 let high = _mm512_cvtepi32_epi16(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>, b: i32x16<Avx512>) -> i16x32<Avx512> {
                 _mm512_permutexvar_epi64(
                     _mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7),
                     _mm512_packs_epi32(a.into(), b.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i32x16(self, a: i32x16<Self>, b: i32x16<Self>) -> i16x32<Self> {
@@ -19148,23 +18037,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f32_i32x16(self, a: i32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_cvtepi32_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u32x16(self, val: u32) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u32) -> u32x16<Avx512> {
                 _mm512_set1_epi32(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
@@ -19178,8 +18065,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u32x16<const SHIFT: usize>(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x16<Avx512>,
@@ -19207,9 +18093,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u32x16<const SHIFT: usize>(
@@ -19233,8 +18119,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x16<Avx512>,
@@ -19242,9 +18127,9 @@ impl Simd for Avx512 {
             ) -> u32x16<Avx512> {
                 _mm512_maskz_compress_epi32(u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u32x16(
@@ -19253,8 +18138,7 @@ impl Simd for Avx512 {
         mask: mask32x16<Self>,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x16<Avx512>,
@@ -19267,14 +18151,13 @@ impl Simd for Avx512 {
                     values.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u32x16(self, values: u32x16<Self>, mask: mask32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x16<Avx512>,
@@ -19282,9 +18165,9 @@ impl Simd for Avx512 {
             ) -> u32x16<Avx512> {
                 _mm512_maskz_expand_epi32(u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u32x16(
@@ -19293,8 +18176,7 @@ impl Simd for Avx512 {
         mask: mask32x16<Self>,
         merge: u32x16<Self>,
     ) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u32x16<Avx512>,
@@ -19303,19 +18185,18 @@ impl Simd for Avx512 {
             ) -> u32x16<Avx512> {
                 _mm512_mask_expand_epi32(merge.into(), u64::from((mask).val) as u16, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_popcnt_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
@@ -19335,8 +18216,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>) -> u32x16<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -19345,94 +18225,86 @@ impl Simd for Avx512 {
                 let rev: u32x16<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm512_xor_si512(b, _mm512_set1_epi32(-1));
                 _mm512_add_epi32(_mm512_min_epu32(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 _mm512_sub_epi32(_mm512_max_epu32(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u32x16(self, a: u32x16<Self>) -> u32x16<Self> {
@@ -19440,63 +18312,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u32x16(self, a: u32x16<Self>, shift: u32) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, shift: u32) -> u32x16<Avx512> {
                 _mm512_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_sllv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u32x16(self, a: u32x16<Self>, shift: u32) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, shift: u32) -> u32x16<Avx512> {
                 _mm512_srl_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_srlv_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_max_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_min_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u32x16(self, a: u32x16<Self>, b: u32x16<Self>, c: u32x16<Self>) -> u32x16<Self> {
@@ -19508,60 +18374,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmpeq_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmpneq_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmplt_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> mask32x16<Avx512> {
                 mask32x16 {
                     val: _mm512_cmple_epu32_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -19569,14 +18430,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -19584,14 +18444,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -19599,14 +18458,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u32x16<Avx512> {
                 _mm512_permutex2var_epi32(
                     a.into(),
@@ -19614,14 +18472,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> (u32x16<Self>, u32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x16<Avx512>,
@@ -19645,14 +18502,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> (u32x16<Self>, u32x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u32x16<Avx512>,
@@ -19678,14 +18534,13 @@ impl Simd for Avx512 {
                     )
                     .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u32x16(self, a: mask32x16<Self>, b: u32x16<Self>, c: u32x16<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask32x16<Avx512>,
@@ -19693,36 +18548,34 @@ impl Simd for Avx512 {
                 c: u32x16<Avx512>,
             ) -> u32x16<Avx512> {
                 _mm512_mask_blend_epi32(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_u32x16(self, a: u32x16<Self>) -> (u32x8<Self>, u32x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>) -> (u32x8<Avx512>, u32x8<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widen_u32x16(self, a: u32x16<Self>) -> (u64x8<Self>, u64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>) -> (u64x8<Avx512>, u64x8<Avx512>) {
                 let raw = a.into();
                 (
                     _mm512_cvtepu32_epi64(_mm512_castsi512_si256(raw)).simd_into(token),
                     _mm512_cvtepu32_epi64(_mm512_extracti64x4_epi64::<1>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> (u64x8<Self>, u64x8<Self>) {
@@ -19738,8 +18591,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u32x16(self, a: u32x16<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>) -> u64x8<Avx512> {
                 ({
                     let a = a.into();
@@ -19749,9 +18601,9 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u64x8<Self> {
@@ -19761,20 +18613,18 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn narrow_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u16x32<Avx512> {
                 let low = _mm512_cvtepi32_epi16(a.into());
                 let high = _mm512_cvtepi32_epi16(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u16x32<Avx512> {
                 _mm512_permutexvar_epi64(_mm512_setr_epi64(0, 2, 4, 6, 1, 3, 5, 7), {
                     let max = _mm512_set1_epi32(i32::MAX);
@@ -19784,14 +18634,13 @@ impl Simd for Avx512 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u32x16(self, a: u32x16<Self>, b: u32x16<Self>) -> u16x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>, b: u32x16<Avx512>) -> u16x32<Avx512> {
                 debug_assert!(
                     a.as_slice()
@@ -19805,19 +18654,18 @@ impl Simd for Avx512 {
                     _mm512_packus_epi32(a.into(), b.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn cvt_f32_u32x16(self, a: u32x16<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u32x16<Avx512>) -> f32x16<Avx512> {
                 _mm512_cvtepu32_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask32x16(self, val: bool) -> mask32x16<Self> {
@@ -19839,23 +18687,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask32x16(self, vector: i32x16<Self>) -> mask32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i32x16<Avx512>) -> mask32x16<Avx512> {
                 _mm512_movepi32_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask32x16(self, a: mask32x16<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask32x16<Avx512>) -> i32x16<Avx512> {
                 _mm512_movm_epi32(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask32x16(self, a: &mut mask32x16<Self>, index: usize, value: bool) -> () {
@@ -20014,23 +18860,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn abs_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_andnot_pd(_mm512_set1_pd(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f64x8(self, val: f64) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: f64) -> f64x8<Avx512> {
                 _mm512_set1_pd(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
@@ -20044,8 +18888,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_f64x8<const SHIFT: usize>(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x8<Avx512>,
@@ -20073,9 +18916,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_f64x8<const SHIFT: usize>(
@@ -20099,79 +18942,71 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn neg_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_xor_pd(a.into(), _mm512_set1_pd(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_sqrt_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_rcp14_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_add_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_sub_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_mul_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_div_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 let mask = _mm512_set1_pd(-0.0);
                 _mm512_or_pd(
@@ -20179,54 +19014,49 @@ impl Simd for Avx512 {
                     _mm512_andnot_pd(mask, a.into()),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_max_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_min_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_range_pd::<5i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_range_pd::<4i32>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f64x8(self, a: f64x8<Self>, b: f64x8<Self>, c: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x8<Avx512>,
@@ -20238,66 +19068,61 @@ impl Simd for Avx512 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm512_min_pd(c.into(), _mm512_max_pd(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmp_pd_mask::<0i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmp_pd_mask::<4i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmp_pd_mask::<17i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmp_pd_mask::<18i32>(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_permutex2var_pd(
                     a.into(),
@@ -20305,14 +19130,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_permutex2var_pd(
                     a.into(),
@@ -20320,14 +19144,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_permutex2var_pd(
                     a.into(),
@@ -20335,14 +19158,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_permutex2var_pd(
                     a.into(),
@@ -20350,14 +19172,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> (f64x8<Self>, f64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x8<Avx512>,
@@ -20371,14 +19192,13 @@ impl Simd for Avx512 {
                     _mm512_permutex2var_pd(a, _mm512_setr_epi64(4, 12, 5, 13, 6, 14, 7, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> (f64x8<Self>, f64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x8<Avx512>,
@@ -20392,14 +19212,13 @@ impl Simd for Avx512 {
                     _mm512_permutex2var_pd(a, _mm512_setr_epi64(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_add_f64x8(self, a: f64x8<Self>, b: f64x8<Self>, c: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x8<Avx512>,
@@ -20407,9 +19226,9 @@ impl Simd for Avx512 {
                 c: f64x8<Avx512>,
             ) -> f64x8<Avx512> {
                 _mm512_fmadd_pd(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -20418,8 +19237,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_sub_f64x8(self, a: f64x8<Self>, b: f64x8<Self>, c: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: f64x8<Avx512>,
@@ -20427,9 +19245,9 @@ impl Simd for Avx512 {
                 c: f64x8<Avx512>,
             ) -> f64x8<Avx512> {
                 _mm512_fmsub_pd(a.into(), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -20439,38 +19257,35 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_roundscale_pd::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_roundscale_pd::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_roundscale_pd::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -20486,14 +19301,13 @@ impl Simd for Avx512 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_roundscale_pd::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f64x8(self, a: f64x8<Self>) -> f64x8<Self> {
@@ -20505,47 +19319,43 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn is_nan_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_fpclass_pd_mask::<129i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_infinite_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_fpclass_pd_mask::<24i32>(a.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_finite_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> mask64x8<Avx512> {
                 !(mask64x8 {
                     val: _mm512_fpclass_pd_mask::<153i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_subnormal_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_fpclass_pd_mask::<129i32>(_mm512_xor_pd(
@@ -20554,22 +19364,21 @@ impl Simd for Avx512 {
                     )),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_normal_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> mask64x8<Avx512> {
                 !(mask64x8 {
                     val: _mm512_fpclass_pd_mask::<191i32>(a.into()),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn is_sign_positive_f64x8(self, a: f64x8<Self>) -> mask64x8<Self> {
@@ -20582,8 +19391,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn select_f64x8(self, a: mask64x8<Self>, b: f64x8<Self>, c: f64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x8<Avx512>,
@@ -20591,34 +19399,32 @@ impl Simd for Avx512 {
                 c: f64x8<Avx512>,
             ) -> f64x8<Avx512> {
                 _mm512_mask_blend_pd(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_f64x8(self, a: f64x8<Self>) -> (f64x4<Self>, f64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> (f64x4<Avx512>, f64x4<Avx512>) {
                 (
                     _mm512_castpd512_pd256(a.into()).simd_into(token),
                     _mm512_extractf64x4_pd::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>, b: f64x8<Avx512>) -> f32x16<Avx512> {
                 let low = _mm512_cvtpd_ps(a.into());
                 let high = _mm512_cvtpd_ps(b.into());
                 _mm512_insertf32x8::<1>(_mm512_castps256_ps512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_f64x8(self, a: f64x8<Self>, b: f64x8<Self>) -> f32x16<Self> {
@@ -20630,40 +19436,36 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_u64_f64x8(self, a: f64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_cvttpd_epu64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u64_precise_f64x8(self, a: f64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> u64x8<Avx512> {
                 let a = a.into();
                 let positive = _mm512_cmp_pd_mask::<17i32>(_mm512_setzero_pd(), a);
                 _mm512_maskz_cvttpd_epu64(positive, a).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_f64x8(self, a: f64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_cvttpd_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_precise_f64x8(self, a: f64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: f64x8<Avx512>) -> i64x8<Avx512> {
                 let a = a.into();
                 let in_range =
@@ -20673,29 +19475,27 @@ impl Simd for Avx512 {
                 let is_not_nan = _mm512_cmp_pd_mask::<7i32>(a, a);
                 converted = _mm512_mask_blend_epi64(is_not_nan, _mm512_setzero_si512(), converted);
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_abs_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i64x8(self, val: i64) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: i64) -> i64x8<Avx512> {
                 _mm512_set1_epi64(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
@@ -20709,8 +19509,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_i64x8<const SHIFT: usize>(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x8<Avx512>,
@@ -20738,9 +19537,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_i64x8<const SHIFT: usize>(
@@ -20764,13 +19563,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn count_ones_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_popcnt_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
@@ -20790,8 +19588,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>) -> i64x8<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -20800,24 +19597,22 @@ impl Simd for Avx512 {
                 let rev: i64x8<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -20828,24 +19623,22 @@ impl Simd for Avx512 {
                     _mm512_add_epi64(_mm512_srli_epi64::<63>(a), _mm512_set1_epi64(i64::MAX));
                 _mm512_ternarylogic_epi64::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
@@ -20856,9 +19649,9 @@ impl Simd for Avx512 {
                     _mm512_add_epi64(_mm512_srli_epi64::<63>(a), _mm512_set1_epi64(i64::MAX));
                 _mm512_ternarylogic_epi64::<0xca>(overflow_mask, direction, wrapped)
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
@@ -20870,43 +19663,39 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn mul_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_mullo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
@@ -20914,63 +19703,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_i64x8(self, a: i64x8<Self>, shift: u32) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, shift: u32) -> i64x8<Avx512> {
                 _mm512_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_sllv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i64x8(self, a: i64x8<Self>, shift: u32) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, shift: u32) -> i64x8<Avx512> {
                 _mm512_sra_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_srav_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_max_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_min_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i64x8(self, a: i64x8<Self>, b: i64x8<Self>, c: i64x8<Self>) -> i64x8<Self> {
@@ -20982,60 +19765,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmpeq_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmpneq_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmplt_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmple_epi64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21043,14 +19821,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21058,14 +19835,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21073,14 +19849,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21088,14 +19863,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> (i64x8<Self>, i64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x8<Avx512>,
@@ -21109,14 +19883,13 @@ impl Simd for Avx512 {
                     _mm512_permutex2var_epi64(a, _mm512_setr_epi64(4, 12, 5, 13, 6, 14, 7, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> (i64x8<Self>, i64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: i64x8<Avx512>,
@@ -21130,14 +19903,13 @@ impl Simd for Avx512 {
                     _mm512_permutex2var_epi64(a, _mm512_setr_epi64(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i64x8(self, a: mask64x8<Self>, b: i64x8<Self>, c: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x8<Avx512>,
@@ -21145,56 +19917,52 @@ impl Simd for Avx512 {
                 c: i64x8<Avx512>,
             ) -> i64x8<Avx512> {
                 _mm512_mask_blend_epi64(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_i64x8(self, a: i64x8<Self>) -> (i64x4<Self>, i64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>) -> (i64x4<Avx512>, i64x4<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn neg_i64x8(self, a: i64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_sub_epi64(_mm512_setzero_si512(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i32x16<Avx512> {
                 let low = _mm512_cvtepi64_epi32(a.into());
                 let high = _mm512_cvtepi64_epi32(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>, b: i64x8<Avx512>) -> i32x16<Avx512> {
                 let low = _mm512_cvtsepi64_epi32(a.into());
                 let high = _mm512_cvtsepi64_epi32(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i64x8(self, a: i64x8<Self>, b: i64x8<Self>) -> i32x16<Self> {
@@ -21209,23 +19977,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f64_i64x8(self, a: i64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: i64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_cvtepi64_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u64x8(self, val: u64) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, val: u64) -> u64x8<Avx512> {
                 _mm512_set1_epi64(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
@@ -21239,8 +20005,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn slide_u64x8<const SHIFT: usize>(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x8<Avx512>,
@@ -21268,9 +20033,9 @@ impl Simd for Avx512 {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, SHIFT)
+            },
+            (self, a, b, SHIFT)
+        )
     }
     #[inline(always)]
     fn slide_within_blocks_u64x8<const SHIFT: usize>(
@@ -21294,8 +20059,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn compress_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x8<Avx512>,
@@ -21303,9 +20067,9 @@ impl Simd for Avx512 {
             ) -> u64x8<Avx512> {
                 _mm512_maskz_compress_epi64(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u64x8(
@@ -21314,8 +20078,7 @@ impl Simd for Avx512 {
         mask: mask64x8<Self>,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x8<Avx512>,
@@ -21324,14 +20087,13 @@ impl Simd for Avx512 {
             ) -> u64x8<Avx512> {
                 _mm512_mask_compress_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u64x8(self, values: u64x8<Self>, mask: mask64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x8<Avx512>,
@@ -21339,9 +20101,9 @@ impl Simd for Avx512 {
             ) -> u64x8<Avx512> {
                 _mm512_maskz_expand_epi64(u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u64x8(
@@ -21350,8 +20112,7 @@ impl Simd for Avx512 {
         mask: mask64x8<Self>,
         merge: u64x8<Self>,
     ) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 values: u64x8<Avx512>,
@@ -21360,19 +20121,18 @@ impl Simd for Avx512 {
             ) -> u64x8<Avx512> {
                 _mm512_mask_expand_epi64(merge.into(), u64::from((mask).val) as u8, values.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_popcnt_epi64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
@@ -21392,8 +20152,7 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn reverse_bits_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>) -> u64x8<Avx512> {
                 let matrix = _mm512_set1_epi64(
                     0b10000000_01000000_00100000_00010000_00001000_00000100_00000010_00000001_u64
@@ -21402,94 +20161,86 @@ impl Simd for Avx512 {
                 let rev: u64x8<_> =
                     _mm512_gf2p8affine_epi64_epi8(a.into(), matrix, 0x00).simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm512_xor_si512(b, _mm512_set1_epi64(-1));
                 _mm512_add_epi64(_mm512_min_epu64(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 let a = a.into();
                 let b = b.into();
                 _mm512_sub_epi64(_mm512_max_epu64(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_mullo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_and_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_or_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_xor_si512(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u64x8(self, a: u64x8<Self>) -> u64x8<Self> {
@@ -21497,63 +20248,57 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn shl_u64x8(self, a: u64x8<Self>, shift: u32) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, shift: u32) -> u64x8<Avx512> {
                 _mm512_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_sllv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u64x8(self, a: u64x8<Self>, shift: u32) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, shift: u32) -> u64x8<Avx512> {
                 _mm512_srl_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_srlv_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_max_epu64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_min_epu64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u64x8(self, a: u64x8<Self>, b: u64x8<Self>, c: u64x8<Self>) -> u64x8<Self> {
@@ -21565,60 +20310,55 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn simd_eq_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmpeq_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmpneq_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmplt_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> mask64x8<Avx512> {
                 mask64x8 {
                     val: _mm512_cmple_epu64_mask(a.into(), b.into()),
                     simd: token,
                 }
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21626,14 +20366,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21641,14 +20380,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21656,14 +20394,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u64x8<Avx512> {
                 _mm512_permutex2var_epi64(
                     a.into(),
@@ -21671,14 +20408,13 @@ impl Simd for Avx512 {
                     b.into(),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> (u64x8<Self>, u64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x8<Avx512>,
@@ -21692,14 +20428,13 @@ impl Simd for Avx512 {
                     _mm512_permutex2var_epi64(a, _mm512_setr_epi64(4, 12, 5, 13, 6, 14, 7, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn deinterleave_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> (u64x8<Self>, u64x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: u64x8<Avx512>,
@@ -21713,14 +20448,13 @@ impl Simd for Avx512 {
                     _mm512_permutex2var_epi64(a, _mm512_setr_epi64(1, 3, 5, 7, 9, 11, 13, 15), b)
                         .simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u64x8(self, a: mask64x8<Self>, b: u64x8<Self>, c: u64x8<Self>) -> u64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Avx512,
                 a: mask64x8<Avx512>,
@@ -21728,39 +20462,36 @@ impl Simd for Avx512 {
                 c: u64x8<Avx512>,
             ) -> u64x8<Avx512> {
                 _mm512_mask_blend_epi64(a.val, c.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn split_u64x8(self, a: u64x8<Self>) -> (u64x4<Self>, u64x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>) -> (u64x4<Avx512>, u64x4<Avx512>) {
                 (
                     _mm512_castsi512_si256(a.into()).simd_into(token),
                     _mm512_extracti64x4_epi64::<1>(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u32x16<Avx512> {
                 let low = _mm512_cvtepi64_epi32(a.into());
                 let high = _mm512_cvtepi64_epi32(b.into());
                 _mm512_inserti64x4::<1>(_mm512_castsi256_si512(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u32x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>, b: u64x8<Avx512>) -> u32x16<Avx512> {
                 let max = _mm512_set1_epi64(u32::MAX as i64);
                 let a = _mm512_min_epu64(a.into(), max);
@@ -21768,9 +20499,9 @@ impl Simd for Avx512 {
                 let indices =
                     _mm512_setr_epi32(0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30);
                 _mm512_permutex2var_epi32(a, indices, b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u64x8(self, a: u64x8<Self>, b: u64x8<Self>) -> u32x16<Self> {
@@ -21785,13 +20516,12 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn cvt_f64_u64x8(self, a: u64x8<Self>) -> f64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: u64x8<Avx512>) -> f64x8<Avx512> {
                 _mm512_cvtepu64_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask64x8(self, val: bool) -> mask64x8<Self> {
@@ -21813,23 +20543,21 @@ impl Simd for Avx512 {
     }
     #[inline(always)]
     fn from_vector_mask64x8(self, vector: i64x8<Self>) -> mask64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, vector: i64x8<Avx512>) -> mask64x8<Avx512> {
                 _mm512_movepi64_mask(vector.into()).simd_into(token)
-            }
-        );
-        kernel(self, vector)
+            },
+            (self, vector)
+        )
     }
     #[inline(always)]
     fn to_vector_mask64x8(self, a: mask64x8<Self>) -> i64x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Avx512, a: mask64x8<Avx512>) -> i64x8<Avx512> {
                 _mm512_movm_epi64(a.val).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn set_mask64x8(self, a: &mut mask64x8<Self>, index: usize, value: bool) -> () {

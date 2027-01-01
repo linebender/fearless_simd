@@ -118,23 +118,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn abs_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vabsq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f32x4(self, val: f32) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: f32) -> f32x4<Neon> {
                 vdupq_n_f32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -167,309 +165,277 @@ impl Simd for Neon {
     ) -> f32x4<Self> {
         let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vnegq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vsqrtq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vrecpeq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vaddq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vsubq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vmulq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vdivq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 let sign_mask = vdupq_n_u32(1 << 31);
                 vbslq_f32(sign_mask, b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32 {
                 vmaxvq_f32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32 {
                 vminvq_f32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_max_precise_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32 {
                 vmaxnmvq_f32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_precise_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32 {
                 vminnmvq_f32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32 {
                 vaddvq_f32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32 {
                 let product: float32x4_t = a.into();
                 let product = vmulq_f32(product, vextq_f32::<1>(product, product));
                 let product = vmulq_f32(product, vextq_f32::<2>(product, product));
                 vgetq_lane_f32::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vmaxq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vminq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vmaxnmq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 vminnmq_f32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>, c: f32x4<Neon>) -> f32x4<Neon> {
                 debug_assert!(
                     b.simd_le(c).all_true(),
                     "clamp requires min <= max for all elements"
                 );
                 vminq_f32(c.into(), vmaxq_f32(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vceqq_f32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vcltq_f32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vcleq_f32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_f32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_f32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_f32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>) -> f32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_f32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> (f32x4<Self>, f32x4<Self>) {
@@ -481,13 +447,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn mul_add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>, b: f32x4<Neon>, c: f32x4<Neon>) -> f32x4<Neon> {
                 vfmaq_f32(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -506,68 +471,62 @@ impl Simd for Neon {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vrndmq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vrndpq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vrndnq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vrndaq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vsubq_f32(a.into(), vrndq_f32(a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> f32x4<Neon> {
                 vrndq_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -611,8 +570,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_f32x4(self, a: mask32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask32x4<Neon>,
@@ -620,9 +578,9 @@ impl Simd for Neon {
                 c: f32x4<Neon>,
             ) -> f32x4<Neon> {
                 vbslq_f32(vreinterpretq_u32_s32(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x8<Self> {
@@ -657,26 +615,24 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_f32x4(self, a: f32x4<Self>) -> (f64x2<Self>, f64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> (f64x2<Neon>, f64x2<Neon>) {
                 (
                     vcvt_f64_f32(vget_low_f32(a.into())).simd_into(token),
                     vcvt_high_f64_f32(a.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_f32x4(self, a: f32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> u32x4<Neon> {
                 vcvtq_u32_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_precise_f32x4(self, a: f32x4<Self>) -> u32x4<Self> {
@@ -684,13 +640,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_i32_f32x4(self, a: f32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f32x4<Neon>) -> i32x4<Neon> {
                 vcvtq_s32_f32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_precise_f32x4(self, a: f32x4<Self>) -> i32x4<Self> {
@@ -698,23 +653,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 vabsq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i8x16(self, val: i8) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: i8) -> i8x16<Neon> {
                 vdupq_n_s8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -740,13 +693,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 vreinterpretq_s8_u8(vcntq_u8(vreinterpretq_u8_s8(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -758,200 +710,180 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn reverse_bits_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<i8x16<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vaddq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vqaddq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vsubq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vqsubq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 vqnegq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn saturating_abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 vqabsq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vmulq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vandq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vorrq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 veorq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 vmvnq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, shift: u32) -> i8x16<Neon> {
                 vshlq_s8(a.into(), vdupq_n_s8(shift as i8)).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vshlq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, shift: u32) -> i8x16<Neon> {
                 vshlq_s8(a.into(), vdupq_n_s8(-(shift as i8))).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vshlq_s8(a.into(), vnegq_s8(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8 {
                 vmaxvq_s8(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8 {
                 vminvq_s8(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8 {
                 vaddvq_s8(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8 {
                 let product: int8x16_t = a.into();
                 let product = vmulq_s8(product, vextq_s8::<1>(product, product));
@@ -959,29 +891,27 @@ impl Simd for Neon {
                 let product = vmulq_s8(product, vextq_s8::<4>(product, product));
                 let product = vmulq_s8(product, vextq_s8::<8>(product, product));
                 vgetq_lane_s8::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vmaxq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 vminq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i8x16(self, a: i8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
@@ -993,81 +923,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vceqq_s8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vcltq_s8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vcleq_s8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_s8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_s8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_s8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_s8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
@@ -1079,8 +1002,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_i8x16(self, a: mask8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask8x16<Neon>,
@@ -1088,9 +1010,9 @@ impl Simd for Neon {
                 c: i8x16<Neon>,
             ) -> i8x16<Neon> {
                 vbslq_s8(vreinterpretq_u8_s8(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x32<Self> {
@@ -1101,13 +1023,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i8x16<Neon> {
                 vnegq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i8x16(self, src: &[i8; 64usize]) -> [i8x16<Self>; 4usize] {
@@ -1135,73 +1056,67 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_i8x16(self, a: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> (i16x8<Neon>, i16x8<Neon>) {
                 (
                     vmovl_s8(vget_low_s8(a.into())).simd_into(token),
                     vmovl_s8(vget_high_s8(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> (i16x8<Neon>, i16x8<Neon>) {
                 (
                     vmull_s8(vget_low_s8(a.into()), vget_low_s8(b.into())).simd_into(token),
                     vmull_high_s8(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> (i16x8<Neon>, i16x8<Neon>) {
                 (
                     vaddl_s8(vget_low_s8(a.into()), vget_low_s8(b.into())).simd_into(token),
                     vaddl_high_s8(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i8x16(self, a: i8x16<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>) -> i16x8<Neon> {
                 vpaddlq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i8x16<Neon>, b: i8x16<Neon>) -> i16x8<Neon> {
                 let (low, high) = token.widening_mul_i8x16(a, b);
                 vpaddq_s16(low.into(), high.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn splat_u8x16(self, val: u8) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: u8) -> u8x16<Neon> {
                 vdupq_n_u8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1227,17 +1142,16 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swizzle_dyn_within_blocks_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, indices: u8x16<Neon>) -> u8x16<Neon> {
                 let result = vqtbl1q_u8(Bytes::to_bytes(a).val.0, indices.into());
                 Bytes::from_bytes(u8x16 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
@@ -1245,17 +1159,16 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, indices: u8x16<Neon>) -> u8x16<Neon> {
                 let result = vqtbl1q_u8(Bytes::to_bytes(a).val.0, indices.into());
                 Bytes::from_bytes(u8x16 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
@@ -1273,8 +1186,7 @@ impl Simd for Neon {
         b: u8x16<Self>,
         indices: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: u8x16<Neon>,
@@ -1287,9 +1199,9 @@ impl Simd for Neon {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
@@ -1324,27 +1236,24 @@ impl Simd for Neon {
         let controls = u8x16::simd_from(self, controls);
         let splice = u8x16::simd_from(self, splice);
         let control = self.swizzle_dyn_precise_u8x16(controls, splice);
-        {
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(self, values, control, merge)
-        }
+            },
+            (self, values, control, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
@@ -1383,37 +1292,33 @@ impl Simd for Neon {
             input_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x16::simd_from(self, control);
-        {
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(self, values, control, merge)
-        }
+            },
+            (self, values, control, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8x16<Neon> {
                 vcntq_u8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1425,180 +1330,162 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn reverse_bits_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8x16<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<u8x16<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vaddq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vqaddq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vsubq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vqsubq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vmulq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vandq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vorrq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 veorq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8x16<Neon> {
                 vmvnq_u8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, shift: u32) -> u8x16<Neon> {
                 vshlq_u8(a.into(), vdupq_n_s8(shift as i8)).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vshlq_u8(a.into(), vreinterpretq_s8_u8(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, shift: u32) -> u8x16<Neon> {
                 vshlq_u8(a.into(), vdupq_n_s8(-(shift as i8))).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vshlq_u8(a.into(), vnegq_s8(vreinterpretq_s8_u8(b.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8 {
                 vmaxvq_u8(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8 {
                 vminvq_u8(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8 {
                 vaddvq_u8(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u8 {
                 let product: uint8x16_t = a.into();
                 let product = vmulq_u8(product, vextq_u8::<1>(product, product));
@@ -1606,29 +1493,27 @@ impl Simd for Neon {
                 let product = vmulq_u8(product, vextq_u8::<4>(product, product));
                 let product = vmulq_u8(product, vextq_u8::<8>(product, product));
                 vgetq_lane_u8::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vmaxq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 vminq_u8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u8x16(self, a: u8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
@@ -1640,81 +1525,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vceqq_u8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vcltq_u8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vcleq_u8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_u8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_u8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_u8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u8x16<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_u8(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
@@ -1726,8 +1604,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_u8x16(self, a: mask8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask8x16<Neon>,
@@ -1735,9 +1612,9 @@ impl Simd for Neon {
                 c: u8x16<Neon>,
             ) -> u8x16<Neon> {
                 vbslq_u8(vreinterpretq_u8_s8(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x32<Self> {
@@ -1772,79 +1649,72 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_u8x16(self, a: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> (u16x8<Neon>, u16x8<Neon>) {
                 (
                     vmovl_u8(vget_low_u8(a.into())).simd_into(token),
                     vmovl_u8(vget_high_u8(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> (u16x8<Neon>, u16x8<Neon>) {
                 (
                     vmull_u8(vget_low_u8(a.into()), vget_low_u8(b.into())).simd_into(token),
                     vmull_high_u8(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> (u16x8<Neon>, u16x8<Neon>) {
                 (
                     vaddl_u8(vget_low_u8(a.into()), vget_low_u8(b.into())).simd_into(token),
                     vaddl_high_u8(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_u8x16(self, a: u8x16<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>) -> u16x8<Neon> {
                 vpaddlq_u8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x16<Neon>, b: u8x16<Neon>) -> u16x8<Neon> {
                 let (low, high) = token.widening_mul_u8x16(a, b);
                 vpaddq_u16(low.into(), high.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn splat_mask8x16(self, val: bool) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: bool) -> mask8x16<Neon> {
                 let val: i8 = if val { !0 } else { 0 };
                 vdupq_n_s8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask8x16(self, bits: u64) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, bits: u64) -> mask8x16<Neon> {
                 let spread = crate::transmute::checked_transmute_copy::<[u8; 16], uint8x16_t>(&[
                     0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -1855,14 +1725,13 @@ impl Simd for Neon {
                     ]);
                 let bytes = vqtbl1q_u8(vreinterpretq_u8_u64(vdupq_n_u64(bits)), spread);
                 vreinterpretq_s8_u8(vtstq_u8(bytes, lane_bits)).simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask8x16(self, a: mask8x16<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> u64 {
                 let weights = crate::transmute::checked_transmute_copy::<[u8; 16], uint8x16_t>(&[
                     1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128,
@@ -1871,9 +1740,9 @@ impl Simd for Neon {
                 let rotated = vextq_u8::<8>(bits, bits);
                 let paired = vzip1q_u8(bits, rotated);
                 vaddvq_u16(vreinterpretq_u16_u8(paired)) as u64
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask8x16(self, vector: i8x16<Self>) -> mask8x16<Self> {
@@ -1932,43 +1801,39 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn and_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>, b: mask8x16<Neon>) -> mask8x16<Neon> {
                 vandq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>, b: mask8x16<Neon>) -> mask8x16<Neon> {
                 vorrq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>, b: mask8x16<Neon>) -> mask8x16<Neon> {
                 veorq_s8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> mask8x16<Neon> {
                 vmvnq_s8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
@@ -1989,8 +1854,7 @@ impl Simd for Neon {
         b: mask8x16<Self>,
         c: mask8x16<Self>,
     ) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask8x16<Neon>,
@@ -1998,59 +1862,54 @@ impl Simd for Neon {
                 c: mask8x16<Neon>,
             ) -> mask8x16<Neon> {
                 vbslq_s8(vreinterpretq_u8_s8(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>, b: mask8x16<Neon>) -> mask8x16<Neon> {
                 vreinterpretq_s8_u8(vceqq_s8(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s8(a.into())) != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s8(a.into())) == 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s8(a.into())) != 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s8(a.into())) == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x32<Self> {
@@ -2061,36 +1920,33 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_mask8x16(self, a: mask8x16<Self>) -> (mask16x8<Self>, mask16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x16<Neon>) -> (mask16x8<Neon>, mask16x8<Neon>) {
                 (
                     vmovl_s8(vget_low_s8(a.into())).simd_into(token),
                     vmovl_s8(vget_high_s8(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vabsq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i16x8(self, val: i16) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: i16) -> i16x8<Neon> {
                 vdupq_n_s16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2116,14 +1972,13 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vreinterpretq_s16_u16(vpaddlq_u8(vcntq_u8(vreinterpretq_u8_s16(a.into()))))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2131,239 +1986,216 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swap_bytes_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vreinterpretq_s16_u8(vrev16q_u8(vreinterpretq_u8_s16(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_bits_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<i16x8<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vaddq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vqaddq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vsubq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vqsubq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vqnegq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn saturating_abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vqabsq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vmulq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vandq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vorrq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 veorq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vmvnq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, shift: u32) -> i16x8<Neon> {
                 vshlq_s16(a.into(), vdupq_n_s16(shift as i16)).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vshlq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, shift: u32) -> i16x8<Neon> {
                 vshlq_s16(a.into(), vdupq_n_s16(-(shift as i16))).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vshlq_s16(a.into(), vnegq_s16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16 {
                 vmaxvq_s16(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16 {
                 vminvq_s16(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16 {
                 vaddvq_s16(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16 {
                 let product: int16x8_t = a.into();
                 let product = vmulq_s16(product, vextq_s16::<1>(product, product));
                 let product = vmulq_s16(product, vextq_s16::<2>(product, product));
                 let product = vmulq_s16(product, vextq_s16::<4>(product, product));
                 vgetq_lane_s16::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vmaxq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 vminq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i16x8(self, a: i16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
@@ -2375,81 +2207,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vceqq_s16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vcltq_s16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vcleq_s16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_s16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_s16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_s16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_s16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
@@ -2461,8 +2286,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_i16x8(self, a: mask16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask16x8<Neon>,
@@ -2470,9 +2294,9 @@ impl Simd for Neon {
                 c: i16x8<Neon>,
             ) -> i16x8<Neon> {
                 vbslq_s16(vreinterpretq_u16_s16(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x16<Self> {
@@ -2483,13 +2307,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i16x8<Neon> {
                 vnegq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i16x8(self, src: &[i16; 32usize]) -> [i16x8<Self>; 4usize] {
@@ -2517,83 +2340,76 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_i16x8(self, a: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> (i32x4<Neon>, i32x4<Neon>) {
                 (
                     vmovl_s16(vget_low_s16(a.into())).simd_into(token),
                     vmovl_s16(vget_high_s16(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> (i32x4<Neon>, i32x4<Neon>) {
                 (
                     vmull_s16(vget_low_s16(a.into()), vget_low_s16(b.into())).simd_into(token),
                     vmull_high_s16(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> (i32x4<Neon>, i32x4<Neon>) {
                 (
                     vaddl_s16(vget_low_s16(a.into()), vget_low_s16(b.into())).simd_into(token),
                     vaddl_high_s16(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i16x8(self, a: i16x8<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>) -> i32x4<Neon> {
                 vpaddlq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i32x4<Neon> {
                 let (low, high) = token.widening_mul_i16x8(a, b);
                 vpaddq_s32(low.into(), high.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i8x16<Neon> {
                 vcombine_s8(vmovn_s16(a.into()), vmovn_s16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i16x8<Neon>, b: i16x8<Neon>) -> i8x16<Neon> {
                 vcombine_s8(vqmovn_s16(a.into()), vqmovn_s16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
@@ -2608,13 +2424,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn splat_u16x8(self, val: u16) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: u16) -> u16x8<Neon> {
                 vdupq_n_u16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -2647,32 +2462,26 @@ impl Simd for Neon {
     ) -> u16x8<Self> {
         let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
         let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_16[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn expand_merge_u16x8(
@@ -2683,42 +2492,35 @@ impl Simd for Neon {
     ) -> u16x8<Self> {
         let bits = self.to_bitmask_mask16x8(mask) as usize & 255;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_16[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16x8<Neon> {
                 vpaddlq_u8(vcntq_u8(vreinterpretq_u8_u16(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -2726,219 +2528,198 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swap_bytes_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16x8<Neon> {
                 vreinterpretq_u16_u8(vrev16q_u8(vreinterpretq_u8_u16(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_bits_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16x8<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<u16x8<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vaddq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vqaddq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vsubq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vqsubq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vmulq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vandq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vorrq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 veorq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16x8<Neon> {
                 vmvnq_u16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, shift: u32) -> u16x8<Neon> {
                 vshlq_u16(a.into(), vdupq_n_s16(shift as i16)).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vshlq_u16(a.into(), vreinterpretq_s16_u16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, shift: u32) -> u16x8<Neon> {
                 vshlq_u16(a.into(), vdupq_n_s16(-(shift as i16))).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vshlq_u16(a.into(), vnegq_s16(vreinterpretq_s16_u16(b.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16 {
                 vmaxvq_u16(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16 {
                 vminvq_u16(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16 {
                 vaddvq_u16(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u16 {
                 let product: uint16x8_t = a.into();
                 let product = vmulq_u16(product, vextq_u16::<1>(product, product));
                 let product = vmulq_u16(product, vextq_u16::<2>(product, product));
                 let product = vmulq_u16(product, vextq_u16::<4>(product, product));
                 vgetq_lane_u16::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vmaxq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 vminq_u16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u16x8(self, a: u16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
@@ -2950,81 +2731,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vceqq_u16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vcltq_u16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vcleq_u16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_u16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_u16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_u16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u16x8<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_u16(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
@@ -3036,8 +2810,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_u16x8(self, a: mask16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask16x8<Neon>,
@@ -3045,9 +2818,9 @@ impl Simd for Neon {
                 c: u16x8<Neon>,
             ) -> u16x8<Neon> {
                 vbslq_u16(vreinterpretq_u16_s16(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x16<Self> {
@@ -3082,83 +2855,76 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_u16x8(self, a: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> (u32x4<Neon>, u32x4<Neon>) {
                 (
                     vmovl_u16(vget_low_u16(a.into())).simd_into(token),
                     vmovl_u16(vget_high_u16(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> (u32x4<Neon>, u32x4<Neon>) {
                 (
                     vmull_u16(vget_low_u16(a.into()), vget_low_u16(b.into())).simd_into(token),
                     vmull_high_u16(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> (u32x4<Neon>, u32x4<Neon>) {
                 (
                     vaddl_u16(vget_low_u16(a.into()), vget_low_u16(b.into())).simd_into(token),
                     vaddl_high_u16(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_u16x8(self, a: u16x8<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>) -> u32x4<Neon> {
                 vpaddlq_u16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u32x4<Neon> {
                 let (low, high) = token.widening_mul_u16x8(a, b);
                 vpaddq_u32(low.into(), high.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u8x16<Neon> {
                 vcombine_u8(vmovn_u16(a.into()), vmovn_u16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u16x8<Neon>, b: u16x8<Neon>) -> u8x16<Neon> {
                 vcombine_u8(vqmovn_u16(a.into()), vqmovn_u16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
@@ -3173,19 +2939,17 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn splat_mask16x8(self, val: bool) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: bool) -> mask16x8<Neon> {
                 let val: i16 = if val { !0 } else { 0 };
                 vdupq_n_s16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask16x8(self, bits: u64) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, bits: u64) -> mask16x8<Neon> {
                 let shifts = crate::transmute::checked_transmute_copy::<[i16; 8], int16x8_t>(&[
                     15, 14, 13, 12, 11, 10, 9, 8,
@@ -3193,23 +2957,22 @@ impl Simd for Neon {
                 let shifted = vshlq_u16(vdupq_n_u16(bits as u16), shifts);
                 let mask = vcltq_s16(vreinterpretq_s16_u16(shifted), vdupq_n_s16(0));
                 vreinterpretq_s16_u16(mask).simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask16x8(self, a: mask16x8<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> u64 {
                 let weights = crate::transmute::checked_transmute_copy::<[u16; 8], uint16x8_t>(&[
                     1, 2, 4, 8, 16, 32, 64, 128,
                 ]);
                 let bits = vandq_u16(vreinterpretq_u16_s16(a.into()), weights);
                 vaddvq_u16(bits) as u64
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask16x8(self, vector: i16x8<Self>) -> mask16x8<Self> {
@@ -3268,43 +3031,39 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn and_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>, b: mask16x8<Neon>) -> mask16x8<Neon> {
                 vandq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>, b: mask16x8<Neon>) -> mask16x8<Neon> {
                 vorrq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>, b: mask16x8<Neon>) -> mask16x8<Neon> {
                 veorq_s16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> mask16x8<Neon> {
                 vmvnq_s16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
@@ -3325,8 +3084,7 @@ impl Simd for Neon {
         b: mask16x8<Self>,
         c: mask16x8<Self>,
     ) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask16x8<Neon>,
@@ -3334,59 +3092,54 @@ impl Simd for Neon {
                 c: mask16x8<Neon>,
             ) -> mask16x8<Neon> {
                 vbslq_s16(vreinterpretq_u16_s16(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>, b: mask16x8<Neon>) -> mask16x8<Neon> {
                 vreinterpretq_s16_u16(vceqq_s16(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s16(a.into())) != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s16(a.into())) == 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s16(a.into())) != 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s16(a.into())) == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x16<Self> {
@@ -3397,46 +3150,42 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_mask16x8(self, a: mask16x8<Self>) -> (mask32x4<Self>, mask32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>) -> (mask32x4<Neon>, mask32x4<Neon>) {
                 (
                     vmovl_s16(vget_low_s16(a.into())).simd_into(token),
                     vmovl_s16(vget_high_s16(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x8<Neon>, b: mask16x8<Neon>) -> mask8x16<Neon> {
                 vcombine_s8(vmovn_s16(a.into()), vmovn_s16(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vabsq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i32x4(self, val: i32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: i32) -> i32x4<Neon> {
                 vdupq_n_s32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -3462,16 +3211,15 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vreinterpretq_s32_u32(vpaddlq_u16(vpaddlq_u8(vcntq_u8(vreinterpretq_u8_s32(
                     a.into(),
                 )))))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -3479,238 +3227,215 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swap_bytes_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vreinterpretq_s32_u8(vrev32q_u8(vreinterpretq_u8_s32(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_bits_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<i32x4<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vaddq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vqaddq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vsubq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vqsubq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vqnegq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn saturating_abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vqabsq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vmulq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vandq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vorrq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 veorq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vmvnq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, shift: u32) -> i32x4<Neon> {
                 vshlq_s32(a.into(), vdupq_n_s32(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vshlq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, shift: u32) -> i32x4<Neon> {
                 vshlq_s32(a.into(), vdupq_n_s32(-shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vshlq_s32(a.into(), vnegq_s32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32 {
                 vmaxvq_s32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32 {
                 vminvq_s32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32 {
                 vaddvq_s32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32 {
                 let product: int32x4_t = a.into();
                 let product = vmulq_s32(product, vextq_s32::<1>(product, product));
                 let product = vmulq_s32(product, vextq_s32::<2>(product, product));
                 vgetq_lane_s32::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vmaxq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 vminq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i32x4(self, a: i32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
@@ -3722,81 +3447,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vceqq_s32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vcltq_s32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vcleq_s32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_s32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_s32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_s32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_s32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i32x4<Self>, i32x4<Self>) {
@@ -3808,8 +3526,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_i32x4(self, a: mask32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask32x4<Neon>,
@@ -3817,9 +3534,9 @@ impl Simd for Neon {
                 c: i32x4<Neon>,
             ) -> i32x4<Neon> {
                 vbslq_s32(vreinterpretq_u32_s32(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x8<Self> {
@@ -3830,13 +3547,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i32x4<Neon> {
                 vnegq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i32x4(self, src: &[i32; 16usize]) -> [i32x4<Self>; 4usize] {
@@ -3864,83 +3580,76 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_i32x4(self, a: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> (i64x2<Neon>, i64x2<Neon>) {
                 (
                     vmovl_s32(vget_low_s32(a.into())).simd_into(token),
                     vmovl_s32(vget_high_s32(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> (i64x2<Neon>, i64x2<Neon>) {
                 (
                     vmull_s32(vget_low_s32(a.into()), vget_low_s32(b.into())).simd_into(token),
                     vmull_high_s32(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> (i64x2<Neon>, i64x2<Neon>) {
                 (
                     vaddl_s32(vget_low_s32(a.into()), vget_low_s32(b.into())).simd_into(token),
                     vaddl_high_s32(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_i32x4(self, a: i32x4<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> i64x2<Neon> {
                 vpaddlq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i64x2<Neon> {
                 let (low, high) = token.widening_mul_i32x4(a, b);
                 vpaddq_s64(low.into(), high.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i16x8<Neon> {
                 vcombine_s16(vmovn_s32(a.into()), vmovn_s32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>, b: i32x4<Neon>) -> i16x8<Neon> {
                 vcombine_s16(vqmovn_s32(a.into()), vqmovn_s32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
@@ -3955,23 +3664,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_f32_i32x4(self, a: i32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i32x4<Neon>) -> f32x4<Neon> {
                 vcvtq_f32_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u32x4(self, val: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: u32) -> u32x4<Neon> {
                 vdupq_n_u32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4004,32 +3711,26 @@ impl Simd for Neon {
     ) -> u32x4<Self> {
         let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_32[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn expand_merge_u32x4(
@@ -4040,42 +3741,35 @@ impl Simd for Neon {
     ) -> u32x4<Self> {
         let bits = self.to_bitmask_mask32x4(mask) as usize & 15;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_32[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32x4<Neon> {
                 vpaddlq_u16(vpaddlq_u8(vcntq_u8(vreinterpretq_u8_u32(a.into())))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4083,218 +3777,197 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swap_bytes_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32x4<Neon> {
                 vreinterpretq_u32_u8(vrev32q_u8(vreinterpretq_u8_u32(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_bits_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32x4<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<u32x4<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vaddq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vqaddq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vsubq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vqsubq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vmulq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vandq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vorrq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 veorq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32x4<Neon> {
                 vmvnq_u32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, shift: u32) -> u32x4<Neon> {
                 vshlq_u32(a.into(), vdupq_n_s32(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vshlq_u32(a.into(), vreinterpretq_s32_u32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, shift: u32) -> u32x4<Neon> {
                 vshlq_u32(a.into(), vdupq_n_s32(-shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vshlq_u32(a.into(), vnegq_s32(vreinterpretq_s32_u32(b.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32 {
                 vmaxvq_u32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32 {
                 vminvq_u32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32 {
                 vaddvq_u32(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u32 {
                 let product: uint32x4_t = a.into();
                 let product = vmulq_u32(product, vextq_u32::<1>(product, product));
                 let product = vmulq_u32(product, vextq_u32::<2>(product, product));
                 vgetq_lane_u32::<0>(product)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vmaxq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 vminq_u32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u32x4(self, a: u32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
@@ -4306,81 +3979,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vceqq_u32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vcltq_u32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vcleq_u32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_u32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_u32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_u32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u32x4<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_u32(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u32x4<Self>, u32x4<Self>) {
@@ -4392,8 +4058,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_u32x4(self, a: mask32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask32x4<Neon>,
@@ -4401,9 +4066,9 @@ impl Simd for Neon {
                 c: u32x4<Neon>,
             ) -> u32x4<Neon> {
                 vbslq_u32(vreinterpretq_u32_s32(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x8<Self> {
@@ -4438,83 +4103,76 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_u32x4(self, a: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> (u64x2<Neon>, u64x2<Neon>) {
                 (
                     vmovl_u32(vget_low_u32(a.into())).simd_into(token),
                     vmovl_u32(vget_high_u32(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> (u64x2<Neon>, u64x2<Neon>) {
                 (
                     vmull_u32(vget_low_u32(a.into()), vget_low_u32(b.into())).simd_into(token),
                     vmull_high_u32(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> (u64x2<Neon>, u64x2<Neon>) {
                 (
                     vaddl_u32(vget_low_u32(a.into()), vget_low_u32(b.into())).simd_into(token),
                     vaddl_high_u32(a.into(), b.into()).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn pairwise_widening_add_u32x4(self, a: u32x4<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> u64x2<Neon> {
                 vpaddlq_u32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u64x2<Neon> {
                 let (low, high) = token.widening_mul_u32x4(a, b);
                 vpaddq_u64(low.into(), high.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u16x8<Neon> {
                 vcombine_u16(vmovn_u32(a.into()), vmovn_u32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>, b: u32x4<Neon>) -> u16x8<Neon> {
                 vcombine_u16(vqmovn_u32(a.into()), vqmovn_u32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
@@ -4529,29 +4187,26 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_f32_u32x4(self, a: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u32x4<Neon>) -> f32x4<Neon> {
                 vcvtq_f32_u32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask32x4(self, val: bool) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: bool) -> mask32x4<Neon> {
                 let val: i32 = if val { !0 } else { 0 };
                 vdupq_n_s32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask32x4(self, bits: u64) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, bits: u64) -> mask32x4<Neon> {
                 let shifts = crate::transmute::checked_transmute_copy::<[i32; 4], int32x4_t>(&[
                     31, 30, 29, 28,
@@ -4559,22 +4214,21 @@ impl Simd for Neon {
                 let shifted = vshlq_u32(vdupq_n_u32(bits as u32), shifts);
                 let mask = vcltq_s32(vreinterpretq_s32_u32(shifted), vdupq_n_s32(0));
                 vreinterpretq_s32_u32(mask).simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask32x4(self, a: mask32x4<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> u64 {
                 let weights =
                     crate::transmute::checked_transmute_copy::<[u32; 4], uint32x4_t>(&[1, 2, 4, 8]);
                 let bits = vandq_u32(vreinterpretq_u32_s32(a.into()), weights);
                 vaddvq_u32(bits) as u64
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask32x4(self, vector: i32x4<Self>) -> mask32x4<Self> {
@@ -4633,43 +4287,39 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn and_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>, b: mask32x4<Neon>) -> mask32x4<Neon> {
                 vandq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>, b: mask32x4<Neon>) -> mask32x4<Neon> {
                 vorrq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>, b: mask32x4<Neon>) -> mask32x4<Neon> {
                 veorq_s32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> mask32x4<Neon> {
                 vmvnq_s32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
@@ -4690,8 +4340,7 @@ impl Simd for Neon {
         b: mask32x4<Self>,
         c: mask32x4<Self>,
     ) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask32x4<Neon>,
@@ -4699,59 +4348,54 @@ impl Simd for Neon {
                 c: mask32x4<Neon>,
             ) -> mask32x4<Neon> {
                 vbslq_s32(vreinterpretq_u32_s32(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>, b: mask32x4<Neon>) -> mask32x4<Neon> {
                 vreinterpretq_s32_u32(vceqq_s32(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s32(a.into())) != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s32(a.into())) == 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s32(a.into())) != 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s32(a.into())) == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x8<Self> {
@@ -4762,46 +4406,42 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn widen_mask32x4(self, a: mask32x4<Self>) -> (mask64x2<Self>, mask64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>) -> (mask64x2<Neon>, mask64x2<Neon>) {
                 (
                     vmovl_s32(vget_low_s32(a.into())).simd_into(token),
                     vmovl_s32(vget_high_s32(a.into())).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x4<Neon>, b: mask32x4<Neon>) -> mask16x8<Neon> {
                 vcombine_s16(vmovn_s32(a.into()), vmovn_s32(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn abs_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vabsq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f64x2(self, val: f64) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: f64) -> f64x2<Neon> {
                 vdupq_n_f64(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -4834,307 +4474,275 @@ impl Simd for Neon {
     ) -> f64x2<Self> {
         let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vnegq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vsqrtq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vrecpeq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vaddq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vsubq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vmulq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vdivq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 let sign_mask = vdupq_n_u64(1 << 63);
                 vbslq_f64(sign_mask, b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64 {
                 vmaxvq_f64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64 {
                 vminvq_f64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_max_precise_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64 {
                 vmaxnmvq_f64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_precise_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64 {
                 vminnmvq_f64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64 {
                 vaddvq_f64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64 {
                 let a: float64x2_t = a.into();
                 vgetq_lane_f64::<0>(a) * vgetq_lane_f64::<1>(a)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vmaxq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vminq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vmaxnmq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 vminnmq_f64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>, c: f64x2<Neon>) -> f64x2<Neon> {
                 debug_assert!(
                     b.simd_le(c).all_true(),
                     "clamp requires min <= max for all elements"
                 );
                 vminq_f64(c.into(), vmaxq_f64(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vceqq_f64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vcltq_f64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vcleq_f64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_f64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_f64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_f64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_f64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> (f64x2<Self>, f64x2<Self>) {
@@ -5146,13 +4754,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn mul_add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>, c: f64x2<Neon>) -> f64x2<Neon> {
                 vfmaq_f64(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -5171,68 +4778,62 @@ impl Simd for Neon {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vrndmq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vrndpq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vrndnq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vrndaq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn fract_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vsubq_f64(a.into(), vrndq_f64(a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> f64x2<Neon> {
                 vrndq_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -5276,8 +4877,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_f64x2(self, a: mask64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask64x2<Neon>,
@@ -5285,9 +4885,9 @@ impl Simd for Neon {
                 c: f64x2<Neon>,
             ) -> f64x2<Neon> {
                 vbslq_f64(vreinterpretq_u64_s64(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x4<Self> {
@@ -5322,13 +4922,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn narrow_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>, b: f64x2<Neon>) -> f32x4<Neon> {
                 vcvt_high_f32_f64(vcvt_f32_f64(a.into()), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f32x4<Self> {
@@ -5340,13 +4939,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_u64_f64x2(self, a: f64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> u64x2<Neon> {
                 vcvtq_u64_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u64_precise_f64x2(self, a: f64x2<Self>) -> u64x2<Self> {
@@ -5354,13 +4952,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_i64_f64x2(self, a: f64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: f64x2<Neon>) -> i64x2<Neon> {
                 vcvtq_s64_f64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i64_precise_f64x2(self, a: f64x2<Self>) -> i64x2<Self> {
@@ -5368,23 +4965,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vabsq_s64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i64x2(self, val: i64) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: i64) -> i64x2<Neon> {
                 vdupq_n_s64(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -5410,16 +5005,15 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vreinterpretq_s64_u64(vpaddlq_u32(vpaddlq_u16(vpaddlq_u8(vcntq_u8(
                     vreinterpretq_u8_s64(a.into()),
                 )))))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -5427,85 +5021,77 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swap_bytes_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vreinterpretq_s64_u8(vrev64q_u8(vreinterpretq_u8_s64(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_bits_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<i64x2<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vaddq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vqaddq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vsubq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vqsubq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vqnegq_s64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn saturating_abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vqabsq_s64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
@@ -5517,83 +5103,75 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn and_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vandq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vorrq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 veorq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vreinterpretq_s64_s32(vmvnq_s32(vreinterpretq_s32_s64(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, shift: u32) -> i64x2<Neon> {
                 vshlq_s64(a.into(), vdupq_n_s64(shift as i64)).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vshlq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, shift: u32) -> i64x2<Neon> {
                 vshlq_s64(a.into(), vdupq_n_s64(-(shift as i64))).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 vshlq_s64(a.into(), vnegq_s64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_i64x2(self, a: i64x2<Self>) -> i64 {
@@ -5607,13 +5185,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn reduce_sum_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64 {
                 vaddvq_s64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i64x2(self, a: i64x2<Self>) -> i64 {
@@ -5646,81 +5223,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vceqq_s64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vcltq_s64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vcleq_s64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_s64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_s64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_s64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_s64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> (i64x2<Self>, i64x2<Self>) {
@@ -5732,8 +5302,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_i64x2(self, a: mask64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask64x2<Neon>,
@@ -5741,9 +5310,9 @@ impl Simd for Neon {
                 c: i64x2<Neon>,
             ) -> i64x2<Neon> {
                 vbslq_s64(vreinterpretq_u64_s64(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x4<Self> {
@@ -5754,13 +5323,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> i64x2<Neon> {
                 vnegq_s64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i64x2(self, src: &[i64; 8usize]) -> [i64x2<Self>; 4usize] {
@@ -5788,23 +5356,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i32x4<Neon> {
                 vcombine_s32(vmovn_s64(a.into()), vmovn_s64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>, b: i64x2<Neon>) -> i32x4<Neon> {
                 vcombine_s32(vqmovn_s64(a.into()), vqmovn_s64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
@@ -5819,23 +5385,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_f64_i64x2(self, a: i64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: i64x2<Neon>) -> f64x2<Neon> {
                 vcvtq_f64_s64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u64x2(self, val: u64) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: u64) -> u64x2<Neon> {
                 vdupq_n_u64(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -5868,32 +5432,26 @@ impl Simd for Neon {
     ) -> u64x2<Self> {
         let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::COMPRESS_64[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn expand_merge_u64x2(
@@ -5904,45 +5462,38 @@ impl Simd for Neon {
     ) -> u64x2<Self> {
         let bits = self.to_bitmask_mask64x2(mask) as usize & 3;
         let control = u8x16::simd_from(self, crate::support::compact_128::EXPAND_64[bits].0);
-        Bytes::from_bytes({
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x16<Neon>,
-                    control: u8x16<Neon>,
-                    merge: u8x16<Neon>,
-                ) -> u8x16<Neon> {
-                    let values: uint8x16_t = values.into();
-                    let control: uint8x16_t = control.into();
-                    let merge: uint8x16_t = merge.into();
-                    let result = vqtbx1q_u8(merge, values, control);
-                    u8x16 {
-                        val: crate::support::Aligned128(result),
-                        simd: token,
-                    }
+        let values = Bytes::to_bytes(values);
+        let merge = Bytes::to_bytes(merge);
+        Bytes::from_bytes(crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x16<Neon>,
+                control: u8x16<Neon>,
+                merge: u8x16<Neon>,
+            ) -> u8x16<Neon> {
+                let values: uint8x16_t = values.into();
+                let control: uint8x16_t = control.into();
+                let merge: uint8x16_t = merge.into();
+                let result = vqtbx1q_u8(merge, values, control);
+                u8x16 {
+                    val: crate::support::Aligned128(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(
-                self,
-                Bytes::to_bytes(values),
-                control,
-                Bytes::to_bytes(merge),
-            )
-        })
+            },
+            (self, values, control, merge)
+        ))
     }
     #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>) -> u64x2<Neon> {
                 vpaddlq_u32(vpaddlq_u16(vpaddlq_u8(vcntq_u8(vreinterpretq_u8_u64(
                     a.into(),
                 )))))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -5950,65 +5501,59 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swap_bytes_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>) -> u64x2<Neon> {
                 vreinterpretq_u64_u8(vrev64q_u8(vreinterpretq_u8_u64(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_bits_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>) -> u64x2<Neon> {
                 let bytes = a.bitcast::<u8x16<_>>();
                 let rev: u8x16<_> = vrbitq_u8(bytes.into()).simd_into(token);
                 rev.bitcast::<u64x2<_>>().swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vaddq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vqaddq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vsubq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vqsubq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
@@ -6020,83 +5565,75 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn and_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vandq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vorrq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 veorq_u64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>) -> u64x2<Neon> {
                 vreinterpretq_u64_u32(vmvnq_u32(vreinterpretq_u32_u64(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn shl_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, shift: u32) -> u64x2<Neon> {
                 vshlq_u64(a.into(), vdupq_n_s64(shift as i64)).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vshlq_u64(a.into(), vreinterpretq_s64_u64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn shr_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, shift: u32) -> u64x2<Neon> {
                 vshlq_u64(a.into(), vdupq_n_s64(-(shift as i64))).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 vshlq_u64(a.into(), vnegq_s64(vreinterpretq_s64_u64(b.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_u64x2(self, a: u64x2<Self>) -> u64 {
@@ -6110,13 +5647,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn reduce_sum_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>) -> u64 {
                 vaddvq_u64(a.into())
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u64x2(self, a: u64x2<Self>) -> u64 {
@@ -6149,81 +5685,74 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn simd_eq_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vceqq_u64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vcltq_u64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vcleq_u64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip1q_u64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vzip2q_u64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp1q_u64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u64x2<Neon> {
                 let x = a.into();
                 let y = b.into();
                 vuzp2q_u64(x, y).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> (u64x2<Self>, u64x2<Self>) {
@@ -6235,8 +5764,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn select_u64x2(self, a: mask64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask64x2<Neon>,
@@ -6244,9 +5772,9 @@ impl Simd for Neon {
                 c: u64x2<Neon>,
             ) -> u64x2<Neon> {
                 vbslq_u64(vreinterpretq_u64_s64(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x4<Self> {
@@ -6281,23 +5809,21 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u32x4<Neon> {
                 vcombine_u32(vmovn_u64(a.into()), vmovn_u64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>, b: u64x2<Neon>) -> u32x4<Neon> {
                 vcombine_u32(vqmovn_u64(a.into()), vqmovn_u64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
@@ -6312,51 +5838,47 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn cvt_f64_u64x2(self, a: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u64x2<Neon>) -> f64x2<Neon> {
                 vcvtq_f64_u64(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask64x2(self, val: bool) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, val: bool) -> mask64x2<Neon> {
                 let val: i64 = if val { !0 } else { 0 };
                 vdupq_n_s64(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask64x2(self, bits: u64) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, bits: u64) -> mask64x2<Neon> {
                 let shifts =
                     crate::transmute::checked_transmute_copy::<[i64; 2], int64x2_t>(&[63, 62]);
                 let shifted = vshlq_u64(vdupq_n_u64(bits), shifts);
                 let mask = vcltq_s64(vreinterpretq_s64_u64(shifted), vdupq_n_s64(0));
                 vreinterpretq_s64_u64(mask).simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask64x2(self, a: mask64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>) -> u64 {
                 let weights =
                     crate::transmute::checked_transmute_copy::<[u64; 2], uint64x2_t>(&[1, 2]);
                 let bits = vandq_u64(vreinterpretq_u64_s64(a.into()), weights);
                 vaddvq_u64(bits)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask64x2(self, vector: i64x2<Self>) -> mask64x2<Self> {
@@ -6415,43 +5937,39 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn and_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>, b: mask64x2<Neon>) -> mask64x2<Neon> {
                 vandq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>, b: mask64x2<Neon>) -> mask64x2<Neon> {
                 vorrq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>, b: mask64x2<Neon>) -> mask64x2<Neon> {
                 veorq_s64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_s32(vmvnq_s32(vreinterpretq_s32_s64(a.into()))).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reverse_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
@@ -6472,8 +5990,7 @@ impl Simd for Neon {
         b: mask64x2<Self>,
         c: mask64x2<Self>,
     ) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: mask64x2<Neon>,
@@ -6481,59 +5998,54 @@ impl Simd for Neon {
                 c: mask64x2<Neon>,
             ) -> mask64x2<Neon> {
                 vbslq_s64(vreinterpretq_u64_s64(a.into()), b.into(), c.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>, b: mask64x2<Neon>) -> mask64x2<Neon> {
                 vreinterpretq_s64_u64(vceqq_s64(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s64(a.into())) != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s64(a.into())) == 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>) -> bool {
                 vminvq_u32(vreinterpretq_u32_s64(a.into())) != 0xffffffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>) -> bool {
                 vmaxvq_u32(vreinterpretq_u32_s64(a.into())) == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x4<Self> {
@@ -6544,13 +6056,12 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn narrow_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x2<Neon>, b: mask64x2<Neon>) -> mask32x4<Neon> {
                 vcombine_s32(vmovn_s64(a.into()), vmovn_s64(b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn slide_f32x8<const SHIFT: usize>(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
@@ -6745,8 +6256,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x32<Neon>, indices: u8x32<Neon>) -> u8x32<Neon> {
                 let table = Bytes::to_bytes(a).val.0;
                 let indices: uint8x16x2_t = indices.into();
@@ -6756,9 +6266,9 @@ impl Simd for Neon {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
@@ -6776,8 +6286,7 @@ impl Simd for Neon {
         b: u8x32<Self>,
         indices: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: u8x32<Neon>,
@@ -6794,9 +6303,9 @@ impl Simd for Neon {
                     val: crate::support::Aligned256(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
@@ -6835,30 +6344,27 @@ impl Simd for Neon {
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x32::simd_from(self, control);
-        {
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x32<Neon>,
-                    control: u8x32<Neon>,
-                    merge: u8x32<Neon>,
-                ) -> u8x32<Neon> {
-                    let values: uint8x16x2_t = values.into();
-                    let control: uint8x16x2_t = control.into();
-                    let merge: uint8x16x2_t = merge.into();
-                    let result = uint8x16x2_t(
-                        vqtbx2q_u8(merge.0, values, control.0),
-                        vqtbx2q_u8(merge.1, values, control.1),
-                    );
-                    u8x32 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
+        crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x32<Neon>,
+                control: u8x32<Neon>,
+                merge: u8x32<Neon>,
+            ) -> u8x32<Neon> {
+                let values: uint8x16x2_t = values.into();
+                let control: uint8x16x2_t = control.into();
+                let merge: uint8x16x2_t = merge.into();
+                let result = uint8x16x2_t(
+                    vqtbx2q_u8(merge.0, values, control.0),
+                    vqtbx2q_u8(merge.1, values, control.1),
+                );
+                u8x32 {
+                    val: crate::support::Aligned256(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(self, values, control, merge)
-        }
+            },
+            (self, values, control, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
@@ -6897,30 +6403,27 @@ impl Simd for Neon {
             input_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x32::simd_from(self, control);
-        {
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x32<Neon>,
-                    control: u8x32<Neon>,
-                    merge: u8x32<Neon>,
-                ) -> u8x32<Neon> {
-                    let values: uint8x16x2_t = values.into();
-                    let control: uint8x16x2_t = control.into();
-                    let merge: uint8x16x2_t = merge.into();
-                    let result = uint8x16x2_t(
-                        vqtbx2q_u8(merge.0, values, control.0),
-                        vqtbx2q_u8(merge.1, values, control.1),
-                    );
-                    u8x32 {
-                        val: crate::support::Aligned256(result),
-                        simd: token,
-                    }
+        crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x32<Neon>,
+                control: u8x32<Neon>,
+                merge: u8x32<Neon>,
+            ) -> u8x32<Neon> {
+                let values: uint8x16x2_t = values.into();
+                let control: uint8x16x2_t = control.into();
+                let merge: uint8x16x2_t = merge.into();
+                let result = uint8x16x2_t(
+                    vqtbx2q_u8(merge.0, values, control.0),
+                    vqtbx2q_u8(merge.1, values, control.1),
+                );
+                u8x32 {
+                    val: crate::support::Aligned256(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(self, values, control, merge)
-        }
+            },
+            (self, values, control, merge)
+        )
     }
     #[inline(always)]
     fn combine_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x64<Self> {
@@ -6946,8 +6449,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask8x32(self, a: mask8x32<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x32<Neon>) -> u64 {
                 let a: int8x16x2_t = a.into();
                 let lo = vreinterpretq_u16_u8(vreinterpretq_u8_s8(a.0));
@@ -6962,9 +6464,9 @@ impl Simd for Neon {
                 bits = (bits | (bits >> 4)) & 0x00ff_00ff_00ff_00ff;
                 bits = (bits | (bits >> 8)) & 0x0000_ffff_0000_ffff;
                 (bits | (bits >> 16)) & 0xffff_ffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask8x32(self, vector: i8x32<Self>) -> mask8x32<Self> {
@@ -7163,8 +6665,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask16x16(self, a: mask16x16<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x16<Neon>) -> u64 {
                 let a: int16x8x2_t = a.into();
                 let reduced = vreinterpretq_s8_u8(vuzp1q_u8(
@@ -7172,9 +6673,9 @@ impl Simd for Neon {
                     vreinterpretq_u8_s16(a.1),
                 ));
                 token.to_bitmask_mask8x16(reduced.simd_into(token))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask16x16(self, vector: i16x16<Self>) -> mask16x16<Self> {
@@ -7373,8 +6874,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask32x8(self, a: mask32x8<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x8<Neon>) -> u64 {
                 let a: int32x4x2_t = a.into();
                 let reduced = vreinterpretq_s16_u16(vuzp1q_u16(
@@ -7382,9 +6882,9 @@ impl Simd for Neon {
                     vreinterpretq_u16_s32(a.1),
                 ));
                 token.to_bitmask_mask16x8(reduced.simd_into(token))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask32x8(self, vector: i32x8<Self>) -> mask32x8<Self> {
@@ -7674,8 +7174,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask64x4(self, a: mask64x4<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x4<Neon>) -> u64 {
                 let a: int64x2x2_t = a.into();
                 let reduced = vreinterpretq_s32_u32(vuzp1q_u32(
@@ -7683,9 +7182,9 @@ impl Simd for Neon {
                     vreinterpretq_u32_s64(a.1),
                 ));
                 token.to_bitmask_mask32x4(reduced.simd_into(token))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask64x4(self, vector: i64x4<Self>) -> mask64x4<Self> {
@@ -7993,8 +7492,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: u8x64<Neon>, indices: u8x64<Neon>) -> u8x64<Neon> {
                 let table = Bytes::to_bytes(a).val.0;
                 let indices: uint8x16x4_t = indices.into();
@@ -8008,9 +7506,9 @@ impl Simd for Neon {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x64(
@@ -8028,8 +7526,7 @@ impl Simd for Neon {
         b: u8x64<Self>,
         indices: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Neon,
                 a: u8x64<Neon>,
@@ -8050,9 +7547,9 @@ impl Simd for Neon {
                     val: crate::support::Aligned512(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, b, indices)
+            },
+            (self, a, b, indices)
+        )
     }
     #[inline(always)]
     fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
@@ -8091,32 +7588,29 @@ impl Simd for Neon {
             output_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x64::simd_from(self, control);
-        {
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x64<Neon>,
-                    control: u8x64<Neon>,
-                    merge: u8x64<Neon>,
-                ) -> u8x64<Neon> {
-                    let values: uint8x16x4_t = values.into();
-                    let control: uint8x16x4_t = control.into();
-                    let merge: uint8x16x4_t = merge.into();
-                    let result = uint8x16x4_t(
-                        vqtbx4q_u8(merge.0, values, control.0),
-                        vqtbx4q_u8(merge.1, values, control.1),
-                        vqtbx4q_u8(merge.2, values, control.2),
-                        vqtbx4q_u8(merge.3, values, control.3),
-                    );
-                    u8x64 {
-                        val: crate::support::Aligned512(result),
-                        simd: token,
-                    }
+        crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x64<Neon>,
+                control: u8x64<Neon>,
+                merge: u8x64<Neon>,
+            ) -> u8x64<Neon> {
+                let values: uint8x16x4_t = values.into();
+                let control: uint8x16x4_t = control.into();
+                let merge: uint8x16x4_t = merge.into();
+                let result = uint8x16x4_t(
+                    vqtbx4q_u8(merge.0, values, control.0),
+                    vqtbx4q_u8(merge.1, values, control.1),
+                    vqtbx4q_u8(merge.2, values, control.2),
+                    vqtbx4q_u8(merge.3, values, control.3),
+                );
+                u8x64 {
+                    val: crate::support::Aligned512(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(self, values, control, merge)
-        }
+            },
+            (self, values, control, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
@@ -8155,32 +7649,29 @@ impl Simd for Neon {
             input_lane += crate::support::COMPACT_8_COUNTS[block_mask] as usize;
         }
         let control = u8x64::simd_from(self, control);
-        {
-            crate::kernel!(
-                #[inline(always)]
-                fn merge_swizzle(
-                    token: Neon,
-                    values: u8x64<Neon>,
-                    control: u8x64<Neon>,
-                    merge: u8x64<Neon>,
-                ) -> u8x64<Neon> {
-                    let values: uint8x16x4_t = values.into();
-                    let control: uint8x16x4_t = control.into();
-                    let merge: uint8x16x4_t = merge.into();
-                    let result = uint8x16x4_t(
-                        vqtbx4q_u8(merge.0, values, control.0),
-                        vqtbx4q_u8(merge.1, values, control.1),
-                        vqtbx4q_u8(merge.2, values, control.2),
-                        vqtbx4q_u8(merge.3, values, control.3),
-                    );
-                    u8x64 {
-                        val: crate::support::Aligned512(result),
-                        simd: token,
-                    }
+        crate::kernel_call!(
+            fn merge_swizzle(
+                token: Neon,
+                values: u8x64<Neon>,
+                control: u8x64<Neon>,
+                merge: u8x64<Neon>,
+            ) -> u8x64<Neon> {
+                let values: uint8x16x4_t = values.into();
+                let control: uint8x16x4_t = control.into();
+                let merge: uint8x16x4_t = merge.into();
+                let result = uint8x16x4_t(
+                    vqtbx4q_u8(merge.0, values, control.0),
+                    vqtbx4q_u8(merge.1, values, control.1),
+                    vqtbx4q_u8(merge.2, values, control.2),
+                    vqtbx4q_u8(merge.3, values, control.3),
+                );
+                u8x64 {
+                    val: crate::support::Aligned512(result),
+                    simd: token,
                 }
-            );
-            merge_swizzle(self, values, control, merge)
-        }
+            },
+            (self, values, control, merge)
+        )
     }
     #[inline(always)]
     fn split_u8x64(self, a: u8x64<Self>) -> (u8x32<Self>, u8x32<Self>) {
@@ -8197,8 +7688,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask8x64(self, a: mask8x64<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask8x64<Neon>) -> u64 {
                 let a: int8x16x4_t = a.into();
                 let a0 = vreinterpretq_u8_s8(a.0);
@@ -8212,9 +7702,9 @@ impl Simd for Neon {
                 let hi = vget_high_u8(packed);
                 let packed = vsri_n_u8::<4>(vuzp2_u8(lo, hi), vuzp1_u8(lo, hi));
                 vget_lane_u64::<0>(vreinterpret_u64_u8(packed))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask8x64(self, vector: i8x64<Self>) -> mask8x64<Self> {
@@ -8422,8 +7912,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask16x32(self, a: mask16x32<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask16x32<Neon>) -> u64 {
                 let a: int16x8x4_t = a.into();
                 let lo = vreinterpretq_s8_u8(vuzp1q_u8(
@@ -8436,9 +7925,9 @@ impl Simd for Neon {
                 ));
                 let reduced = int8x16x2_t(lo, hi);
                 token.to_bitmask_mask8x32(reduced.simd_into(token))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask16x32(self, vector: i16x32<Self>) -> mask16x32<Self> {
@@ -8646,8 +8135,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask32x16(self, a: mask32x16<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask32x16<Neon>) -> u64 {
                 let a: int32x4x4_t = a.into();
                 let lo = vreinterpretq_s16_u16(vuzp1q_u16(
@@ -8660,9 +8148,9 @@ impl Simd for Neon {
                 ));
                 let reduced = int16x8x2_t(lo, hi);
                 token.to_bitmask_mask16x16(reduced.simd_into(token))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask32x16(self, vector: i32x16<Self>) -> mask32x16<Self> {
@@ -8970,8 +8458,7 @@ impl Simd for Neon {
     }
     #[inline(always)]
     fn to_bitmask_mask64x8(self, a: mask64x8<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Neon, a: mask64x8<Neon>) -> u64 {
                 let a: int64x2x4_t = a.into();
                 let lo = vreinterpretq_s32_u32(vuzp1q_u32(
@@ -8984,9 +8471,9 @@ impl Simd for Neon {
                 ));
                 let reduced = int32x4x2_t(lo, hi);
                 token.to_bitmask_mask32x8(reduced.simd_into(token))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask64x8(self, vector: i64x8<Self>) -> mask64x8<Self> {
