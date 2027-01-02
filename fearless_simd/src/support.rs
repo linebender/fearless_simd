@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(16))]
+// `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
+#[repr(align(16))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
@@ -11,7 +12,8 @@
 pub struct Aligned128<T>(pub T);
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(32))]
+// `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
+#[repr(align(32))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
@@ -20,7 +22,8 @@ pub struct Aligned128<T>(pub T);
 pub struct Aligned256<T>(pub T);
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(64))]
+// `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
+#[repr(align(64))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"

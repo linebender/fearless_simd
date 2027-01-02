@@ -339,7 +339,10 @@ pub(crate) fn mk_simd_types() -> TokenStream {
         result.extend(quote! {
             #[doc = #doc]
             #[derive(Clone, Copy)]
-            #[repr(C, align(#align_lit))]
+            // Avoid `repr(C)` here: it inhibits rustc's newtype ABI optimization for SIMD
+            // fields, causing vector values to be copied through integer registers.
+            // See issue #475. Alignment is also inherited from `val`, but keep it explicit.
+            #[repr(align(#align_lit))]
             pub struct #name<S: Simd> {
                 pub(crate) val: S::#name,
                 pub simd: S,
