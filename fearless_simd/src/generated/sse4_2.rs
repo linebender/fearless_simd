@@ -129,23 +129,21 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn abs_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_andnot_ps(_mm_set1_ps(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f32x4(self, val: f32) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: f32) -> f32x4<Sse4_2> {
                 _mm_set1_ps(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -183,91 +181,82 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn neg_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_xor_ps(a.into(), _mm_set1_ps(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_sqrt_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_rcp_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_add_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_sub_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_mul_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_div_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 let mask = _mm_set1_ps(-0.0);
                 _mm_or_ps(_mm_and_ps(mask, b.into()), _mm_andnot_ps(mask, a.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -275,14 +264,13 @@ impl Simd for Sse4_2 {
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<4>(_mm_castps_si128(reduced)));
                 let reduced = { _mm_max_ps(reduced, shifted) };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -290,14 +278,13 @@ impl Simd for Sse4_2 {
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<4>(_mm_castps_si128(reduced)));
                 let reduced = { _mm_min_ps(reduced, shifted) };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_max_precise_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -313,14 +300,13 @@ impl Simd for Sse4_2 {
                     _mm_blendv_ps(intermediate, reduced, b_is_nan)
                 };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_precise_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32 {
                 let reduced: __m128 = a.into();
                 let shifted = _mm_castsi128_ps(_mm_srli_si128::<8>(_mm_castps_si128(reduced)));
@@ -336,82 +322,75 @@ impl Simd for Sse4_2 {
                     _mm_blendv_ps(intermediate, reduced, b_is_nan)
                 };
                 _mm_cvtss_f32(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32 {
                 let a: __m128 = a.into();
                 let adjacent = _mm_add_ps(a, _mm_shuffle_ps::<0b10_11_00_01>(a, a));
                 _mm_cvtss_f32(_mm_add_ss(adjacent, _mm_movehl_ps(adjacent, adjacent)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_f32x4(self, a: f32x4<Self>) -> f32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32 {
                 let a: __m128 = a.into();
                 let adjacent = _mm_mul_ps(a, _mm_shuffle_ps::<0b10_11_00_01>(a, a));
                 _mm_cvtss_f32(_mm_mul_ss(adjacent, _mm_movehl_ps(adjacent, adjacent)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_max_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_min_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 let intermediate = _mm_max_ps(a.into(), b.into());
                 let b_is_nan = _mm_cmpunord_ps(b.into(), b.into());
                 _mm_blendv_ps(intermediate, a.into(), b_is_nan).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 let intermediate = _mm_min_ps(a.into(), b.into());
                 let b_is_nan = _mm_cmpunord_ps(b.into(), b.into());
                 _mm_blendv_ps(intermediate, a.into(), b_is_nan).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f32x4(self, a: f32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: f32x4<Sse4_2>,
@@ -423,89 +402,81 @@ impl Simd for Sse4_2 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm_min_ps(c.into(), _mm_max_ps(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_castps_si128(_mm_cmpeq_ps(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_castps_si128(_mm_cmpneq_ps(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_castps_si128(_mm_cmplt_ps(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_castps_si128(_mm_cmple_ps(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_unpacklo_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_unpackhi_ps(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_shuffle_ps::<0b10_00_10_00>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>, b: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_shuffle_ps::<0b11_01_11_01>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> (f32x4<Self>, f32x4<Self>) {
@@ -536,38 +507,35 @@ impl Simd for Sse4_2 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_round_ps::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_round_ps::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_round_ps::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -583,14 +551,13 @@ impl Simd for Sse4_2 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_round_ps::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f32x4(self, a: f32x4<Self>) -> f32x4<Self> {
@@ -634,8 +601,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn select_f32x4(self, a: mask32x4<Self>, b: f32x4<Self>, c: f32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask32x4<Sse4_2>,
@@ -643,9 +609,9 @@ impl Simd for Sse4_2 {
                 c: f32x4<Sse4_2>,
             ) -> f32x4<Sse4_2> {
                 _mm_blendv_ps(c.into(), b.into(), _mm_castsi128_ps(a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f32x4(self, a: f32x4<Self>, b: f32x4<Self>) -> f32x8<Self> {
@@ -656,8 +622,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn load_four_interleaved_f32x4(self, src: &[f32; 16usize]) -> [f32x4<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[f32; 16usize]) -> [f32x4<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<4usize>() else {
                     unreachable!()
@@ -684,9 +649,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_f32x4(
@@ -694,8 +659,7 @@ impl Simd for Sse4_2 {
         vectors: [f32x4<Self>; 4usize],
         dest: &mut [f32; 16usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [f32x4<Sse4_2>; 4usize],
@@ -733,28 +697,26 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_f32x4(self, a: f32x4<Self>) -> (f64x2<Self>, f64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> (f64x2<Sse4_2>, f64x2<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtps_pd(raw).simd_into(token),
                     _mm_cvtps_pd(_mm_movehl_ps(raw, raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_f32x4(self, a: f32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let mut converted = _mm_cvttps_epi32(a.into());
                 let in_range = _mm_cmplt_ps(a.into(), _mm_set1_ps(2147483648.0));
@@ -765,14 +727,13 @@ impl Simd for Sse4_2 {
                     converted = _mm_add_epi32(converted, excess_converted);
                 }
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_u32_precise_f32x4(self, a: f32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let a = _mm_max_ps(a.into(), _mm_setzero_ps());
                 let mut converted = _mm_cvttps_epi32(a);
@@ -787,24 +748,22 @@ impl Simd for Sse4_2 {
                     converted = _mm_or_si128(converted, exceeds_unsigned_range);
                 }
                 converted.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_f32x4(self, a: f32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_cvttps_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn cvt_i32_precise_f32x4(self, a: f32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let a = a.into();
                 let converted = _mm_cvttps_epi32(a);
@@ -813,29 +772,27 @@ impl Simd for Sse4_2 {
                 let converted = _mm_xor_si128(converted, positive_overflow);
                 let is_not_nan = _mm_castps_si128(_mm_cmpord_ps(a, a));
                 _mm_and_si128(converted, is_not_nan).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_abs_epi8(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i8x16(self, val: i8) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: i8) -> i8x16<Sse4_2> {
                 _mm_set1_epi8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -861,8 +818,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -874,9 +830,9 @@ impl Simd for Sse4_2 {
                     _mm_shuffle_epi8(lookup, high),
                 );
                 byte_counts.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -888,8 +844,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -904,49 +859,45 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_adds_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_subs_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -958,8 +909,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -971,39 +921,36 @@ impl Simd for Sse4_2 {
                     _mm_and_si128(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
@@ -1011,17 +958,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, shift: u32) -> i8x16<Sse4_2> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm_set1_epi8(mask_byte);
                 _mm_sll_epi16(_mm_and_si128(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
@@ -1047,8 +993,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_i8x16(self, a: i8x16<Self>, shift: u32) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, shift: u32) -> i8x16<Sse4_2> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -1063,9 +1008,9 @@ impl Simd for Sse4_2 {
                     )
                 };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
@@ -1091,8 +1036,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -1107,14 +1051,13 @@ impl Simd for Sse4_2 {
                     let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -1129,14 +1072,13 @@ impl Simd for Sse4_2 {
                     let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<8>(sum));
@@ -1145,14 +1087,13 @@ impl Simd for Sse4_2 {
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<1>(sum));
                 let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i8x16(self, a: i8x16<Self>) -> i8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8 {
                 let value: __m128i = a.into();
                 let product = _mm_mullo_epi16(
@@ -1164,29 +1105,27 @@ impl Simd for Sse4_2 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [i8; 16usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_max_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_min_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i8x16(self, a: i8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
@@ -1198,79 +1137,72 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_cmpeq_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_cmpgt_epi8(b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_cmpeq_epi8(_mm_min_epi8(a.into(), b.into()), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_unpacklo_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_unpackhi_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpacklo_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>, b: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpackhi_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
@@ -1278,8 +1210,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn deinterleave_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i8x16<Self>, i8x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: i8x16<Sse4_2>,
@@ -1292,14 +1223,13 @@ impl Simd for Sse4_2 {
                     _mm_unpacklo_epi64(a, b).simd_into(token),
                     _mm_unpackhi_epi64(a, b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i8x16(self, a: mask8x16<Self>, b: i8x16<Self>, c: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask8x16<Sse4_2>,
@@ -1307,9 +1237,9 @@ impl Simd for Sse4_2 {
                 c: i8x16<Sse4_2>,
             ) -> i8x16<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i8x32<Self> {
@@ -1320,18 +1250,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn neg_i8x16(self, a: i8x16<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_sub_epi8(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i8x16(self, src: &[i8; 64usize]) -> [i8x16<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[i8; 64usize]) -> [i8x16<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<16usize>() else {
                     unreachable!()
@@ -1363,9 +1291,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i8x16(
@@ -1373,8 +1301,7 @@ impl Simd for Sse4_2 {
         vectors: [i8x16<Self>; 4usize],
         dest: &mut [i8; 64usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [i8x16<Sse4_2>; 4usize],
@@ -1417,23 +1344,22 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_i8x16(self, a: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> (i16x8<Sse4_2>, i16x8<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtepi8_epi16(raw).simd_into(token),
                     _mm_cvtepi8_epi16(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> (i16x8<Self>, i16x8<Self>) {
@@ -1449,13 +1375,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i8x16(self, a: i8x16<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i8x16<Sse4_2>) -> i16x8<Sse4_2> {
                 ({ _mm_maddubs_epi16(_mm_set1_epi8(1), a.into()) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i8x16(self, a: i8x16<Self>, b: i8x16<Self>) -> i16x8<Self> {
@@ -1465,13 +1390,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn splat_u8x16(self, val: u8) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: u8) -> u8x16<Sse4_2> {
                 _mm_set1_epi8(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1497,36 +1421,33 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn swizzle_dyn_within_blocks_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, indices: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let result = _mm_shuffle_epi8(Bytes::to_bytes(a).val.0, indices.into());
                 Bytes::from_bytes(u8x16 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, indices: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let result = _mm_shuffle_epi8(Bytes::to_bytes(a).val.0, indices.into());
                 Bytes::from_bytes(u8x16 {
                     val: crate::support::Aligned128(result),
                     simd: token,
                 })
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x16(self, a: u8x16<Self>, indices: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, indices: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let indices = indices.into();
                 let zeroing_indices = _mm_adds_epu8(indices, _mm_set1_epi8(0x70));
@@ -1536,9 +1457,9 @@ impl Simd for Sse4_2 {
                     simd: token,
                 };
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x16(
@@ -1567,8 +1488,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn compress_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x16<Sse4_2>,
@@ -1587,9 +1507,9 @@ impl Simd for Sse4_2 {
                 let splice = _mm_set_epi64x((splice >> 64) as i64, splice as i64);
                 let compressed = _mm_shuffle_epi8(compacted, splice);
                 compressed.simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u8x16(
@@ -1598,8 +1518,7 @@ impl Simd for Sse4_2 {
         mask: mask8x16<Self>,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x16<Sse4_2>,
@@ -1623,14 +1542,13 @@ impl Simd for Sse4_2 {
                     &crate::support::COMPACT_PREFIX_MASKS[count],
                 );
                 _mm_blendv_epi8(merge.into(), compressed, prefix).simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x16(self, values: u8x16<Self>, mask: mask8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x16<Sse4_2>,
@@ -1647,9 +1565,9 @@ impl Simd for Sse4_2 {
                 let control = _mm_set_epi64x(high_control.cast_signed(), low_control.cast_signed());
                 let expanded = _mm_shuffle_epi8(values.into(), control);
                 expanded.simd_into(token)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u8x16(
@@ -1658,8 +1576,7 @@ impl Simd for Sse4_2 {
         mask: mask8x16<Self>,
         merge: u8x16<Self>,
     ) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x16<Sse4_2>,
@@ -1677,14 +1594,13 @@ impl Simd for Sse4_2 {
                 let control = _mm_set_epi64x(high_control.cast_signed(), low_control.cast_signed());
                 let expanded = _mm_shuffle_epi8(values.into(), control);
                 _mm_blendv_epi8(merge.into(), expanded, mask.into()).simd_into(token)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn count_ones_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -1696,9 +1612,9 @@ impl Simd for Sse4_2 {
                     _mm_shuffle_epi8(lookup, high),
                 );
                 byte_counts.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1710,8 +1626,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -1726,54 +1641,49 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_add_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_adds_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_sub_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_subs_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -1785,39 +1695,36 @@ impl Simd for Sse4_2 {
                     _mm_and_si128(dst_even, low_mask),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u8x16(self, a: u8x16<Self>) -> u8x16<Self> {
@@ -1825,17 +1732,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, shift: u32) -> u8x16<Sse4_2> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
                 let mask_byte = 0xff_u32.wrapping_shr(shift) as i8;
                 let byte_mask = _mm_set1_epi8(mask_byte);
                 _mm_sll_epi16(_mm_and_si128(val, byte_mask), shift_count).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -1861,8 +1767,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_u8x16(self, a: u8x16<Self>, shift: u32) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, shift: u32) -> u8x16<Sse4_2> {
                 let val = a.into();
                 let shift_count = _mm_cvtsi32_si128(shift.cast_signed());
@@ -1871,9 +1776,9 @@ impl Simd for Sse4_2 {
                 let shifted = _mm_srl_epi16(val, shift_count);
                 let result = { _mm_and_si128(shifted, byte_mask) };
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
@@ -1899,8 +1804,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -1915,14 +1819,13 @@ impl Simd for Sse4_2 {
                     let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u8 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -1937,14 +1840,13 @@ impl Simd for Sse4_2 {
                     let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u8 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<8>(sum));
@@ -1953,14 +1855,13 @@ impl Simd for Sse4_2 {
                 let sum = _mm_add_epi8(sum, _mm_srli_si128::<1>(sum));
                 let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u8x16(self, a: u8x16<Self>) -> u8 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u8 {
                 let value: __m128i = a.into();
                 let product = _mm_mullo_epi16(
@@ -1972,29 +1873,27 @@ impl Simd for Sse4_2 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [u8; 16usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_max_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_min_epu8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u8x16(self, a: u8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
@@ -2006,18 +1905,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_cmpeq_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 {
                     let sign_bit = _mm_set1_epi8(0x80u8.cast_signed());
@@ -2026,65 +1923,60 @@ impl Simd for Sse4_2 {
                     _mm_cmpgt_epi8(lhs_signed, rhs_signed)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_cmpeq_epi8(_mm_min_epu8(a.into(), b.into()), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_unpacklo_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 _mm_unpackhi_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpacklo_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>, b: u8x16<Sse4_2>) -> u8x16<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpackhi_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
@@ -2092,8 +1984,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn deinterleave_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u8x16<Self>, u8x16<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: u8x16<Sse4_2>,
@@ -2106,14 +1997,13 @@ impl Simd for Sse4_2 {
                     _mm_unpacklo_epi64(a, b).simd_into(token),
                     _mm_unpackhi_epi64(a, b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u8x16(self, a: mask8x16<Self>, b: u8x16<Self>, c: u8x16<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask8x16<Sse4_2>,
@@ -2121,9 +2011,9 @@ impl Simd for Sse4_2 {
                 c: u8x16<Sse4_2>,
             ) -> u8x16<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u8x32<Self> {
@@ -2134,8 +2024,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn load_four_interleaved_u8x16(self, src: &[u8; 64usize]) -> [u8x16<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[u8; 64usize]) -> [u8x16<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<16usize>() else {
                     unreachable!()
@@ -2167,9 +2056,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u8x16(
@@ -2177,8 +2066,7 @@ impl Simd for Sse4_2 {
         vectors: [u8x16<Self>; 4usize],
         dest: &mut [u8; 64usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [u8x16<Sse4_2>; 4usize],
@@ -2221,23 +2109,22 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_u8x16(self, a: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> (u16x8<Sse4_2>, u16x8<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtepu8_epi16(raw).simd_into(token),
                     _mm_cvtepu8_epi16(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> (u16x8<Self>, u16x8<Self>) {
@@ -2253,13 +2140,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u8x16(self, a: u8x16<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x16<Sse4_2>) -> u16x8<Sse4_2> {
                 ({ _mm_maddubs_epi16(a.into(), _mm_set1_epi8(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u8x16(self, a: u8x16<Self>, b: u8x16<Self>) -> u16x8<Self> {
@@ -2269,19 +2155,17 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn splat_mask8x16(self, val: bool) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: bool) -> mask8x16<Sse4_2> {
                 let val: i8 = if val { !0 } else { 0 };
                 _mm_set1_epi8(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask8x16(self, bits: u64) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, bits: u64) -> mask8x16<Sse4_2> {
                 {
                     let bit_bytes = _mm_cvtsi32_si128(bits as i32);
@@ -2294,19 +2178,18 @@ impl Simd for Sse4_2 {
                     _mm_cmpeq_epi8(_mm_and_si128(bit_bytes, bit_mask), bit_mask)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask8x16(self, a: mask8x16<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>) -> u64 {
                 _mm_movemask_epi8(a.into()) as u32 as u64
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask8x16(self, vector: i8x16<Self>) -> mask8x16<Self> {
@@ -2365,33 +2248,30 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn and_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>, b: mask8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>, b: mask8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>, b: mask8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask8x16(self, a: mask8x16<Self>) -> mask8x16<Self> {
@@ -2416,8 +2296,7 @@ impl Simd for Sse4_2 {
         b: mask8x16<Self>,
         c: mask8x16<Self>,
     ) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask8x16<Sse4_2>,
@@ -2425,59 +2304,54 @@ impl Simd for Sse4_2 {
                 c: mask8x16<Sse4_2>,
             ) -> mask8x16<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>, b: mask8x16<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_cmpeq_epi8(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 == 0xffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 != 0xffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask8x16(self, a: mask8x16<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask8x16(self, a: mask8x16<Self>, b: mask8x16<Self>) -> mask8x32<Self> {
@@ -2488,37 +2362,34 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn widen_mask8x16(self, a: mask8x16<Self>) -> (mask16x8<Self>, mask16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask8x16<Sse4_2>) -> (mask16x8<Sse4_2>, mask16x8<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_unpacklo_epi8(raw, raw).simd_into(token),
                     _mm_unpackhi_epi8(raw, raw).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn abs_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_abs_epi16(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i16x8(self, val: i16) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: i16) -> i16x8<Sse4_2> {
                 _mm_set1_epi16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2544,8 +2415,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -2557,9 +2427,9 @@ impl Simd for Sse4_2 {
                     _mm_shuffle_epi8(lookup, high),
                 );
                 _mm_maddubs_epi16(byte_counts, _mm_set1_epi8(1)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2573,8 +2443,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -2589,49 +2458,45 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_adds_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_subs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2643,43 +2508,39 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
@@ -2687,13 +2548,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, shift: u32) -> i16x8<Sse4_2> {
                 _mm_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
@@ -2711,13 +2571,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_i16x8(self, a: i16x8<Self>, shift: u32) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, shift: u32) -> i16x8<Sse4_2> {
                 _mm_sra_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
@@ -2735,8 +2594,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -2749,14 +2607,13 @@ impl Simd for Sse4_2 {
                     let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -2769,14 +2626,13 @@ impl Simd for Sse4_2 {
                     let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<8>(sum));
@@ -2784,14 +2640,13 @@ impl Simd for Sse4_2 {
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<2>(sum));
                 let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i16x8(self, a: i16x8<Self>) -> i16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16 {
                 let product: __m128i = a.into();
                 let product = _mm_mullo_epi16(product, _mm_shuffle_epi32::<0b11_10_11_10>(product));
@@ -2799,29 +2654,27 @@ impl Simd for Sse4_2 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [i16; 8usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_max_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_min_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i16x8(self, a: i16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
@@ -2833,79 +2686,72 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_cmpeq_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_cmpgt_epi16(b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_cmpeq_epi16(_mm_min_epi16(a.into(), b.into()), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_unpacklo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_unpackhi_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 1, 4, 5, 8, 9, 12, 13, 2, 3, 6, 7, 10, 11, 14, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpacklo_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 1, 4, 5, 8, 9, 12, 13, 2, 3, 6, 7, 10, 11, 14, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpackhi_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
@@ -2913,8 +2759,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn deinterleave_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i16x8<Self>, i16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: i16x8<Sse4_2>,
@@ -2927,14 +2772,13 @@ impl Simd for Sse4_2 {
                     _mm_unpacklo_epi64(a, b).simd_into(token),
                     _mm_unpackhi_epi64(a, b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_i16x8(self, a: mask16x8<Self>, b: i16x8<Self>, c: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask16x8<Sse4_2>,
@@ -2942,9 +2786,9 @@ impl Simd for Sse4_2 {
                 c: i16x8<Sse4_2>,
             ) -> i16x8<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i16x16<Self> {
@@ -2955,18 +2799,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn neg_i16x8(self, a: i16x8<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_sub_epi16(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i16x8(self, src: &[i16; 32usize]) -> [i16x8<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[i16; 32usize]) -> [i16x8<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<8usize>() else {
                     unreachable!()
@@ -2998,9 +2840,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i16x8(
@@ -3008,8 +2850,7 @@ impl Simd for Sse4_2 {
         vectors: [i16x8<Self>; 4usize],
         dest: &mut [i16; 32usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [i16x8<Sse4_2>; 4usize],
@@ -3052,23 +2893,22 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_i16x8(self, a: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> (i32x4<Sse4_2>, i32x4<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtepi16_epi32(raw).simd_into(token),
                     _mm_cvtepi16_epi32(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> (i32x4<Self>, i32x4<Self>) {
@@ -3084,45 +2924,41 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i16x8(self, a: i16x8<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>) -> i32x4<Sse4_2> {
                 ({ _mm_madd_epi16(a.into(), _mm_set1_epi16(1)) }).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_madd_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i8x16<Sse4_2> {
                 let mask = _mm_set1_epi16(0xff);
                 _mm_packus_epi16(_mm_and_si128(a.into(), mask), _mm_and_si128(b.into(), mask))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i16x8<Sse4_2>, b: i16x8<Sse4_2>) -> i8x16<Sse4_2> {
                 _mm_packs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i16x8(self, a: i16x8<Self>, b: i16x8<Self>) -> i8x16<Self> {
@@ -3137,13 +2973,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn splat_u16x8(self, val: u16) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: u16) -> u16x8<Sse4_2> {
                 _mm_set1_epi16(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -3169,8 +3004,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -3182,9 +3016,9 @@ impl Simd for Sse4_2 {
                     _mm_shuffle_epi8(lookup, high),
                 );
                 _mm_maddubs_epi16(byte_counts, _mm_set1_epi8(1)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -3198,8 +3032,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -3214,89 +3047,81 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_add_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_adds_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_sub_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_subs_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_mullo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u16x8(self, a: u16x8<Self>) -> u16x8<Self> {
@@ -3304,13 +3129,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, shift: u32) -> u16x8<Sse4_2> {
                 _mm_sll_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -3328,13 +3152,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_u16x8(self, a: u16x8<Self>, shift: u32) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, shift: u32) -> u16x8<Sse4_2> {
                 _mm_srl_epi16(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
@@ -3352,8 +3175,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -3366,14 +3188,13 @@ impl Simd for Sse4_2 {
                     let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u16 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -3386,14 +3207,13 @@ impl Simd for Sse4_2 {
                     let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u16 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<8>(sum));
@@ -3401,14 +3221,13 @@ impl Simd for Sse4_2 {
                 let sum = _mm_add_epi16(sum, _mm_srli_si128::<2>(sum));
                 let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u16x8(self, a: u16x8<Self>) -> u16 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u16 {
                 let product: __m128i = a.into();
                 let product = _mm_mullo_epi16(product, _mm_shuffle_epi32::<0b11_10_11_10>(product));
@@ -3416,29 +3235,27 @@ impl Simd for Sse4_2 {
                 let product = _mm_mullo_epi16(product, _mm_srli_epi32::<16>(product));
                 let lanes: [u16; 8usize] = crate::transmute::checked_transmute_copy(&product);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_max_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_min_epu16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u16x8(self, a: u16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
@@ -3450,18 +3267,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_cmpeq_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 {
                     let sign_bit = _mm_set1_epi16(0x8000u16.cast_signed());
@@ -3470,65 +3285,60 @@ impl Simd for Sse4_2 {
                     _mm_cmpgt_epi16(lhs_signed, rhs_signed)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_cmpeq_epi16(_mm_min_epu16(a.into(), b.into()), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_unpacklo_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 _mm_unpackhi_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 1, 4, 5, 8, 9, 12, 13, 2, 3, 6, 7, 10, 11, 14, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpacklo_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u16x8<Sse4_2> {
                 let mask = _mm_setr_epi8(0, 1, 4, 5, 8, 9, 12, 13, 2, 3, 6, 7, 10, 11, 14, 15);
                 let t1 = _mm_shuffle_epi8(a.into(), mask);
                 let t2 = _mm_shuffle_epi8(b.into(), mask);
                 _mm_unpackhi_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
@@ -3536,8 +3346,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn deinterleave_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u16x8<Self>, u16x8<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: u16x8<Sse4_2>,
@@ -3550,14 +3359,13 @@ impl Simd for Sse4_2 {
                     _mm_unpacklo_epi64(a, b).simd_into(token),
                     _mm_unpackhi_epi64(a, b).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn select_u16x8(self, a: mask16x8<Self>, b: u16x8<Self>, c: u16x8<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask16x8<Sse4_2>,
@@ -3565,9 +3373,9 @@ impl Simd for Sse4_2 {
                 c: u16x8<Sse4_2>,
             ) -> u16x8<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u16x16<Self> {
@@ -3578,8 +3386,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn load_four_interleaved_u16x8(self, src: &[u16; 32usize]) -> [u16x8<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[u16; 32usize]) -> [u16x8<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<8usize>() else {
                     unreachable!()
@@ -3611,9 +3418,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u16x8(
@@ -3621,8 +3428,7 @@ impl Simd for Sse4_2 {
         vectors: [u16x8<Self>; 4usize],
         dest: &mut [u16; 32usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [u16x8<Sse4_2>; 4usize],
@@ -3665,28 +3471,26 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_u16x8(self, a: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> (u32x4<Sse4_2>, u32x4<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtepu16_epi32(raw).simd_into(token),
                     _mm_cvtepu16_epi32(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: u16x8<Sse4_2>,
@@ -3699,9 +3503,9 @@ impl Simd for Sse4_2 {
                 let result_low = _mm_unpacklo_epi16(low, high);
                 let result_high = _mm_unpackhi_epi16(low, high);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> (u32x4<Self>, u32x4<Self>) {
@@ -3711,8 +3515,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u16x8(self, a: u16x8<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>) -> u32x4<Sse4_2> {
                 ({
                     let a = a.into();
@@ -3722,9 +3525,9 @@ impl Simd for Sse4_2 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u32x4<Self> {
@@ -3734,34 +3537,31 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u8x16<Sse4_2> {
                 let mask = _mm_set1_epi16(0xff);
                 _mm_packus_epi16(_mm_and_si128(a.into(), mask), _mm_and_si128(b.into(), mask))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u8x16<Sse4_2> {
                 {
                     let max = _mm_set1_epi16(i16::MAX);
                     _mm_packus_epi16(_mm_min_epu16(a.into(), max), _mm_min_epu16(b.into(), max))
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u16x8(self, a: u16x8<Self>, b: u16x8<Self>) -> u8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u16x8<Sse4_2>, b: u16x8<Sse4_2>) -> u8x16<Sse4_2> {
                 debug_assert!(
                     a.as_slice()
@@ -3771,25 +3571,23 @@ impl Simd for Sse4_2 {
                     "relaxed_narrow inputs must fit in the destination type",
                 );
                 _mm_packus_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn splat_mask16x8(self, val: bool) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: bool) -> mask16x8<Sse4_2> {
                 let val: i16 = if val { !0 } else { 0 };
                 _mm_set1_epi16(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask16x8(self, bits: u64) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, bits: u64) -> mask16x8<Sse4_2> {
                 {
                     let bit_lanes = _mm_set1_epi16(bits as i16);
@@ -3797,22 +3595,21 @@ impl Simd for Sse4_2 {
                     _mm_cmpeq_epi16(_mm_and_si128(bit_lanes, bit_mask), bit_mask)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask16x8(self, a: mask16x8<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>) -> u64 {
                 {
                     let packed = _mm_packs_epi16(a.into(), a.into());
                     _mm_movemask_epi8(packed) as u8 as u64
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask16x8(self, vector: i16x8<Self>) -> mask16x8<Self> {
@@ -3871,33 +3668,30 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn and_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>, b: mask16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>, b: mask16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>, b: mask16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask16x8(self, a: mask16x8<Self>) -> mask16x8<Self> {
@@ -3922,8 +3716,7 @@ impl Simd for Sse4_2 {
         b: mask16x8<Self>,
         c: mask16x8<Self>,
     ) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask16x8<Sse4_2>,
@@ -3931,59 +3724,54 @@ impl Simd for Sse4_2 {
                 c: mask16x8<Sse4_2>,
             ) -> mask16x8<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>, b: mask16x8<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_cmpeq_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 == 0xffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 != 0xffff
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask16x8(self, a: mask16x8<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>) -> bool {
                 _mm_movemask_epi8(a.into()) as u32 == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask16x16<Self> {
@@ -3994,47 +3782,43 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn widen_mask16x8(self, a: mask16x8<Self>) -> (mask32x4<Self>, mask32x4<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>) -> (mask32x4<Sse4_2>, mask32x4<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_unpacklo_epi16(raw, raw).simd_into(token),
                     _mm_unpackhi_epi16(raw, raw).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_mask16x8(self, a: mask16x8<Self>, b: mask16x8<Self>) -> mask8x16<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x8<Sse4_2>, b: mask16x8<Sse4_2>) -> mask8x16<Sse4_2> {
                 _mm_packs_epi16(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn abs_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_abs_epi32(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i32x4(self, val: i32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: i32) -> i32x4<Sse4_2> {
                 _mm_set1_epi32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4060,8 +3844,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -4077,9 +3860,9 @@ impl Simd for Sse4_2 {
                     _mm_set1_epi16(1),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4093,8 +3876,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -4109,24 +3891,22 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -4139,24 +3919,22 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_ps(overflow),
                 );
                 _mm_castps_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -4169,9 +3947,9 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_ps(overflow),
                 );
                 _mm_castps_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4183,43 +3961,39 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
@@ -4227,13 +4001,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, shift: u32) -> i32x4<Sse4_2> {
                 _mm_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
@@ -4247,13 +4020,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_i32x4(self, a: i32x4<Self>, shift: u32) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, shift: u32) -> i32x4<Sse4_2> {
                 _mm_sra_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
@@ -4267,8 +4039,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -4279,14 +4050,13 @@ impl Simd for Sse4_2 {
                     let lanes: [i32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -4297,23 +4067,22 @@ impl Simd for Sse4_2 {
                     let lanes: [i32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i32x4(self, a: i32x4<Self>) -> i32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<8>(sum));
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<4>(sum));
                 let lanes: [i32; 4usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i32x4(self, a: i32x4<Self>) -> i32 {
@@ -4326,23 +4095,21 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn max_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_max_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_min_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i32x4(self, a: i32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
@@ -4354,77 +4121,70 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_cmpeq_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_cmpgt_epi32(b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_cmpeq_epi32(_mm_min_epi32(a.into(), b.into()), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_unpacklo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_unpackhi_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let t1 = _mm_shuffle_epi32::<0b11_01_10_00>(a.into());
                 let t2 = _mm_shuffle_epi32::<0b11_01_10_00>(b.into());
                 _mm_unpacklo_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 let t1 = _mm_shuffle_epi32::<0b11_01_10_00>(a.into());
                 let t2 = _mm_shuffle_epi32::<0b11_01_10_00>(b.into());
                 _mm_unpackhi_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i32x4<Self>, i32x4<Self>) {
@@ -4436,8 +4196,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn select_i32x4(self, a: mask32x4<Self>, b: i32x4<Self>, c: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask32x4<Sse4_2>,
@@ -4445,9 +4204,9 @@ impl Simd for Sse4_2 {
                 c: i32x4<Sse4_2>,
             ) -> i32x4<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i32x8<Self> {
@@ -4458,18 +4217,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn neg_i32x4(self, a: i32x4<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_sub_epi32(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i32x4(self, src: &[i32; 16usize]) -> [i32x4<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[i32; 16usize]) -> [i32x4<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<4usize>() else {
                     unreachable!()
@@ -4496,9 +4253,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i32x4(
@@ -4506,8 +4263,7 @@ impl Simd for Sse4_2 {
         vectors: [i32x4<Self>; 4usize],
         dest: &mut [i32; 16usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [i32x4<Sse4_2>; 4usize],
@@ -4545,28 +4301,26 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_i32x4(self, a: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> (i64x2<Sse4_2>, i64x2<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtepi32_epi64(raw).simd_into(token),
                     _mm_cvtepi32_epi64(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: i32x4<Sse4_2>,
@@ -4580,9 +4334,9 @@ impl Simd for Sse4_2 {
                 let result_low = _mm_unpacklo_epi64(low, high);
                 let result_high = _mm_unpackhi_epi64(low, high);
                 (result_low.simd_into(token), result_high.simd_into(token))
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn widening_add_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> (i64x2<Self>, i64x2<Self>) {
@@ -4592,8 +4346,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn pairwise_widening_add_i32x4(self, a: i32x4<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> i64x2<Sse4_2> {
                 ({
                     let y = _mm_xor_si128(a.into(), _mm_set1_epi32(i32::MIN));
@@ -4603,9 +4356,9 @@ impl Simd for Sse4_2 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i64x2<Self> {
@@ -4615,25 +4368,23 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i16x8<Sse4_2> {
                 let mask = _mm_set1_epi32(0xffff);
                 _mm_packus_epi32(_mm_and_si128(a.into(), mask), _mm_and_si128(b.into(), mask))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>, b: i32x4<Sse4_2>) -> i16x8<Sse4_2> {
                 _mm_packs_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i32x4(self, a: i32x4<Self>, b: i32x4<Self>) -> i16x8<Self> {
@@ -4648,23 +4399,21 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn cvt_f32_i32x4(self, a: i32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 _mm_cvtepi32_ps(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u32x4(self, val: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: u32) -> u32x4<Sse4_2> {
                 _mm_set1_epi32(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4690,8 +4439,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -4707,9 +4455,9 @@ impl Simd for Sse4_2 {
                     _mm_set1_epi16(1),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4723,8 +4471,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -4739,94 +4486,86 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_add_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
                 let threshold = _mm_xor_si128(b, _mm_set1_epi32(-1));
                 _mm_add_epi32(_mm_min_epu32(a, threshold), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_sub_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
                 _mm_sub_epi32(_mm_max_epu32(a, b), b).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_mullo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u32x4(self, a: u32x4<Self>) -> u32x4<Self> {
@@ -4834,13 +4573,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, shift: u32) -> u32x4<Sse4_2> {
                 _mm_sll_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -4854,13 +4592,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_u32x4(self, a: u32x4<Self>, shift: u32) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, shift: u32) -> u32x4<Sse4_2> {
                 _mm_srl_epi32(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
@@ -4874,8 +4611,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> u32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -4886,14 +4622,13 @@ impl Simd for Sse4_2 {
                     let lanes: [u32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> u32 {
                 let reduced: __m128i = a.into();
                 let shifted = _mm_srli_si128::<8>(reduced);
@@ -4904,23 +4639,22 @@ impl Simd for Sse4_2 {
                     let lanes: [u32; 4usize] = crate::transmute::checked_transmute_copy(&reduced);
                     lanes[0]
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u32x4(self, a: u32x4<Self>) -> u32 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> u32 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<8>(sum));
                 let sum = _mm_add_epi32(sum, _mm_srli_si128::<4>(sum));
                 let lanes: [u32; 4usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u32x4(self, a: u32x4<Self>) -> u32 {
@@ -4933,23 +4667,21 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn max_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_max_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_min_epu32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u32x4(self, a: u32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
@@ -4961,18 +4693,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_cmpeq_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 {
                     let sign_bit = _mm_set1_epi32(0x80000000u32.cast_signed());
@@ -4981,63 +4711,58 @@ impl Simd for Sse4_2 {
                     _mm_cmpgt_epi32(lhs_signed, rhs_signed)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_cmpeq_epi32(_mm_min_epu32(a.into(), b.into()), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_unpacklo_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_unpackhi_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let t1 = _mm_shuffle_epi32::<0b11_01_10_00>(a.into());
                 let t2 = _mm_shuffle_epi32::<0b11_01_10_00>(b.into());
                 _mm_unpacklo_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u32x4<Sse4_2> {
                 let t1 = _mm_shuffle_epi32::<0b11_01_10_00>(a.into());
                 let t2 = _mm_shuffle_epi32::<0b11_01_10_00>(b.into());
                 _mm_unpackhi_epi64(t1, t2).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u32x4<Self>, u32x4<Self>) {
@@ -5049,8 +4774,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn select_u32x4(self, a: mask32x4<Self>, b: u32x4<Self>, c: u32x4<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask32x4<Sse4_2>,
@@ -5058,9 +4782,9 @@ impl Simd for Sse4_2 {
                 c: u32x4<Sse4_2>,
             ) -> u32x4<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u32x8<Self> {
@@ -5071,8 +4795,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn load_four_interleaved_u32x4(self, src: &[u32; 16usize]) -> [u32x4<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[u32; 16usize]) -> [u32x4<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<4usize>() else {
                     unreachable!()
@@ -5099,9 +4822,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u32x4(
@@ -5109,8 +4832,7 @@ impl Simd for Sse4_2 {
         vectors: [u32x4<Self>; 4usize],
         dest: &mut [u32; 16usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [u32x4<Sse4_2>; 4usize],
@@ -5148,23 +4870,22 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn widen_u32x4(self, a: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> (u64x2<Sse4_2>, u64x2<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_cvtepu32_epi64(raw).simd_into(token),
                     _mm_cvtepu32_epi64(_mm_srli_si128::<8>(raw)).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn widening_mul_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> (u64x2<Self>, u64x2<Self>) {
@@ -5180,8 +4901,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn pairwise_widening_add_u32x4(self, a: u32x4<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> u64x2<Sse4_2> {
                 ({
                     let a = a.into();
@@ -5191,9 +4911,9 @@ impl Simd for Sse4_2 {
                     )
                 })
                 .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn pairwise_dot_product_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u64x2<Self> {
@@ -5203,34 +4923,31 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u16x8<Sse4_2> {
                 let mask = _mm_set1_epi32(0xffff);
                 _mm_packus_epi32(_mm_and_si128(a.into(), mask), _mm_and_si128(b.into(), mask))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u16x8<Sse4_2> {
                 {
                     let max = _mm_set1_epi32(i32::MAX);
                     _mm_packus_epi32(_mm_min_epu32(a.into(), max), _mm_min_epu32(b.into(), max))
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u32x4(self, a: u32x4<Self>, b: u32x4<Self>) -> u16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>, b: u32x4<Sse4_2>) -> u16x8<Sse4_2> {
                 debug_assert!(
                     a.as_slice()
@@ -5240,14 +4957,13 @@ impl Simd for Sse4_2 {
                     "relaxed_narrow inputs must fit in the destination type",
                 );
                 _mm_packus_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn cvt_f32_u32x4(self, a: u32x4<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u32x4<Sse4_2>) -> f32x4<Sse4_2> {
                 let a = a.into();
                 let lo = _mm_blend_epi16::<0xAA>(a, _mm_set1_epi32(0x4B000000));
@@ -5259,25 +4975,23 @@ impl Simd for Sse4_2 {
                 );
                 let result = _mm_add_ps(_mm_castsi128_ps(lo), fhi);
                 result.simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask32x4(self, val: bool) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: bool) -> mask32x4<Sse4_2> {
                 let val: i32 = if val { !0 } else { 0 };
                 _mm_set1_epi32(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask32x4(self, bits: u64) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, bits: u64) -> mask32x4<Sse4_2> {
                 {
                     let bit_lanes = _mm_set1_epi32(bits as i32);
@@ -5285,19 +4999,18 @@ impl Simd for Sse4_2 {
                     _mm_cmpeq_epi32(_mm_and_si128(bit_lanes, bit_mask), bit_mask)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask32x4(self, a: mask32x4<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>) -> u64 {
                 _mm_movemask_ps(_mm_castsi128_ps(a.into())) as u32 as u64
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask32x4(self, vector: i32x4<Self>) -> mask32x4<Self> {
@@ -5356,33 +5069,30 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn and_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>, b: mask32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>, b: mask32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>, b: mask32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask32x4(self, a: mask32x4<Self>) -> mask32x4<Self> {
@@ -5407,8 +5117,7 @@ impl Simd for Sse4_2 {
         b: mask32x4<Self>,
         c: mask32x4<Self>,
     ) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask32x4<Sse4_2>,
@@ -5416,59 +5125,54 @@ impl Simd for Sse4_2 {
                 c: mask32x4<Sse4_2>,
             ) -> mask32x4<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>, b: mask32x4<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_cmpeq_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>) -> bool {
                 _mm_movemask_ps(_mm_castsi128_ps(a.into())) as u32 != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>) -> bool {
                 _mm_movemask_ps(_mm_castsi128_ps(a.into())) as u32 == 0b1111
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>) -> bool {
                 _mm_movemask_ps(_mm_castsi128_ps(a.into())) as u32 != 0b1111
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask32x4(self, a: mask32x4<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>) -> bool {
                 _mm_movemask_ps(_mm_castsi128_ps(a.into())) as u32 == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask32x8<Self> {
@@ -5479,47 +5183,43 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn widen_mask32x4(self, a: mask32x4<Self>) -> (mask64x2<Self>, mask64x2<Self>) {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>) -> (mask64x2<Sse4_2>, mask64x2<Sse4_2>) {
                 let raw = a.into();
                 (
                     _mm_unpacklo_epi32(raw, raw).simd_into(token),
                     _mm_unpackhi_epi32(raw, raw).simd_into(token),
                 )
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn narrow_mask32x4(self, a: mask32x4<Self>, b: mask32x4<Self>) -> mask16x8<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask32x4<Sse4_2>, b: mask32x4<Sse4_2>) -> mask16x8<Sse4_2> {
                 _mm_packs_epi32(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn abs_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_andnot_pd(_mm_set1_pd(-0.0), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_f64x2(self, val: f64) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: f64) -> f64x2<Sse4_2> {
                 _mm_set1_pd(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -5557,24 +5257,22 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn neg_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_xor_pd(a.into(), _mm_set1_pd(-0.0)).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn sqrt_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_sqrt_pd(a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn approximate_recip_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -5582,86 +5280,78 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn add_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_add_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_sub_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_mul_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn div_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_div_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn copysign_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 let mask = _mm_set1_pd(-0.0);
                 _mm_or_pd(_mm_and_pd(mask, b.into()), _mm_andnot_pd(mask, a.into()))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn reduce_max_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
                 let reduced = { _mm_max_pd(reduced, shifted) };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
                 let reduced = { _mm_min_pd(reduced, shifted) };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_max_precise_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
@@ -5671,14 +5361,13 @@ impl Simd for Sse4_2 {
                     _mm_blendv_pd(intermediate, reduced, b_is_nan)
                 };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_precise_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64 {
                 let reduced: __m128d = a.into();
                 let shifted = _mm_castsi128_pd(_mm_srli_si128::<8>(_mm_castpd_si128(reduced)));
@@ -5688,80 +5377,73 @@ impl Simd for Sse4_2 {
                     _mm_blendv_pd(intermediate, reduced, b_is_nan)
                 };
                 _mm_cvtsd_f64(reduced)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64 {
                 let a: __m128d = a.into();
                 _mm_cvtsd_f64(_mm_add_sd(a, _mm_unpackhi_pd(a, a)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_f64x2(self, a: f64x2<Self>) -> f64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64 {
                 let a: __m128d = a.into();
                 _mm_cvtsd_f64(_mm_mul_sd(a, _mm_unpackhi_pd(a, a)))
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn max_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_max_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_min_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn max_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 let intermediate = _mm_max_pd(a.into(), b.into());
                 let b_is_nan = _mm_cmpunord_pd(b.into(), b.into());
                 _mm_blendv_pd(intermediate, a.into(), b_is_nan).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_precise_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 let intermediate = _mm_min_pd(a.into(), b.into());
                 let b_is_nan = _mm_cmpunord_pd(b.into(), b.into());
                 _mm_blendv_pd(intermediate, a.into(), b_is_nan).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_f64x2(self, a: f64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: f64x2<Sse4_2>,
@@ -5773,89 +5455,81 @@ impl Simd for Sse4_2 {
                     "clamp requires min <= max for all elements"
                 );
                 _mm_min_pd(c.into(), _mm_max_pd(b.into(), a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_castpd_si128(_mm_cmpeq_pd(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_ne_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_castpd_si128(_mm_cmpneq_pd(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_castpd_si128(_mm_cmplt_pd(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_castpd_si128(_mm_cmple_pd(a.into(), b.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_unpacklo_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_unpackhi_pd(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_shuffle_pd::<0b00>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_shuffle_pd::<0b11>(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> (f64x2<Self>, f64x2<Self>) {
@@ -5886,38 +5560,35 @@ impl Simd for Sse4_2 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn floor_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_round_pd::<{ _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn ceil_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_round_pd::<{ _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn round_ties_even_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_round_pd::<{ _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
@@ -5933,14 +5604,13 @@ impl Simd for Sse4_2 {
     #[inline(always)]
     #[cfg(any(feature = "std", feature = "libm"))]
     fn trunc_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 _mm_round_pd::<{ _MM_FROUND_TO_ZERO | _MM_FROUND_NO_EXC }>(a.into())
                     .simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn to_degrees_f64x2(self, a: f64x2<Self>) -> f64x2<Self> {
@@ -5984,8 +5654,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn select_f64x2(self, a: mask64x2<Self>, b: f64x2<Self>, c: f64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask64x2<Sse4_2>,
@@ -5993,9 +5662,9 @@ impl Simd for Sse4_2 {
                 c: f64x2<Sse4_2>,
             ) -> f64x2<Sse4_2> {
                 _mm_blendv_pd(c.into(), b.into(), _mm_castsi128_pd(a.into())).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f64x4<Self> {
@@ -6006,8 +5675,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn load_four_interleaved_f64x2(self, src: &[f64; 8usize]) -> [f64x2<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[f64; 8usize]) -> [f64x2<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<2usize>() else {
                     unreachable!()
@@ -6030,9 +5698,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_f64x2(
@@ -6040,8 +5708,7 @@ impl Simd for Sse4_2 {
         vectors: [f64x2<Self>; 4usize],
         dest: &mut [f64; 8usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [f64x2<Sse4_2>; 4usize],
@@ -6075,21 +5742,20 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn narrow_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>, b: f64x2<Sse4_2>) -> f32x4<Sse4_2> {
                 let low = _mm_cvtpd_ps(a.into());
                 let high = _mm_cvtpd_ps(b.into());
                 _mm_movelh_ps(low, high).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_f64x2(self, a: f64x2<Self>, b: f64x2<Self>) -> f32x4<Self> {
@@ -6110,16 +5776,15 @@ impl Simd for Sse4_2 {
     #[inline(always)]
     #[cfg(target_arch = "x86_64")]
     fn cvt_i64_f64x2(self, a: f64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: f64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let low = _mm_cvttsd_si64(a);
                 let high = _mm_cvttsd_si64(_mm_unpackhi_pd(a, a));
                 _mm_set_epi64x(high, low).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[cfg(target_arch = "x86")]
     fn cvt_i64_f64x2(self, a: f64x2<Self>) -> i64x2<Self> {
@@ -6131,25 +5796,23 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn abs_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let mask = _mm_cmpgt_epi64(_mm_setzero_si128(), a);
                 _mm_sub_epi64(_mm_xor_si128(a, mask), mask).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_i64x2(self, val: i64) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: i64) -> i64x2<Sse4_2> {
                 _mm_set1_epi64x(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6175,8 +5838,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -6188,9 +5850,9 @@ impl Simd for Sse4_2 {
                     _mm_shuffle_epi8(lookup, high),
                 );
                 _mm_sad_epu8(byte_counts, _mm_setzero_si128()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6204,8 +5866,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -6220,24 +5881,22 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6251,24 +5910,22 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_pd(overflow),
                 );
                 _mm_castpd_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6282,9 +5939,9 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_pd(overflow),
                 );
                 _mm_castpd_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6300,8 +5957,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn mul_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6310,39 +5966,36 @@ impl Simd for Sse4_2 {
                 let cross = _mm_add_epi64(_mm_mul_epu32(a_high, b), _mm_mul_epu32(a, b_high));
                 let low = _mm_mul_epu32(a, b);
                 _mm_add_epi64(low, _mm_slli_epi64::<32>(cross)).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
@@ -6350,13 +6003,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, shift: u32) -> i64x2<Sse4_2> {
                 _mm_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
@@ -6368,17 +6020,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_i64x2(self, a: i64x2<Self>, shift: u32) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, shift: u32) -> i64x2<Sse4_2> {
                 let value = a.into();
                 let count = _mm_cvtsi32_si128(shift.cast_signed());
                 let shifted_bias = _mm_srl_epi64(_mm_set1_epi64x(i64::MIN), count);
                 let shifted = _mm_srl_epi64(value, count);
                 _mm_sub_epi64(_mm_xor_si128(shifted, shifted_bias), shifted_bias).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
@@ -6390,38 +6041,35 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64 {
                 let lanes: [i64; 2] = a.into();
                 lanes[0].max(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64 {
                 let lanes: [i64; 2] = a.into();
                 lanes[0].min(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_i64x2(self, a: i64x2<Self>) -> i64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi64(sum, _mm_srli_si128::<8>(sum));
                 let lanes: [i64; 2usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_i64x2(self, a: i64x2<Self>) -> i64 {
@@ -6430,8 +6078,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn max_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6442,14 +6089,13 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_pd(mask),
                 );
                 _mm_castpd_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6460,9 +6106,9 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_pd(mask),
                 );
                 _mm_castpd_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_i64x2(self, a: i64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
@@ -6474,74 +6120,67 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_cmpeq_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_cmpgt_epi64(b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_xor_si128(_mm_cmpgt_epi64(a.into(), b.into()), _mm_set1_epi64x(-1))
                     .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_unpacklo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_unpackhi_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_unpacklo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_unpackhi_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> (i64x2<Self>, i64x2<Self>) {
@@ -6553,8 +6192,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn select_i64x2(self, a: mask64x2<Self>, b: i64x2<Self>, c: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask64x2<Sse4_2>,
@@ -6562,9 +6200,9 @@ impl Simd for Sse4_2 {
                 c: i64x2<Sse4_2>,
             ) -> i64x2<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i64x4<Self> {
@@ -6575,18 +6213,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn neg_i64x2(self, a: i64x2<Self>) -> i64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> i64x2<Sse4_2> {
                 _mm_sub_epi64(_mm_setzero_si128(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn load_four_interleaved_i64x2(self, src: &[i64; 8usize]) -> [i64x2<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[i64; 8usize]) -> [i64x2<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<2usize>() else {
                     unreachable!()
@@ -6609,9 +6245,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_i64x2(
@@ -6619,8 +6255,7 @@ impl Simd for Sse4_2 {
         vectors: [i64x2<Self>; 4usize],
         dest: &mut [i64; 8usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [i64x2<Sse4_2>; 4usize],
@@ -6654,28 +6289,26 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i32x4<Sse4_2> {
                 _mm_castps_si128(_mm_shuffle_ps::<0x88>(
                     _mm_castsi128_ps(a.into()),
                     _mm_castsi128_ps(b.into()),
                 ))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>, b: i64x2<Sse4_2>) -> i32x4<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6692,9 +6325,9 @@ impl Simd for Sse4_2 {
                 let high_sign = _mm_srai_epi32::<31>(high);
                 let bound = _mm_xor_si128(high_sign, _mm_set1_epi32(i32::MAX));
                 _mm_blendv_epi8(bound, low, fits).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_i64x2(self, a: i64x2<Self>, b: i64x2<Self>) -> i32x4<Self> {
@@ -6709,8 +6342,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn cvt_f64_i64x2(self, a: i64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: i64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 let a = a.into();
                 let low = _mm_blend_epi16::<0xcc>(a, _mm_set1_epi64x(0x4330_0000_0000_0000));
@@ -6721,19 +6353,18 @@ impl Simd for Sse4_2 {
                     _mm_set1_pd(f64::from_bits(4985484789647671296u64)),
                 );
                 _mm_add_pd(_mm_castsi128_pd(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_u64x2(self, val: u64) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: u64) -> u64x2<Sse4_2> {
                 _mm_set1_epi64x(val.cast_signed()).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn reverse_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -6759,8 +6390,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn count_ones_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -6772,9 +6402,9 @@ impl Simd for Sse4_2 {
                     _mm_shuffle_epi8(lookup, high),
                 );
                 _mm_sad_epu8(byte_counts, _mm_setzero_si128()).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn count_zeros_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -6788,8 +6418,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reverse_bits_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let value = a.into();
                 let nibble_mask = _mm_set1_epi8(0x0f);
@@ -6804,24 +6433,22 @@ impl Simd for Sse4_2 {
                 )
                 .simd_into(token);
                 rev.swap_bytes()
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_add_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_add_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6832,24 +6459,22 @@ impl Simd for Sse4_2 {
                     _mm_xor_si128(wrapped, sign_bias),
                 );
                 _mm_or_si128(wrapped, overflow).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_sub_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_sub_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6858,14 +6483,13 @@ impl Simd for Sse4_2 {
                 let no_borrow =
                     _mm_cmpgt_epi64(_mm_xor_si128(a, sign_bias), _mm_xor_si128(b, sign_bias));
                 _mm_and_si128(wrapped, no_borrow).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn mul_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -6874,39 +6498,36 @@ impl Simd for Sse4_2 {
                 let cross = _mm_add_epi64(_mm_mul_epu32(a_high, b), _mm_mul_epu32(a, b_high));
                 let low = _mm_mul_epu32(a, b);
                 _mm_add_epi64(low, _mm_slli_epi64::<32>(cross)).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn and_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_u64x2(self, a: u64x2<Self>) -> u64x2<Self> {
@@ -6914,13 +6535,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shl_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, shift: u32) -> u64x2<Sse4_2> {
                 _mm_sll_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shlv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
@@ -6932,13 +6552,12 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn shr_u64x2(self, a: u64x2<Self>, shift: u32) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, shift: u32) -> u64x2<Sse4_2> {
                 _mm_srl_epi64(a.into(), _mm_cvtsi32_si128(shift.cast_signed())).simd_into(token)
-            }
-        );
-        kernel(self, a, shift)
+            },
+            (self, a, shift)
+        )
     }
     #[inline(always)]
     fn shrv_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
@@ -6950,38 +6569,35 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn reduce_max_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>) -> u64 {
                 let lanes: [u64; 2] = a.into();
                 lanes[0].max(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_min_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>) -> u64 {
                 let lanes: [u64; 2] = a.into();
                 lanes[0].min(lanes[1])
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_sum_u64x2(self, a: u64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>) -> u64 {
                 let sum: __m128i = a.into();
                 let sum = _mm_add_epi64(sum, _mm_srli_si128::<8>(sum));
                 let lanes: [u64; 2usize] = crate::transmute::checked_transmute_copy(&sum);
                 lanes[0]
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn reduce_product_u64x2(self, a: u64x2<Self>) -> u64 {
@@ -6990,8 +6606,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn max_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -7007,14 +6622,13 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_pd(mask),
                 );
                 _mm_castpd_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn min_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -7030,9 +6644,9 @@ impl Simd for Sse4_2 {
                     _mm_castsi128_pd(mask),
                 );
                 _mm_castpd_si128(result).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn clamp_u64x2(self, a: u64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
@@ -7044,18 +6658,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn simd_eq_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_cmpeq_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_lt_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 {
                     let sign_bit = _mm_set1_epi64x(0x8000000000000000u64.cast_signed());
@@ -7064,14 +6676,13 @@ impl Simd for Sse4_2 {
                     _mm_cmpgt_epi64(lhs_signed, rhs_signed)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn simd_le_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_xor_si128(
                     {
@@ -7083,49 +6694,45 @@ impl Simd for Sse4_2 {
                     _mm_set1_epi64x(-1),
                 )
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_unpacklo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn zip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_unpackhi_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_low_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_unpacklo_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn unzip_high_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u64x2<Sse4_2> {
                 _mm_unpackhi_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn interleave_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> (u64x2<Self>, u64x2<Self>) {
@@ -7137,8 +6744,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn select_u64x2(self, a: mask64x2<Self>, b: u64x2<Self>, c: u64x2<Self>) -> u64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask64x2<Sse4_2>,
@@ -7146,9 +6752,9 @@ impl Simd for Sse4_2 {
                 c: u64x2<Sse4_2>,
             ) -> u64x2<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn combine_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u64x4<Self> {
@@ -7159,8 +6765,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn load_four_interleaved_u64x2(self, src: &[u64; 8usize]) -> [u64x2<Self>; 4usize] {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, src: &[u64; 8usize]) -> [u64x2<Sse4_2>; 4usize] {
                 let (chunks, []) = src.as_chunks::<2usize>() else {
                     unreachable!()
@@ -7183,9 +6788,9 @@ impl Simd for Sse4_2 {
                     out2.simd_into(token),
                     out3.simd_into(token),
                 ]
-            }
-        );
-        kernel(self, src)
+            },
+            (self, src)
+        )
     }
     #[inline(always)]
     fn store_four_interleaved_u64x2(
@@ -7193,8 +6798,7 @@ impl Simd for Sse4_2 {
         vectors: [u64x2<Self>; 4usize],
         dest: &mut [u64; 8usize],
     ) -> () {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 vectors: [u64x2<Sse4_2>; 4usize],
@@ -7228,28 +6832,26 @@ impl Simd for Sse4_2 {
                     out3,
                     &mut chunks[3],
                 );
-            }
+            },
+            (self, vectors, dest)
         );
-        kernel(self, vectors, dest);
     }
     #[inline(always)]
     fn narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u32x4<Sse4_2> {
                 _mm_castps_si128(_mm_shuffle_ps::<0x88>(
                     _mm_castsi128_ps(a.into()),
                     _mm_castsi128_ps(b.into()),
                 ))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn saturating_narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>, b: u64x2<Sse4_2>) -> u32x4<Sse4_2> {
                 let a = a.into();
                 let b = b.into();
@@ -7265,9 +6867,9 @@ impl Simd for Sse4_2 {
                 let fits = _mm_cmpeq_epi32(high, zero);
                 let ones = _mm_cmpeq_epi32(zero, zero);
                 _mm_or_si128(low, _mm_xor_si128(fits, ones)).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn relaxed_narrow_u64x2(self, a: u64x2<Self>, b: u64x2<Self>) -> u32x4<Self> {
@@ -7282,8 +6884,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn cvt_f64_u64x2(self, a: u64x2<Self>) -> f64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u64x2<Sse4_2>) -> f64x2<Sse4_2> {
                 let a = a.into();
                 let low = _mm_blend_epi16::<0xcc>(a, _mm_set1_epi64x(0x4330_0000_0000_0000));
@@ -7294,25 +6895,23 @@ impl Simd for Sse4_2 {
                     _mm_set1_pd(f64::from_bits(4985484787500187648u64)),
                 );
                 _mm_add_pd(_mm_castsi128_pd(low), high).simd_into(token)
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn splat_mask64x2(self, val: bool) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, val: bool) -> mask64x2<Sse4_2> {
                 let val: i64 = if val { !0 } else { 0 };
                 _mm_set1_epi64x(val).simd_into(token)
-            }
-        );
-        kernel(self, val)
+            },
+            (self, val)
+        )
     }
     #[inline(always)]
     fn from_bitmask_mask64x2(self, bits: u64) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, bits: u64) -> mask64x2<Sse4_2> {
                 {
                     let bit_lanes = _mm_set1_epi64x(bits.cast_signed());
@@ -7320,19 +6919,18 @@ impl Simd for Sse4_2 {
                     _mm_cmpeq_epi64(_mm_and_si128(bit_lanes, bit_mask), bit_mask)
                 }
                 .simd_into(token)
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn to_bitmask_mask64x2(self, a: mask64x2<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>) -> u64 {
                 _mm_movemask_pd(_mm_castsi128_pd(a.into())) as u32 as u64
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask64x2(self, vector: i64x2<Self>) -> mask64x2<Self> {
@@ -7391,33 +6989,30 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn and_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>, b: mask64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_and_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn or_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>, b: mask64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_or_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn xor_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>, b: mask64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_xor_si128(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn not_mask64x2(self, a: mask64x2<Self>) -> mask64x2<Self> {
@@ -7442,8 +7037,7 @@ impl Simd for Sse4_2 {
         b: mask64x2<Self>,
         c: mask64x2<Self>,
     ) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 a: mask64x2<Sse4_2>,
@@ -7451,59 +7045,54 @@ impl Simd for Sse4_2 {
                 c: mask64x2<Sse4_2>,
             ) -> mask64x2<Sse4_2> {
                 _mm_blendv_epi8(c.into(), b.into(), a.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b, c)
+            },
+            (self, a, b, c)
+        )
     }
     #[inline(always)]
     fn simd_eq_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x2<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>, b: mask64x2<Sse4_2>) -> mask64x2<Sse4_2> {
                 _mm_cmpeq_epi64(a.into(), b.into()).simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn any_true_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>) -> bool {
                 _mm_movemask_pd(_mm_castsi128_pd(a.into())) as u32 != 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_true_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>) -> bool {
                 _mm_movemask_pd(_mm_castsi128_pd(a.into())) as u32 == 0b11
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn any_false_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>) -> bool {
                 _mm_movemask_pd(_mm_castsi128_pd(a.into())) as u32 != 0b11
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn all_false_mask64x2(self, a: mask64x2<Self>) -> bool {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>) -> bool {
                 _mm_movemask_pd(_mm_castsi128_pd(a.into())) as u32 == 0
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn combine_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask64x4<Self> {
@@ -7514,17 +7103,16 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn narrow_mask64x2(self, a: mask64x2<Self>, b: mask64x2<Self>) -> mask32x4<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask64x2<Sse4_2>, b: mask64x2<Sse4_2>) -> mask32x4<Sse4_2> {
                 _mm_castps_si128(_mm_shuffle_ps::<0x88>(
                     _mm_castsi128_ps(a.into()),
                     _mm_castsi128_ps(b.into()),
                 ))
                 .simd_into(token)
-            }
-        );
-        kernel(self, a, b)
+            },
+            (self, a, b)
+        )
     }
     #[inline(always)]
     fn slide_f32x8<const SHIFT: usize>(self, a: f32x8<Self>, b: f32x8<Self>) -> f32x8<Self> {
@@ -7658,8 +7246,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x32(self, a: u8x32<Self>, indices: u8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x32<Sse4_2>, indices: u8x32<Sse4_2>) -> u8x32<Sse4_2> {
                 let bytes = Bytes::to_bytes(a);
                 let (table_low, table_high) = token.split_u8x32(bytes);
@@ -7679,9 +7266,9 @@ impl Simd for Sse4_2 {
                 let output_high = token.or_u8x16(output_high_from_low, output_high_from_high);
                 let result_bytes = token.combine_u8x16(output_low, output_high);
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x32(
@@ -7710,8 +7297,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn compress_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x32<Sse4_2>,
@@ -7754,9 +7340,9 @@ impl Simd for Sse4_2 {
                     output[output_lane..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x32::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u8x32(
@@ -7765,8 +7351,7 @@ impl Simd for Sse4_2 {
         mask: mask8x32<Self>,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x32<Sse4_2>,
@@ -7835,14 +7420,13 @@ impl Simd for Sse4_2 {
                     output[16..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x32::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x32(self, values: u8x32<Self>, mask: mask8x32<Self>) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x32<Sse4_2>,
@@ -7889,9 +7473,9 @@ impl Simd for Sse4_2 {
                     output[16..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x32::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u8x32(
@@ -7900,8 +7484,7 @@ impl Simd for Sse4_2 {
         mask: mask8x32<Self>,
         merge: u8x32<Self>,
     ) -> u8x32<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x32<Sse4_2>,
@@ -7949,9 +7532,9 @@ impl Simd for Sse4_2 {
                     output[16..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x32::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn combine_u8x32(self, a: u8x32<Self>, b: u8x32<Self>) -> u8x64<Self> {
@@ -8122,16 +7705,15 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn to_bitmask_mask16x16(self, a: mask16x16<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x16<Sse4_2>) -> u64 {
                 {
                     let packed = _mm_packs_epi16(a.val.0[0], a.val.0[1]);
                     _mm_movemask_epi8(packed) as u32 as u64
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask16x16(self, vector: i16x16<Self>) -> mask16x16<Self> {
@@ -8694,8 +8276,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn swizzle_dyn_precise_u8x64(self, a: u8x64<Self>, indices: u8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: u8x64<Sse4_2>, indices: u8x64<Sse4_2>) -> u8x64<Sse4_2> {
                 let bytes = Bytes::to_bytes(a);
                 let (table_low, table_high) = token.split_u8x64(bytes);
@@ -8715,9 +8296,9 @@ impl Simd for Sse4_2 {
                 let output_high = token.or_u8x32(output_high_from_low, output_high_from_high);
                 let result_bytes = token.combine_u8x32(output_low, output_high);
                 Bytes::from_bytes(result_bytes)
-            }
-        );
-        kernel(self, a, indices)
+            },
+            (self, a, indices)
+        )
     }
     #[inline(always)]
     fn concat_swizzle_dyn_u8x64(
@@ -8746,8 +8327,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn compress_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x64<Sse4_2>,
@@ -8824,9 +8404,9 @@ impl Simd for Sse4_2 {
                     output[output_lane..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x64::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn compress_merge_u8x64(
@@ -8835,8 +8415,7 @@ impl Simd for Sse4_2 {
         mask: mask8x64<Self>,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x64<Sse4_2>,
@@ -8963,14 +8542,13 @@ impl Simd for Sse4_2 {
                     output[48..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x64::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn expand_u8x64(self, values: u8x64<Self>, mask: mask8x64<Self>) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x64<Sse4_2>,
@@ -9055,9 +8633,9 @@ impl Simd for Sse4_2 {
                     output[48..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x64::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask)
+            },
+            (self, values, mask)
+        )
     }
     #[inline(always)]
     fn expand_merge_u8x64(
@@ -9066,8 +8644,7 @@ impl Simd for Sse4_2 {
         mask: mask8x64<Self>,
         merge: u8x64<Self>,
     ) -> u8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(
                 token: Sse4_2,
                 values: u8x64<Sse4_2>,
@@ -9153,9 +8730,9 @@ impl Simd for Sse4_2 {
                     output[48..].first_chunk_mut::<16>().unwrap(),
                 );
                 u8x64::simd_from(token, output)
-            }
-        );
-        kernel(self, values, mask, merge)
+            },
+            (self, values, mask, merge)
+        )
     }
     #[inline(always)]
     fn split_u8x64(self, a: u8x64<Self>) -> (u8x32<Self>, u8x32<Self>) {
@@ -9172,8 +8749,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn from_bitmask_mask8x64(self, bits: u64) -> mask8x64<Self> {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, bits: u64) -> mask8x64<Sse4_2> {
                 {
                     let bit_bytes = _mm_set1_epi64x(bits.cast_signed());
@@ -9213,9 +8789,9 @@ impl Simd for Sse4_2 {
                         simd: token,
                     }
                 }
-            }
-        );
-        kernel(self, bits)
+            },
+            (self, bits)
+        )
     }
     #[inline(always)]
     fn from_vector_mask8x64(self, vector: i8x64<Self>) -> mask8x64<Self> {
@@ -9345,8 +8921,7 @@ impl Simd for Sse4_2 {
     }
     #[inline(always)]
     fn to_bitmask_mask16x32(self, a: mask16x32<Self>) -> u64 {
-        crate::kernel!(
-            #[inline(always)]
+        crate::kernel_call!(
             fn kernel(token: Sse4_2, a: mask16x32<Sse4_2>) -> u64 {
                 {
                     let lo = _mm_packs_epi16(a.val.0[0], a.val.0[1]);
@@ -9355,9 +8930,9 @@ impl Simd for Sse4_2 {
                     let hi = _mm_movemask_epi8(hi) as u32 as u64;
                     lo | (hi << 16usize)
                 }
-            }
-        );
-        kernel(self, a)
+            },
+            (self, a)
+        )
     }
     #[inline(always)]
     fn from_vector_mask16x32(self, vector: i16x32<Self>) -> mask16x32<Self> {

@@ -202,7 +202,6 @@ pub(crate) struct Op {
 
 struct SimdTraitSigParts {
     const_params: TokenStream,
-    const_args: TokenStream,
     arg_names: Vec<Ident>,
     arg_tys: Vec<TokenStream>,
     ret: TokenStream,
@@ -291,27 +290,23 @@ impl Op {
         let token = Ident::new("token", Span::call_site());
         let kernel_body = body(&token);
         let sig = self.simd_trait_sig_parts(vec_ty, quote! { #level });
-        let const_params = &sig.const_params;
-        let const_args = &sig.const_args;
         let arg_decls = sig.arg_decls();
         let call_args = &sig.arg_names;
         let ret = &sig.ret;
-        let kernel_call = if matches!(self.sig, OpSig::StoreInterleaved { .. }) {
-            quote! { kernel #const_args(self #(, #call_args)*); }
+        let semi = if matches!(self.sig, OpSig::StoreInterleaved { .. }) {
+            quote! { ; }
         } else {
-            quote! { kernel #const_args(self #(, #call_args)*) }
+            quote! {}
         };
 
         quote! {
             #method_sig {
-                crate::kernel!(
-                    #[inline(always)]
-                    fn kernel #const_params(#token: #level #(, #arg_decls)*) -> #ret {
+                crate::kernel_call!(
+                    fn kernel(#token: #level #(, #arg_decls)*) -> #ret {
                         #kernel_body
-                    }
-                );
-
-                #kernel_call
+                    },
+                    (self #(, #call_args)*)
+                ) #semi
             }
         }
     }
@@ -325,12 +320,10 @@ impl Op {
             .map(|n| Ident::new(n, Span::call_site()))
             .collect::<Vec<_>>();
         let vec = quote! { #ty<#simd_ty> };
-        let (const_params, const_args) = match self.sig {
-            OpSig::Slide { .. } => (quote! { <const SHIFT: usize> }, quote! { ::<SHIFT> }),
-            OpSig::RotateElements { .. } => {
-                (quote! { <const OFFSET: usize> }, quote! { ::<OFFSET> })
-            }
-            _ => (TokenStream::new(), TokenStream::new()),
+        let const_params = match self.sig {
+            OpSig::Slide { .. } => quote! { <const SHIFT: usize> },
+            OpSig::RotateElements { .. } => quote! { <const OFFSET: usize> },
+            _ => TokenStream::new(),
         };
 
         let (arg_tys, ret) = match &self.sig {
@@ -460,7 +453,6 @@ impl Op {
 
         SimdTraitSigParts {
             const_params,
-            const_args,
             arg_names,
             arg_tys,
             ret,

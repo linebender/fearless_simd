@@ -840,8 +840,7 @@ pub(crate) fn generic_op(op: &Op, ty: &VecType) -> TokenStream {
     }
 }
 
-pub(crate) type CompactMergeSwizzle =
-    fn(&VecType, &TokenStream, &TokenStream, &TokenStream) -> TokenStream;
+pub(crate) type CompactMergeSwizzle = fn(&VecType, &Ident, &Ident, &Ident) -> TokenStream;
 
 /// Compact whole elements with one table lookup and one native 128-bit byte shuffle.
 fn compact_128_body(
@@ -876,11 +875,15 @@ fn compact_128_body(
     } else if let Some(merge_swizzle) = merge_swizzle {
         let result = merge_swizzle(
             &ty.bytes_ty(),
-            &quote! { Bytes::to_bytes(values) },
-            &quote! { control },
-            &quote! { Bytes::to_bytes(merge) },
+            &format_ident!("values"),
+            &format_ident!("control"),
+            &format_ident!("merge"),
         );
-        quote! { Bytes::from_bytes(#result) }
+        quote! {
+            let values = Bytes::to_bytes(values);
+            let merge = Bytes::to_bytes(merge);
+            Bytes::from_bytes(#result)
+        }
     } else if expand {
         let select = generic_op_name("select", ty);
         quote! {
@@ -987,9 +990,9 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 if let Some(merge_swizzle) = options.merge_swizzle {
                     merge_swizzle(
                         ty,
-                        &quote! { values },
-                        &quote! { control },
-                        &quote! { merge },
+                        &format_ident!("values"),
+                        &format_ident!("control"),
+                        &format_ident!("merge"),
                     )
                 } else {
                     quote! {
@@ -1150,9 +1153,9 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 if let Some(merge_swizzle) = options.merge_swizzle {
                     merge_swizzle(
                         ty,
-                        &quote! { values },
-                        &quote! { control },
-                        &quote! { merge },
+                        &format_ident!("values"),
+                        &format_ident!("control"),
+                        &format_ident!("merge"),
                     )
                 } else {
                     quote! {
@@ -1200,9 +1203,9 @@ pub(crate) fn composed_compact_op(op: Op, ty: &VecType, options: CompactOptions)
                 if let Some(merge_swizzle) = options.merge_swizzle {
                     merge_swizzle(
                         ty,
-                        &quote! { values },
-                        &quote! { control },
-                        &quote! { merge },
+                        &format_ident!("values"),
+                        &format_ident!("control"),
+                        &format_ident!("merge"),
                     )
                 } else {
                     quote! {

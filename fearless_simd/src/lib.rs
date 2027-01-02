@@ -239,6 +239,9 @@ mod support;
 mod traits;
 mod transmute;
 
+#[allow(unused_imports, reason = "WASM targets never use the macro")]
+pub(crate) use kernel_macros::kernel_call;
+
 pub use generated::*;
 pub use traits::*;
 
