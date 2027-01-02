@@ -469,6 +469,7 @@ macro_rules! __fearless_simd_kernel_impl {
 
 /// Internal version of `kernel!` which immediately calls the defined kernel
 /// function and returns the result. This allows for more efficient code gen.
+#[allow(unused_macros, reason = "WASM targets never use the macro")]
 macro_rules! kernel_call {
     (
         fn $name:ident(
