@@ -31,6 +31,23 @@ pub struct Aligned256<T>(pub T);
 /// Wrapper for internal native vector types that gives them 512-bit alignment.
 pub struct Aligned512<T>(pub T);
 
+/// Compile-time assertion that a public SIMD type has the same size and alignment as
+/// its inner value field, with that field stored at offset zero.
+pub(crate) const fn assert_simd_layout<Outer, Inner>(val_offset: usize) {
+    assert!(
+        core::mem::size_of::<Outer>() == core::mem::size_of::<Inner>(),
+        "SIMD type size must match its inner value field"
+    );
+    assert!(
+        core::mem::align_of::<Outer>() == core::mem::align_of::<Inner>(),
+        "SIMD type alignment must match its inner value field"
+    );
+    assert!(
+        val_offset == 0,
+        "SIMD type's inner value field must be at offset zero"
+    );
+}
+
 /// The actual `Debug` implementation for all `SimdBase` types. This only needs to be monomorphized once per element
 /// type, rather than once per vector type.
 #[inline(never)]

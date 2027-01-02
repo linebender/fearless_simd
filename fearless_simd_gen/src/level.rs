@@ -94,8 +94,10 @@ pub(crate) trait Level {
     }
 
     fn impl_arch_types(&self) -> TokenStream {
+        let level_tok = self.token();
         let mut assoc_types = vec![];
         let mut mask_array_conversions = vec![];
+        let mut layout_assertions = vec![];
         for vec_ty in SIMD_TYPES {
             let ty_ident = vec_ty.rust();
             let wrapper_ty = self.arch_storage_ty(vec_ty);
@@ -105,14 +107,20 @@ pub(crate) trait Level {
             if let Some(conversion) = self.custom_mask_array_conversion(vec_ty) {
                 mask_array_conversions.push(conversion);
             }
+            layout_assertions.push(quote! {
+                const _: () = crate::support::assert_simd_layout::<
+                    #ty_ident<#level_tok>,
+                    <#level_tok as ArchTypes>::#ty_ident,
+                >(core::mem::offset_of!(#ty_ident<#level_tok>, val));
+            });
         }
-        let level_tok = self.token();
 
         quote! {
             impl ArchTypes for #level_tok {
                 #( #assoc_types )*
                 #( #mask_array_conversions )*
             }
+            #( #layout_assertions )*
         }
     }
 

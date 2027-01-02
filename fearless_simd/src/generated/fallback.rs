@@ -86,6 +86,144 @@ impl ArchTypes for Fallback {
     type u64x8 = crate::support::Aligned512<[u64; 8usize]>;
     type mask64x8 = crate::support::Aligned512<[i64; 8usize]>;
 }
+const _: () = crate::support::assert_simd_layout::<f32x4<Fallback>, <Fallback as ArchTypes>::f32x4>(
+    core::mem::offset_of!(f32x4<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<i8x16<Fallback>, <Fallback as ArchTypes>::i8x16>(
+    core::mem::offset_of!(i8x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u8x16<Fallback>, <Fallback as ArchTypes>::u8x16>(
+    core::mem::offset_of!(u8x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask8x16<Fallback>,
+    <Fallback as ArchTypes>::mask8x16,
+>(core::mem::offset_of!(mask8x16<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<i16x8<Fallback>, <Fallback as ArchTypes>::i16x8>(
+    core::mem::offset_of!(i16x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u16x8<Fallback>, <Fallback as ArchTypes>::u16x8>(
+    core::mem::offset_of!(u16x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask16x8<Fallback>,
+    <Fallback as ArchTypes>::mask16x8,
+>(core::mem::offset_of!(mask16x8<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<i32x4<Fallback>, <Fallback as ArchTypes>::i32x4>(
+    core::mem::offset_of!(i32x4<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u32x4<Fallback>, <Fallback as ArchTypes>::u32x4>(
+    core::mem::offset_of!(u32x4<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask32x4<Fallback>,
+    <Fallback as ArchTypes>::mask32x4,
+>(core::mem::offset_of!(mask32x4<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<f64x2<Fallback>, <Fallback as ArchTypes>::f64x2>(
+    core::mem::offset_of!(f64x2<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<i64x2<Fallback>, <Fallback as ArchTypes>::i64x2>(
+    core::mem::offset_of!(i64x2<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u64x2<Fallback>, <Fallback as ArchTypes>::u64x2>(
+    core::mem::offset_of!(u64x2<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask64x2<Fallback>,
+    <Fallback as ArchTypes>::mask64x2,
+>(core::mem::offset_of!(mask64x2<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<f32x8<Fallback>, <Fallback as ArchTypes>::f32x8>(
+    core::mem::offset_of!(f32x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<i8x32<Fallback>, <Fallback as ArchTypes>::i8x32>(
+    core::mem::offset_of!(i8x32<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u8x32<Fallback>, <Fallback as ArchTypes>::u8x32>(
+    core::mem::offset_of!(u8x32<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask8x32<Fallback>,
+    <Fallback as ArchTypes>::mask8x32,
+>(core::mem::offset_of!(mask8x32<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<i16x16<Fallback>, <Fallback as ArchTypes>::i16x16>(
+    core::mem::offset_of!(i16x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u16x16<Fallback>, <Fallback as ArchTypes>::u16x16>(
+    core::mem::offset_of!(u16x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask16x16<Fallback>,
+    <Fallback as ArchTypes>::mask16x16,
+>(core::mem::offset_of!(mask16x16<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<i32x8<Fallback>, <Fallback as ArchTypes>::i32x8>(
+    core::mem::offset_of!(i32x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u32x8<Fallback>, <Fallback as ArchTypes>::u32x8>(
+    core::mem::offset_of!(u32x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask32x8<Fallback>,
+    <Fallback as ArchTypes>::mask32x8,
+>(core::mem::offset_of!(mask32x8<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<f64x4<Fallback>, <Fallback as ArchTypes>::f64x4>(
+    core::mem::offset_of!(f64x4<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<i64x4<Fallback>, <Fallback as ArchTypes>::i64x4>(
+    core::mem::offset_of!(i64x4<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u64x4<Fallback>, <Fallback as ArchTypes>::u64x4>(
+    core::mem::offset_of!(u64x4<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask64x4<Fallback>,
+    <Fallback as ArchTypes>::mask64x4,
+>(core::mem::offset_of!(mask64x4<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<f32x16<Fallback>, <Fallback as ArchTypes>::f32x16>(
+    core::mem::offset_of!(f32x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<i8x64<Fallback>, <Fallback as ArchTypes>::i8x64>(
+    core::mem::offset_of!(i8x64<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u8x64<Fallback>, <Fallback as ArchTypes>::u8x64>(
+    core::mem::offset_of!(u8x64<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask8x64<Fallback>,
+    <Fallback as ArchTypes>::mask8x64,
+>(core::mem::offset_of!(mask8x64<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<i16x32<Fallback>, <Fallback as ArchTypes>::i16x32>(
+    core::mem::offset_of!(i16x32<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u16x32<Fallback>, <Fallback as ArchTypes>::u16x32>(
+    core::mem::offset_of!(u16x32<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask16x32<Fallback>,
+    <Fallback as ArchTypes>::mask16x32,
+>(core::mem::offset_of!(mask16x32<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<i32x16<Fallback>, <Fallback as ArchTypes>::i32x16>(
+    core::mem::offset_of!(i32x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u32x16<Fallback>, <Fallback as ArchTypes>::u32x16>(
+    core::mem::offset_of!(u32x16<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask32x16<Fallback>,
+    <Fallback as ArchTypes>::mask32x16,
+>(core::mem::offset_of!(mask32x16<Fallback>, val));
+const _: () = crate::support::assert_simd_layout::<f64x8<Fallback>, <Fallback as ArchTypes>::f64x8>(
+    core::mem::offset_of!(f64x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<i64x8<Fallback>, <Fallback as ArchTypes>::i64x8>(
+    core::mem::offset_of!(i64x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<u64x8<Fallback>, <Fallback as ArchTypes>::u64x8>(
+    core::mem::offset_of!(u64x8<Fallback>, val),
+);
+const _: () = crate::support::assert_simd_layout::<
+    mask64x8<Fallback>,
+    <Fallback as ArchTypes>::mask64x8,
+>(core::mem::offset_of!(mask64x8<Fallback>, val));
 impl Simd for Fallback {
     type f32s = f32x4<Self>;
     type f64s = f64x2<Self>;
