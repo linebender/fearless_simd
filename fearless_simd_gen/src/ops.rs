@@ -202,7 +202,6 @@ pub(crate) struct Op {
 
 struct SimdTraitSigParts {
     const_params: TokenStream,
-    const_args: TokenStream,
     arg_names: Vec<Ident>,
     arg_tys: Vec<TokenStream>,
     ret: TokenStream,
@@ -321,12 +320,10 @@ impl Op {
             .map(|n| Ident::new(n, Span::call_site()))
             .collect::<Vec<_>>();
         let vec = quote! { #ty<#simd_ty> };
-        let (const_params, const_args) = match self.sig {
-            OpSig::Slide { .. } => (quote! { <const SHIFT: usize> }, quote! { ::<SHIFT> }),
-            OpSig::RotateElements { .. } => {
-                (quote! { <const OFFSET: usize> }, quote! { ::<OFFSET> })
-            }
-            _ => (TokenStream::new(), TokenStream::new()),
+        let const_params = match self.sig {
+            OpSig::Slide { .. } => quote! { <const SHIFT: usize> },
+            OpSig::RotateElements { .. } => quote! { <const OFFSET: usize> },
+            _ => TokenStream::new(),
         };
 
         let (arg_tys, ret) = match &self.sig {
@@ -456,7 +453,6 @@ impl Op {
 
         SimdTraitSigParts {
             const_params,
-            const_args,
             arg_names,
             arg_tys,
             ret,
