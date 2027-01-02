@@ -42,3 +42,7 @@ workspace = true
 
 [dependencies]
 libm = { version = "0.2.15", optional = true }
+
+# temporary semver-checks workaround
+[package.metadata.cargo-semver-checks.lints]
+repr_c_removed = "warn"

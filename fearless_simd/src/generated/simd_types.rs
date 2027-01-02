@@ -17,7 +17,7 @@ impl<S: Simd> ExtractToken for f32x4<S> {
 }
 #[doc = "A SIMD vector of 4 [`f32`] elements.\n\nThis type's memory layout is identical to that of [`[f32; 4]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, f32x4};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = f32x4::splat(simd, 1.0);\n    let b = f32x4::simd_from(simd, 1.0);\n\n    // From a slice:\n    let c = f32x4::from_slice(simd, &[1.0, 2.0, 3.0, 4.0]);\n\n    // From an array:\n    let d = f32x4::simd_from(simd, [1.0, 2.0, 3.0, 4.0]);\n\n    // From an element-wise function:\n    let e = f32x4::from_fn(simd, |i| i as f32);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct f32x4<S: Simd> {
     pub(crate) val: S::f32x4,
     pub simd: S,
@@ -455,7 +455,7 @@ impl<S: Simd> ExtractToken for i8x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`i8`] elements.\n\nThis type's memory layout is identical to that of [`[i8; 16]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i8x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i8x16::splat(simd, 1);\n    let b = i8x16::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i8x16::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an array:\n    let d = i8x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an element-wise function:\n    let e = i8x16::from_fn(simd, |i| i as i8);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct i8x16<S: Simd> {
     pub(crate) val: S::i8x16,
     pub simd: S,
@@ -852,7 +852,7 @@ impl<S: Simd> ExtractToken for u8x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`u8`] elements.\n\nThis type's memory layout is identical to that of [`[u8; 16]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u8x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u8x16::splat(simd, 1);\n    let b = u8x16::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u8x16::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an array:\n    let d = u8x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an element-wise function:\n    let e = u8x16::from_fn(simd, |i| i as u8);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct u8x16<S: Simd> {
     pub(crate) val: S::u8x16,
     pub simd: S,
@@ -1392,7 +1392,7 @@ impl<S: Simd> ExtractToken for i16x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`i16`] elements.\n\nThis type's memory layout is identical to that of [`[i16; 8]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i16x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i16x8::splat(simd, 1);\n    let b = i16x8::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i16x8::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an array:\n    let d = i16x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an element-wise function:\n    let e = i16x8::from_fn(simd, |i| i as i16);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct i16x8<S: Simd> {
     pub(crate) val: S::i16x8,
     pub simd: S,
@@ -1796,7 +1796,7 @@ impl<S: Simd> ExtractToken for u16x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`u16`] elements.\n\nThis type's memory layout is identical to that of [`[u16; 8]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u16x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u16x8::splat(simd, 1);\n    let b = u16x8::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u16x8::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an array:\n    let d = u16x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an element-wise function:\n    let e = u16x8::from_fn(simd, |i| i as u16);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct u16x8<S: Simd> {
     pub(crate) val: S::u16x8,
     pub simd: S,
@@ -2350,7 +2350,7 @@ impl<S: Simd> ExtractToken for i32x4<S> {
 }
 #[doc = "A SIMD vector of 4 [`i32`] elements.\n\nThis type's memory layout is identical to that of [`[i32; 4]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i32x4};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i32x4::splat(simd, 1);\n    let b = i32x4::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i32x4::from_slice(simd, &[1, 2, 3, 4]);\n\n    // From an array:\n    let d = i32x4::simd_from(simd, [1, 2, 3, 4]);\n\n    // From an element-wise function:\n    let e = i32x4::from_fn(simd, |i| i as i32);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct i32x4<S: Simd> {
     pub(crate) val: S::i32x4,
     pub simd: S,
@@ -2754,7 +2754,7 @@ impl<S: Simd> ExtractToken for u32x4<S> {
 }
 #[doc = "A SIMD vector of 4 [`u32`] elements.\n\nThis type's memory layout is identical to that of [`[u32; 4]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u32x4};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u32x4::splat(simd, 1);\n    let b = u32x4::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u32x4::from_slice(simd, &[1, 2, 3, 4]);\n\n    // From an array:\n    let d = u32x4::simd_from(simd, [1, 2, 3, 4]);\n\n    // From an element-wise function:\n    let e = u32x4::from_fn(simd, |i| i as u32);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct u32x4<S: Simd> {
     pub(crate) val: S::u32x4,
     pub simd: S,
@@ -3301,7 +3301,7 @@ impl<S: Simd> ExtractToken for f64x2<S> {
 }
 #[doc = "A SIMD vector of 2 [`f64`] elements.\n\nThis type's memory layout is identical to that of [`[f64; 2]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, f64x2};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = f64x2::splat(simd, 1.0);\n    let b = f64x2::simd_from(simd, 1.0);\n\n    // From a slice:\n    let c = f64x2::from_slice(simd, &[1.0, 2.0]);\n\n    // From an array:\n    let d = f64x2::simd_from(simd, [1.0, 2.0]);\n\n    // From an element-wise function:\n    let e = f64x2::from_fn(simd, |i| i as f64);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct f64x2<S: Simd> {
     pub(crate) val: S::f64x2,
     pub simd: S,
@@ -3747,7 +3747,7 @@ impl<S: Simd> ExtractToken for i64x2<S> {
 }
 #[doc = "A SIMD vector of 2 [`i64`] elements.\n\nThis type's memory layout is identical to that of [`[i64; 2]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i64x2};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i64x2::splat(simd, 1);\n    let b = i64x2::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i64x2::from_slice(simd, &[1, 2]);\n\n    // From an array:\n    let d = i64x2::simd_from(simd, [1, 2]);\n\n    // From an element-wise function:\n    let e = i64x2::from_fn(simd, |i| i as i64);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct i64x2<S: Simd> {
     pub(crate) val: S::i64x2,
     pub simd: S,
@@ -4125,7 +4125,7 @@ impl<S: Simd> ExtractToken for u64x2<S> {
 }
 #[doc = "A SIMD vector of 2 [`u64`] elements.\n\nThis type's memory layout is identical to that of [`[u64; 2]`](prim@array), except that it is aligned to 16 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u64x2};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u64x2::splat(simd, 1);\n    let b = u64x2::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u64x2::from_slice(simd, &[1, 2]);\n\n    // From an array:\n    let d = u64x2::simd_from(simd, [1, 2]);\n\n    // From an element-wise function:\n    let e = u64x2::from_fn(simd, |i| i as u64);\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(16))]
+#[repr(align(16))]
 pub struct u64x2<S: Simd> {
     pub(crate) val: S::u64x2,
     pub simd: S,
@@ -4632,7 +4632,7 @@ impl<S: Simd> ExtractToken for f32x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`f32`] elements.\n\nThis type's memory layout is identical to that of [`[f32; 8]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, f32x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = f32x8::splat(simd, 1.0);\n    let b = f32x8::simd_from(simd, 1.0);\n\n    // From a slice:\n    let c = f32x8::from_slice(simd, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]);\n\n    // From an array:\n    let d = f32x8::simd_from(simd, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]);\n\n    // From an element-wise function:\n    let e = f32x8::from_fn(simd, |i| i as f32);\n    # use fearless_simd::f32x4;\n    // From `Self::Block`:\n    let f = f32x8::block_splat(f32x4::simd_from(simd, [1.0, 2.0, 3.0, 4.0]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct f32x8<S: Simd> {
     pub(crate) val: S::f32x8,
     pub simd: S,
@@ -5077,7 +5077,7 @@ impl<S: Simd> ExtractToken for i8x32<S> {
 }
 #[doc = "A SIMD vector of 32 [`i8`] elements.\n\nThis type's memory layout is identical to that of [`[i8; 32]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i8x32};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i8x32::splat(simd, 1);\n    let b = i8x32::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i8x32::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an array:\n    let d = i8x32::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an element-wise function:\n    let e = i8x32::from_fn(simd, |i| i as i8);\n    # use fearless_simd::i8x16;\n    // From `Self::Block`:\n    let f = i8x32::block_splat(i8x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct i8x32<S: Simd> {
     pub(crate) val: S::i8x32,
     pub simd: S,
@@ -5485,7 +5485,7 @@ impl<S: Simd> ExtractToken for u8x32<S> {
 }
 #[doc = "A SIMD vector of 32 [`u8`] elements.\n\nThis type's memory layout is identical to that of [`[u8; 32]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u8x32};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u8x32::splat(simd, 1);\n    let b = u8x32::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u8x32::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an array:\n    let d = u8x32::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an element-wise function:\n    let e = u8x32::from_fn(simd, |i| i as u8);\n    # use fearless_simd::u8x16;\n    // From `Self::Block`:\n    let f = u8x32::block_splat(u8x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct u8x32<S: Simd> {
     pub(crate) val: S::u8x32,
     pub simd: S,
@@ -6029,7 +6029,7 @@ impl<S: Simd> ExtractToken for i16x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`i16`] elements.\n\nThis type's memory layout is identical to that of [`[i16; 16]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i16x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i16x16::splat(simd, 1);\n    let b = i16x16::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i16x16::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an array:\n    let d = i16x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an element-wise function:\n    let e = i16x16::from_fn(simd, |i| i as i16);\n    # use fearless_simd::i16x8;\n    // From `Self::Block`:\n    let f = i16x16::block_splat(i16x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct i16x16<S: Simd> {
     pub(crate) val: S::i16x16,
     pub simd: S,
@@ -6439,7 +6439,7 @@ impl<S: Simd> ExtractToken for u16x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`u16`] elements.\n\nThis type's memory layout is identical to that of [`[u16; 16]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u16x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u16x16::splat(simd, 1);\n    let b = u16x16::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u16x16::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an array:\n    let d = u16x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an element-wise function:\n    let e = u16x16::from_fn(simd, |i| i as u16);\n    # use fearless_simd::u16x8;\n    // From `Self::Block`:\n    let f = u16x16::block_splat(u16x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct u16x16<S: Simd> {
     pub(crate) val: S::u16x16,
     pub simd: S,
@@ -6999,7 +6999,7 @@ impl<S: Simd> ExtractToken for i32x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`i32`] elements.\n\nThis type's memory layout is identical to that of [`[i32; 8]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i32x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i32x8::splat(simd, 1);\n    let b = i32x8::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i32x8::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an array:\n    let d = i32x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an element-wise function:\n    let e = i32x8::from_fn(simd, |i| i as i32);\n    # use fearless_simd::i32x4;\n    // From `Self::Block`:\n    let f = i32x8::block_splat(i32x4::simd_from(simd, [1, 2, 3, 4]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct i32x8<S: Simd> {
     pub(crate) val: S::i32x8,
     pub simd: S,
@@ -7410,7 +7410,7 @@ impl<S: Simd> ExtractToken for u32x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`u32`] elements.\n\nThis type's memory layout is identical to that of [`[u32; 8]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u32x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u32x8::splat(simd, 1);\n    let b = u32x8::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u32x8::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an array:\n    let d = u32x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an element-wise function:\n    let e = u32x8::from_fn(simd, |i| i as u32);\n    # use fearless_simd::u32x4;\n    // From `Self::Block`:\n    let f = u32x8::block_splat(u32x4::simd_from(simd, [1, 2, 3, 4]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct u32x8<S: Simd> {
     pub(crate) val: S::u32x8,
     pub simd: S,
@@ -7971,7 +7971,7 @@ impl<S: Simd> ExtractToken for f64x4<S> {
 }
 #[doc = "A SIMD vector of 4 [`f64`] elements.\n\nThis type's memory layout is identical to that of [`[f64; 4]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, f64x4};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = f64x4::splat(simd, 1.0);\n    let b = f64x4::simd_from(simd, 1.0);\n\n    // From a slice:\n    let c = f64x4::from_slice(simd, &[1.0, 2.0, 3.0, 4.0]);\n\n    // From an array:\n    let d = f64x4::simd_from(simd, [1.0, 2.0, 3.0, 4.0]);\n\n    // From an element-wise function:\n    let e = f64x4::from_fn(simd, |i| i as f64);\n    # use fearless_simd::f64x2;\n    // From `Self::Block`:\n    let f = f64x4::block_splat(f64x2::simd_from(simd, [1.0, 2.0]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct f64x4<S: Simd> {
     pub(crate) val: S::f64x4,
     pub simd: S,
@@ -8412,7 +8412,7 @@ impl<S: Simd> ExtractToken for i64x4<S> {
 }
 #[doc = "A SIMD vector of 4 [`i64`] elements.\n\nThis type's memory layout is identical to that of [`[i64; 4]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i64x4};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i64x4::splat(simd, 1);\n    let b = i64x4::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i64x4::from_slice(simd, &[1, 2, 3, 4]);\n\n    // From an array:\n    let d = i64x4::simd_from(simd, [1, 2, 3, 4]);\n\n    // From an element-wise function:\n    let e = i64x4::from_fn(simd, |i| i as i64);\n    # use fearless_simd::i64x2;\n    // From `Self::Block`:\n    let f = i64x4::block_splat(i64x2::simd_from(simd, [1, 2]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct i64x4<S: Simd> {
     pub(crate) val: S::i64x4,
     pub simd: S,
@@ -8785,7 +8785,7 @@ impl<S: Simd> ExtractToken for u64x4<S> {
 }
 #[doc = "A SIMD vector of 4 [`u64`] elements.\n\nThis type's memory layout is identical to that of [`[u64; 4]`](prim@array), except that it is aligned to 32 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u64x4};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u64x4::splat(simd, 1);\n    let b = u64x4::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u64x4::from_slice(simd, &[1, 2, 3, 4]);\n\n    // From an array:\n    let d = u64x4::simd_from(simd, [1, 2, 3, 4]);\n\n    // From an element-wise function:\n    let e = u64x4::from_fn(simd, |i| i as u64);\n    # use fearless_simd::u64x2;\n    // From `Self::Block`:\n    let f = u64x4::block_splat(u64x2::simd_from(simd, [1, 2]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[repr(align(32))]
 pub struct u64x4<S: Simd> {
     pub(crate) val: S::u64x4,
     pub simd: S,
@@ -9294,7 +9294,7 @@ impl<S: Simd> ExtractToken for f32x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`f32`] elements.\n\nThis type's memory layout is identical to that of [`[f32; 16]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, f32x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = f32x16::splat(simd, 1.0);\n    let b = f32x16::simd_from(simd, 1.0);\n\n    // From a slice:\n    let c = f32x16::from_slice(simd, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0]);\n\n    // From an array:\n    let d = f32x16::simd_from(simd, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0]);\n\n    // From an element-wise function:\n    let e = f32x16::from_fn(simd, |i| i as f32);\n    # use fearless_simd::f32x4;\n    // From `Self::Block`:\n    let f = f32x16::block_splat(f32x4::simd_from(simd, [1.0, 2.0, 3.0, 4.0]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct f32x16<S: Simd> {
     pub(crate) val: S::f32x16,
     pub simd: S,
@@ -9742,7 +9742,7 @@ impl<S: Simd> ExtractToken for i8x64<S> {
 }
 #[doc = "A SIMD vector of 64 [`i8`] elements.\n\nThis type's memory layout is identical to that of [`[i8; 64]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i8x64};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i8x64::splat(simd, 1);\n    let b = i8x64::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i8x64::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]);\n\n    // From an array:\n    let d = i8x64::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]);\n\n    // From an element-wise function:\n    let e = i8x64::from_fn(simd, |i| i as i8);\n    # use fearless_simd::i8x16;\n    // From `Self::Block`:\n    let f = i8x64::block_splat(i8x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct i8x64<S: Simd> {
     pub(crate) val: S::i8x64,
     pub simd: S,
@@ -10176,7 +10176,7 @@ impl<S: Simd> ExtractToken for u8x64<S> {
 }
 #[doc = "A SIMD vector of 64 [`u8`] elements.\n\nThis type's memory layout is identical to that of [`[u8; 64]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u8x64};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u8x64::splat(simd, 1);\n    let b = u8x64::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u8x64::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]);\n\n    // From an array:\n    let d = u8x64::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]);\n\n    // From an element-wise function:\n    let e = u8x64::from_fn(simd, |i| i as u8);\n    # use fearless_simd::u8x16;\n    // From `Self::Block`:\n    let f = u8x64::block_splat(u8x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct u8x64<S: Simd> {
     pub(crate) val: S::u8x64,
     pub simd: S,
@@ -10739,7 +10739,7 @@ impl<S: Simd> ExtractToken for i16x32<S> {
 }
 #[doc = "A SIMD vector of 32 [`i16`] elements.\n\nThis type's memory layout is identical to that of [`[i16; 32]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i16x32};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i16x32::splat(simd, 1);\n    let b = i16x32::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i16x32::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an array:\n    let d = i16x32::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an element-wise function:\n    let e = i16x32::from_fn(simd, |i| i as i16);\n    # use fearless_simd::i16x8;\n    // From `Self::Block`:\n    let f = i16x32::block_splat(i16x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct i16x32<S: Simd> {
     pub(crate) val: S::i16x32,
     pub simd: S,
@@ -11159,7 +11159,7 @@ impl<S: Simd> ExtractToken for u16x32<S> {
 }
 #[doc = "A SIMD vector of 32 [`u16`] elements.\n\nThis type's memory layout is identical to that of [`[u16; 32]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u16x32};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u16x32::splat(simd, 1);\n    let b = u16x32::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u16x32::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an array:\n    let d = u16x32::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]);\n\n    // From an element-wise function:\n    let e = u16x32::from_fn(simd, |i| i as u16);\n    # use fearless_simd::u16x8;\n    // From `Self::Block`:\n    let f = u16x32::block_splat(u16x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct u16x32<S: Simd> {
     pub(crate) val: S::u16x32,
     pub simd: S,
@@ -11722,7 +11722,7 @@ impl<S: Simd> ExtractToken for i32x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`i32`] elements.\n\nThis type's memory layout is identical to that of [`[i32; 16]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i32x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i32x16::splat(simd, 1);\n    let b = i32x16::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i32x16::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an array:\n    let d = i32x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an element-wise function:\n    let e = i32x16::from_fn(simd, |i| i as i32);\n    # use fearless_simd::i32x4;\n    // From `Self::Block`:\n    let f = i32x16::block_splat(i32x4::simd_from(simd, [1, 2, 3, 4]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct i32x16<S: Simd> {
     pub(crate) val: S::i32x16,
     pub simd: S,
@@ -12138,7 +12138,7 @@ impl<S: Simd> ExtractToken for u32x16<S> {
 }
 #[doc = "A SIMD vector of 16 [`u32`] elements.\n\nThis type's memory layout is identical to that of [`[u32; 16]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u32x16};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u32x16::splat(simd, 1);\n    let b = u32x16::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u32x16::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an array:\n    let d = u32x16::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);\n\n    // From an element-wise function:\n    let e = u32x16::from_fn(simd, |i| i as u32);\n    # use fearless_simd::u32x4;\n    // From `Self::Block`:\n    let f = u32x16::block_splat(u32x4::simd_from(simd, [1, 2, 3, 4]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct u32x16<S: Simd> {
     pub(crate) val: S::u32x16,
     pub simd: S,
@@ -12704,7 +12704,7 @@ impl<S: Simd> ExtractToken for f64x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`f64`] elements.\n\nThis type's memory layout is identical to that of [`[f64; 8]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, f64x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = f64x8::splat(simd, 1.0);\n    let b = f64x8::simd_from(simd, 1.0);\n\n    // From a slice:\n    let c = f64x8::from_slice(simd, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]);\n\n    // From an array:\n    let d = f64x8::simd_from(simd, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]);\n\n    // From an element-wise function:\n    let e = f64x8::from_fn(simd, |i| i as f64);\n    # use fearless_simd::f64x2;\n    // From `Self::Block`:\n    let f = f64x8::block_splat(f64x2::simd_from(simd, [1.0, 2.0]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct f64x8<S: Simd> {
     pub(crate) val: S::f64x8,
     pub simd: S,
@@ -13151,7 +13151,7 @@ impl<S: Simd> ExtractToken for i64x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`i64`] elements.\n\nThis type's memory layout is identical to that of [`[i64; 8]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, i64x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = i64x8::splat(simd, 1);\n    let b = i64x8::simd_from(simd, 1);\n\n    // From a slice:\n    let c = i64x8::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an array:\n    let d = i64x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an element-wise function:\n    let e = i64x8::from_fn(simd, |i| i as i64);\n    # use fearless_simd::i64x2;\n    // From `Self::Block`:\n    let f = i64x8::block_splat(i64x2::simd_from(simd, [1, 2]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct i64x8<S: Simd> {
     pub(crate) val: S::i64x8,
     pub simd: S,
@@ -13530,7 +13530,7 @@ impl<S: Simd> ExtractToken for u64x8<S> {
 }
 #[doc = "A SIMD vector of 8 [`u64`] elements.\n\nThis type's memory layout is identical to that of [`[u64; 8]`](prim@array), except that it is aligned to 64 bytes.\n\nYou may construct this vector type using the [`Self::splat`], [`Self::from_slice`], [`Self::simd_from`], [`Self::from_fn`], and [`Self::block_splat`] methods.\n\n```rust\n# use fearless_simd::{prelude::*, u64x8};\nfn construct_simd<S: Simd>(simd: S) {\n    // From a single scalar value:\n    let a = u64x8::splat(simd, 1);\n    let b = u64x8::simd_from(simd, 1);\n\n    // From a slice:\n    let c = u64x8::from_slice(simd, &[1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an array:\n    let d = u64x8::simd_from(simd, [1, 2, 3, 4, 5, 6, 7, 8]);\n\n    // From an element-wise function:\n    let e = u64x8::from_fn(simd, |i| i as u64);\n    # use fearless_simd::u64x2;\n    // From `Self::Block`:\n    let f = u64x8::block_splat(u64x2::simd_from(simd, [1, 2]));\n}\n```"]
 #[derive(Clone, Copy)]
-#[repr(C, align(64))]
+#[repr(align(64))]
 pub struct u64x8<S: Simd> {
     pub(crate) val: S::u64x8,
     pub simd: S,

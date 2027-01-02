@@ -1,8 +1,11 @@
 // Copyright 2025 the Fearless_SIMD Authors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
+use core::mem::{align_of, size_of};
+
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(16))]
+// `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
+#[repr(align(16))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
@@ -11,7 +14,8 @@
 pub struct Aligned128<T>(pub T);
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(32))]
+// `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
+#[repr(align(32))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
@@ -20,13 +24,31 @@ pub struct Aligned128<T>(pub T);
 pub struct Aligned256<T>(pub T);
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(64))]
+// `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
+#[repr(align(64))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
 )]
 /// Wrapper for internal native vector types that gives them 512-bit alignment.
 pub struct Aligned512<T>(pub T);
+
+/// Compile-time assertion that a public SIMD type has the same size and alignment as
+/// its inner value field, with that field stored at offset zero.
+pub(crate) const fn assert_simd_layout<Outer, Inner>(val_offset: usize) {
+    assert!(
+        size_of::<Outer>() == size_of::<Inner>(),
+        "SIMD type size must match its inner value field"
+    );
+    assert!(
+        align_of::<Outer>() == align_of::<Inner>(),
+        "SIMD type alignment must match its inner value field"
+    );
+    assert!(
+        val_offset == 0,
+        "SIMD type's inner value field must be at offset zero"
+    );
+}
 
 /// The actual `Debug` implementation for all `SimdBase` types. This only needs to be monomorphized once per element
 /// type, rather than once per vector type.
