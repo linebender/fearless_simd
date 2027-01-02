@@ -1,6 +1,8 @@
 // Copyright 2025 the Fearless_SIMD Authors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
+use core::mem::{align_of, size_of};
+
 #[derive(Clone, Copy, Debug)]
 // `repr(C)` inhibits rustc's newtype ABI optimization for SIMD fields. See issue #475.
 #[repr(align(16))]
@@ -35,11 +37,11 @@ pub struct Aligned512<T>(pub T);
 /// its inner value field, with that field stored at offset zero.
 pub(crate) const fn assert_simd_layout<Outer, Inner>(val_offset: usize) {
     assert!(
-        core::mem::size_of::<Outer>() == core::mem::size_of::<Inner>(),
+        size_of::<Outer>() == size_of::<Inner>(),
         "SIMD type size must match its inner value field"
     );
     assert!(
-        core::mem::align_of::<Outer>() == core::mem::align_of::<Inner>(),
+        align_of::<Outer>() == align_of::<Inner>(),
         "SIMD type alignment must match its inner value field"
     );
     assert!(
